@@ -1,0 +1,80 @@
+[project]
+name = "forge"
+version = "0.0.1"
+description = "FORGE backend: idea to researched documents and implementation plan"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "structlog>=24.4",
+    "httpx>=0.28",
+    # opentelemetry-api 1.46 made get_logger() keyword-only; FastAPI 0.165 still calls it
+    # positionally, which turns every request into a 500. Remove once FastAPI is fixed.
+    "opentelemetry-api>=1.44,<1.46",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pip-audit>=2.7",
+    "bandit>=1.8",
+]
+eval = [
+    "anthropic>=0.40",
+    "pyyaml>=6.0",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/forge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC", "N"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # asserts and fake secrets are fine in tests
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["asyncpg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-ra --strict-markers --cov=forge --cov-report=term-missing --cov-fail-under=80"
+markers = ["integration: needs a running Postgres test database"]
+
+[tool.coverage.run]
+branch = true
+source = ["forge"]
+omit = ["src/forge/export_openapi.py"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]

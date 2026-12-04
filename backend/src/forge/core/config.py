@@ -1,0 +1,79 @@
+"""Application settings, read from environment variables (and a local .env file).
+
+The app refuses to start when a required value is missing or invalid, with an error
+that names the variable. Secrets are `SecretStr`, so they never appear in repr() or logs.
+"""
+
+from enum import StrEnum
+from functools import lru_cache
+from typing import Annotated
+
+from pydantic import Field, PostgresDsn, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+class AppEnv(StrEnum):
+    LOCAL = "local"
+    TEST = "test"
+    STAGING = "staging"
+    PRODUCTION = "production"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    app_env: AppEnv = AppEnv.LOCAL
+    app_version: str = "0.0.1"
+    git_sha: str = "unknown"
+    log_level: str = Field(default="INFO", pattern=r"^(DEBUG|INFO|WARNING|ERROR)$")
+
+    # Required: the app's (least-privilege) database connection.
+    database_url: SecretStr
+    db_pool_size: int = Field(default=5, ge=1, le=50)
+    db_statement_timeout_ms: int = Field(default=15_000, ge=100)
+    db_lock_timeout_ms: int = Field(default=5_000, ge=100)
+
+    cors_allowed_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+    trusted_hosts: Annotated[list[str], NoDecode] = ["localhost", "127.0.0.1", "backend"]
+    max_request_body_bytes: int = Field(default=1_048_576, ge=1024)
+
+    anthropic_api_key: SecretStr | None = None
+    run_cost_cap_usd: float = Field(default=15.0, gt=0)
+
+    @field_validator("cors_allowed_origins", "trusted_hosts", mode="before")
+    @classmethod
+    def _split_csv(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("cors_allowed_origins")
+    @classmethod
+    def _no_wildcard_origin(cls, value: list[str]) -> list[str]:
+        if "*" in value:
+            raise ValueError("wildcard '*' is not allowed; list explicit origins")
+        return value
+
+    @field_validator("database_url")
+    @classmethod
+    def _valid_postgres_url(cls, value: SecretStr) -> SecretStr:
+        PostgresDsn(value.get_secret_value())  # raises if malformed
+        return value
+
+    @property
+    def is_production_like(self) -> bool:
+        return self.app_env in {AppEnv.STAGING, AppEnv.PRODUCTION}
+
+    @property
+    def docs_enabled(self) -> bool:
+        return self.app_env in {AppEnv.LOCAL, AppEnv.TEST}
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # values come from the environment

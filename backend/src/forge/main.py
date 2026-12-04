@@ -1,0 +1,92 @@
+"""FastAPI application factory.
+
+`create_app()` builds a fully configured app with no import-time side effects.
+`app` is created lazily for `uvicorn forge.main:app`.
+"""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from forge.api.v1 import health
+from forge.core.config import Settings, get_settings
+from forge.core.errors import register_error_handlers
+from forge.core.logging import configure_logging, get_logger
+from forge.core.middleware import (
+    BodySizeLimitMiddleware,
+    CatchAllErrorsMiddleware,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
+from forge.db.session import create_engine, create_session_factory
+
+API_PREFIX = "/api/v1"
+DOCS_PATHS = frozenset({"/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"})
+
+
+def build_router() -> APIRouter:
+    router = APIRouter(prefix=API_PREFIX)
+    router.include_router(health.router)
+    return router
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(settings.log_level, json_logs=settings.app_env != "local")
+    log = get_logger("forge.app")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.engine = create_engine(settings)
+        app.state.session_factory = create_session_factory(app.state.engine)
+        log.info("startup", env=settings.app_env.value, version=settings.app_version)
+        try:
+            yield
+        finally:
+            await app.state.engine.dispose()
+            log.info("shutdown")
+
+    app = FastAPI(
+        title="FORGE API",
+        version=settings.app_version,
+        lifespan=lifespan,
+        docs_url="/docs" if settings.docs_enabled else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if settings.docs_enabled else None,
+    )
+    app.state.settings = settings
+
+    register_error_handlers(app)
+    app.include_router(build_router())
+
+    # Middleware runs outermost-last-added: request context wraps everything,
+    # the catch-all error handler sits innermost so its responses get all headers.
+    app.add_middleware(CatchAllErrorsMiddleware)
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_body_bytes)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_allowed_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Content-Type", "X-Request-ID", "X-CSRF-Token"],
+        expose_headers=["X-Request-ID"],
+        max_age=600,
+    )
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts)
+    app.add_middleware(
+        SecurityHeadersMiddleware, hsts=settings.is_production_like, docs_paths=DOCS_PATHS
+    )
+    app.add_middleware(RequestContextMiddleware)
+    return app
+
+
+def __getattr__(name: str) -> FastAPI:
+    """Create `app` on first access, so importing this module has no side effects."""
+    if name == "app":
+        application = create_app()
+        globals()["app"] = application
+        return application
+    raise AttributeError(name)
