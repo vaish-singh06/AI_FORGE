@@ -1,1 +1,33 @@
-"""ORM models. Tables arrive in M1."""
+"""ORM models. Importing this package registers every table on ``Base.metadata``."""
+
+from forge.models.artifacts import Artifact, ArtifactVersion
+from forge.models.evidence import Claim, ClaimSource, Contradiction, Snapshot, Source
+from forge.models.gates import GateDecision
+from forge.models.llm import LLMCall
+from forge.models.planning import AcceptanceCriterion, Export, Phase, Plan, ServiceRequirement
+from forge.models.projects import Job, Project, Run, RunEvent
+from forge.models.users import LoginAttempt, Session, User
+
+__all__ = [
+    "AcceptanceCriterion",
+    "Artifact",
+    "ArtifactVersion",
+    "Claim",
+    "ClaimSource",
+    "Contradiction",
+    "Export",
+    "GateDecision",
+    "Job",
+    "LLMCall",
+    "LoginAttempt",
+    "Phase",
+    "Plan",
+    "Project",
+    "Run",
+    "RunEvent",
+    "ServiceRequirement",
+    "Session",
+    "Snapshot",
+    "Source",
+    "User",
+]

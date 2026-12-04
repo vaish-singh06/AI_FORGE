@@ -1,0 +1,141 @@
+"""Projects, runs, run events and jobs."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    Identity,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from forge.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from forge.models._types import ZERO, Money, fk, one_of
+from forge.pipeline.states import RunState
+
+RUN_STATES = [s.value for s in RunState]
+WORK_STAGE_VALUES = [
+    "Clarifying",
+    "Researching",
+    "Synthesising",
+    "Designing",
+    "Documenting",
+    "Planning",
+    "Provisioning",
+    "Exporting",
+]
+JOB_STATUSES = ["queued", "running", "succeeded", "failed", "cancelled"]
+EVENT_TYPES = [
+    "run_created",
+    "stage_started",
+    "progress",
+    "stage_completed",
+    "gate_waiting",
+    "gate_decided",
+    "cost_update",
+    "paused",
+    "resumed",
+    "cancelled",
+    "failed",
+    "retrying",
+    "error",
+    "delivered",
+]
+
+
+class Project(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "projects"
+
+    owner_id: Mapped[uuid.UUID] = fk("users.id")
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    idea_text: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "runs"
+    __table_args__ = (
+        one_of("state", RUN_STATES),
+        one_of("resume_state", RUN_STATES, name="resume_state_valid"),
+        one_of("paused_reason", ["budget", "user", "error"], name="paused_reason_valid"),
+        Index("ix_runs_project_created", "project_id", "created_at"),
+    )
+
+    project_id: Mapped[uuid.UUID] = fk("projects.id")
+    state: Mapped[str] = mapped_column(String(20), nullable=False, server_default="Draft")
+    #: For Paused/Failed runs: the state to go back to on resume/retry.
+    resume_state: Mapped[str | None] = mapped_column(String(20))
+    paused_reason: Mapped[str | None] = mapped_column(String(20))
+    failed_reason: Mapped[str | None] = mapped_column(Text)
+    cost_usd: Mapped[Decimal] = mapped_column(
+        Money, nullable=False, default=ZERO, server_default="0"
+    )
+    cost_cap_usd: Mapped[Decimal] = mapped_column(Money, nullable=False)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: Optimistic-lock counter, incremented on every state change.
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+
+class RunEvent(Base):
+    """Append-only event log for a run. The bigint id gives SSE a total order."""
+
+    __tablename__ = "run_events"
+    __table_args__ = (
+        one_of("type", EVENT_TYPES, name="type_valid"),
+        Index("ix_run_events_run_id_id", "run_id", "id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    run_id: Mapped[uuid.UUID] = fk("runs.id", index=False)
+    type: Mapped[str] = mapped_column(String(30), nullable=False)
+    stage: Mapped[str | None] = mapped_column(String(20))
+    message: Mapped[str] = mapped_column(String(500), nullable=False, server_default="")
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "jobs"
+    __table_args__ = (
+        one_of("status", JOB_STATUSES),
+        one_of("stage", WORK_STAGE_VALUES, name="stage_valid"),
+        # At most one queued/running job per run and stage: a stage can never run twice at once.
+        Index(
+            "uq_jobs_active_run_stage",
+            "run_id",
+            "stage",
+            unique=True,
+            postgresql_where=text("status IN ('queued', 'running')"),
+        ),
+        Index(
+            "ix_jobs_runnable",
+            "run_after",
+            postgresql_where=text("status = 'queued'"),
+        ),
+    )
+
+    run_id: Mapped[uuid.UUID] = fk("runs.id")
+    stage: Mapped[str] = mapped_column(String(20), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="queued")
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="3")
+    run_after: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    locked_by: Mapped[str | None] = mapped_column(String(100))
+    error: Mapped[str | None] = mapped_column(Text)

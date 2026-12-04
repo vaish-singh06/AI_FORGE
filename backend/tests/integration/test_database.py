@@ -41,7 +41,15 @@ def test_guard_refuses_non_test_database() -> None:  # AC-P4.5
 
 @pytest.mark.asyncio
 async def test_migrated_to_baseline(migrated: str) -> None:  # AC-P4.1
-    assert await _current_revision(migrated) == "0001_baseline"
+    assert await _current_revision(migrated) == _head()
+
+
+def _head() -> str:
+    from alembic.script import ScriptDirectory
+
+    head = ScriptDirectory.from_config(alembic_config("unused")).get_current_head()
+    assert head is not None
+    return head
 
 
 def test_upgrade_downgrade_upgrade_cycle(migrated: str) -> None:  # AC-P4.2
@@ -50,7 +58,7 @@ def test_upgrade_downgrade_upgrade_cycle(migrated: str) -> None:  # AC-P4.2
     command.downgrade(cfg, "base")
     assert asyncio.run(_current_revision(migrated)) is None
     command.upgrade(cfg, "head")
-    assert asyncio.run(_current_revision(migrated)) == "0001_baseline"
+    assert asyncio.run(_current_revision(migrated)) == _head()
 
 
 @pytest.mark.asyncio

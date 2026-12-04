@@ -52,6 +52,7 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]  # asserts and fake secrets are fine in tests
+"migrations/versions/**" = ["E501"]  # generated CHECK constraints list every allowed value
 
 [tool.mypy]
 strict = true

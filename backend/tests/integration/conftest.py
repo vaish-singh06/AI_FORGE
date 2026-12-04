@@ -63,3 +63,49 @@ def migrated(owner_db_url: str) -> Iterator[str]:
     """Bring the test database to the latest migration once per test session."""
     command.upgrade(alembic_config(owner_db_url), "head")
     yield owner_db_url
+
+
+# ---- async engines and per-test cleanup (M1) ----------------------------------------
+from collections.abc import AsyncIterator  # noqa: E402
+
+import pytest_asyncio  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from sqlalchemy.ext.asyncio import (  # noqa: E402
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from forge.db.base import Base  # noqa: E402
+from forge.db.session import to_async_url  # noqa: E402
+
+
+@pytest_asyncio.fixture(scope="session")
+async def app_engine(migrated: str, app_db_url: str) -> AsyncIterator[AsyncEngine]:
+    engine = create_async_engine(to_async_url(app_db_url))
+    yield engine
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture(scope="session")
+async def owner_engine(migrated: str) -> AsyncIterator[AsyncEngine]:
+    engine = create_async_engine(to_async_url(migrated))
+    yield engine
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def clean_db(owner_engine: AsyncEngine) -> AsyncIterator[None]:
+    """Empty every application table after the test (runs as owner: TRUNCATE needs it)."""
+    yield
+    tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+    async with owner_engine.begin() as conn:
+        await conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
+@pytest_asyncio.fixture
+async def session_factory(
+    app_engine: AsyncEngine, clean_db: None
+) -> async_sessionmaker[AsyncSession]:
+    return async_sessionmaker(app_engine, expire_on_commit=False)
