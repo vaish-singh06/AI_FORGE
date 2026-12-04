@@ -56,3 +56,7 @@ One entry per acceptance criterion. A phase is closed only when all its rows say
 | AC-P8.3 | BLOCKED | Needs Q10: Anthropic eval key and budget. Dry run: worst case US$1.20 for 3 ideas (cap US$2) | | |
 | AC-P8.4 | PASS (so far) | No key in repo or .env; script reads key only at call time, never prints or stores it; meta.json has no key field. Re-check after the real run | 2026-12-05 | Claude |
 | AC-P8.5 | PASS | `--max-usd 0.001` → "ABORTED … No API call was made", exit 2 (checked before the key is read or the SDK is imported). Also refuses held-out ideas and CI | 2026-12-05 | Claude |
+| AC-P9.1 | PENDING | ADR-000 template + ADR-001…008 written. ADR-002…005 Accepted (plan approval); ADR-001 Proposed (budget Q10); ADR-006 targets, ADR-007, ADR-008 Proposed until the team confirms / spike runs. Merge needed | | |
+| AC-P9.2 | PENDING | `docs/ONBOARDING.md` written; needs a new team member to follow it | | |
+| AC-P9.3 | PENDING | `docs/college-calendar.md` template; real dates needed from the college/guide | | |
+| Roadmap gap | FIXED | Roadmap AC-M0.3/AC-M0.4 were missing from the M0 plan: added `scripts/check_keys.py` (no-cost key check, names missing variable) and `spikes/citation_spike.py`; both need the Anthropic key | 2026-12-05 | Claude |

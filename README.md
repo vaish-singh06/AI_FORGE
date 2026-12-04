@@ -57,6 +57,11 @@ Everyday commands (`make help` lists all):
   old ones. Run `make reset-db` (deletes local data), then `make dev`.
 - **Docker out of memory:** give Docker Desktop at least 4 GB.
 
+## Contributing
+
+New here? Start with [`docs/ONBOARDING.md`](docs/ONBOARDING.md), then
+[`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Decisions are recorded in [`docs/adr/`](docs/adr/).
+
 ## Security
 
 See [`SECURITY.md`](SECURITY.md). Never commit secrets: use `.env` (ignored) and

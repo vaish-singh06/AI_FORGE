@@ -49,3 +49,4 @@ Thumbs.db
 sbom*.json
 eval/baseline/**/raw/
 .claude/settings.local.json
+spikes/output/

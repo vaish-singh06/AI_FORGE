@@ -32,8 +32,8 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - name: Evaluation idea set is valid
         run: uv run eval/scripts/validate_ideas.py
-      - name: Lint eval scripts
-        run: uv run --project backend --frozen ruff check eval && uv run --project backend --frozen ruff format --check eval
+      - name: Lint eval, spike and helper scripts
+        run: uv run --project backend --frozen ruff check eval spikes scripts && uv run --project backend --frozen ruff format --check eval spikes scripts
 
   backend:
     name: Backend
