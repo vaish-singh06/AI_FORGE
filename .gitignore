@@ -29,6 +29,7 @@ node_modules/
 frontend/dist/
 .vite/
 *.tsbuildinfo
+coverage/
 playwright-report/
 test-results/
 blob-report/
