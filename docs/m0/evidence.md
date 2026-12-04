@@ -60,3 +60,4 @@ One entry per acceptance criterion. A phase is closed only when all its rows say
 | AC-P9.2 | PENDING | `docs/ONBOARDING.md` written; needs a new team member to follow it | | |
 | AC-P9.3 | PENDING | `docs/college-calendar.md` template; real dates needed from the college/guide | | |
 | Roadmap gap | FIXED | Roadmap AC-M0.3/AC-M0.4 were missing from the M0 plan: added `scripts/check_keys.py` (no-cost key check, names missing variable) and `spikes/citation_spike.py`; both need the Anthropic key | 2026-12-05 | Claude |
+| AC-P10.x | IN PROGRESS | Full local verification passed on final commit; open items listed in `exit-review.md` | 2026-12-05 | Claude |
