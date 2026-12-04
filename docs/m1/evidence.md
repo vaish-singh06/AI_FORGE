@@ -18,3 +18,8 @@
 | AC-P3.2 | PASS | `test_gate_blocks_without_decision`: leaving AwaitingGateA without a decision → GateDecisionRequiredError; wrong gate refused | 2026-12-05 | Claude |
 | AC-P3.3 | PASS | `test_checkpoint_is_atomic`: invalid content and a crash after the artifact insert both leave 0 artifact versions, job still running, state unchanged | 2026-12-05 | Claude |
 | (AC-M1.1 service level) | PASS | `test_full_stub_path_to_delivered`: Draft → Delivered with 3 approvals, 8 schema-valid artifact versions | 2026-12-05 | Claude |
+| AC-P4.1 | PASS | `test_two_workers_never_claim_the_same_job`: 6 concurrent claimers, 3 jobs → 3 distinct claims (SKIP LOCKED) | 2026-12-05 | Claude |
+| AC-P4.2 | PASS | `test_crash_mid_stage_resumes_without_duplicates`: worker A dies holding Researching; B releases the stale job (event `resumed`), finishes; exactly 1 version per artifact, attempts=2 | 2026-12-05 | Claude |
+| AC-P4.3 | PASS | `test_failing_stage_retried_then_failed_then_retry`: 3 attempts, 2 `retrying` events, run Failed with error; retry → completes | 2026-12-05 | Claude |
+| AC-P4.4 | PASS | `test_cancel_stops_worker_and_writes_nothing`: cancel during a 5 s stub → worker stops < 5 s, 0 artifacts, job cancelled | 2026-12-05 | Claude |
+| Compose | PASS | `worker` service: uid 10001, read-only/hardened, SIGTERM → `worker_stopped` | 2026-12-05 | Claude |

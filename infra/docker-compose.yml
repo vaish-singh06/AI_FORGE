@@ -63,6 +63,25 @@ services:
     <<: *hardening
     restart: unless-stopped
 
+  worker:
+    image: forge-backend:local
+    command: ["python", "-m", "forge.worker"]
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql://forge_app:${FORGE_APP_PASSWORD}@db:5432/forge
+      RUN_COST_CAP_USD: ${RUN_COST_CAP_USD:-15}
+      STUB_STAGE_DELAY_S: ${STUB_STAGE_DELAY_S:-0}
+      STUB_FAIL_STAGES: ${STUB_FAIL_STAGES:-}
+    # The image's HTTP healthcheck is for the API; the worker serves no HTTP.
+    healthcheck: { disable: true }
+    stop_grace_period: 30s  # SIGTERM: finish the current call, then exit
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    <<: *hardening
+    restart: unless-stopped
+
   frontend:
     build: { context: ../frontend }
     image: forge-frontend:local

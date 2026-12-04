@@ -5,7 +5,7 @@ COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
 # Backend commands read connection strings from the repo-root .env when it exists.
 UV_ENV := $(if $(wildcard .env),--env-file ../.env,)
 
-.PHONY: schemas create-user help setup dev dev-backend dev-frontend down logs lint format typecheck test test-backend test-frontend e2e migrate migration psql reset-db gen-api audit clean
+.PHONY: worker schemas create-user help setup dev dev-backend dev-frontend down logs lint format typecheck test test-backend test-frontend e2e migrate migration psql reset-db gen-api audit clean
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-15s\033[0m %s\n",$$1,$$2}'
@@ -19,6 +19,9 @@ dev: ## Start the full stack with Docker Compose
 
 dev-backend: ## Run the backend locally with auto-reload
 	cd backend && uv run $(UV_ENV) uvicorn forge.main:app --reload --port 8000
+
+worker: ## Run the pipeline worker locally
+	cd backend && uv run $(UV_ENV) python -m forge.worker
 
 dev-frontend: ## Run the frontend dev server
 	cd frontend && pnpm dev

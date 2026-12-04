@@ -49,10 +49,28 @@ class Settings(BaseSettings):
     login_window_minutes: int = Field(default=15, ge=1, le=1440)
     login_max_lockout_seconds: int = Field(default=900, ge=30)
 
+    # Worker (ADR-011). Backoff seconds are per retry: 1st, 2nd, ... (last value repeats).
+    worker_poll_interval_s: float = Field(default=1.0, gt=0, le=30)
+    worker_heartbeat_s: float = Field(default=30.0, gt=0)
+    worker_stale_after_s: int = Field(default=600, ge=10)
+    worker_cancel_check_s: float = Field(default=1.0, gt=0, le=10)
+    retry_backoff_s: Annotated[list[float], NoDecode] = [2.0, 8.0, 30.0]
+    job_max_attempts: int = Field(default=3, ge=1, le=10)
+
+    # Stub agents (M1): artificial delay and forced failures for manual tests TC-M1.2 / TC-M1.8.
+    stub_stage_delay_s: float = Field(default=0.0, ge=0, le=600)
+    stub_fail_stages: Annotated[list[str], NoDecode] = []
+
     anthropic_api_key: SecretStr | None = None
     run_cost_cap_usd: float = Field(default=15.0, gt=0)
 
-    @field_validator("cors_allowed_origins", "trusted_hosts", mode="before")
+    @field_validator(
+        "cors_allowed_origins",
+        "trusted_hosts",
+        "stub_fail_stages",
+        "retry_backoff_s",
+        mode="before",
+    )
     @classmethod
     def _split_csv(cls, value: object) -> object:
         if isinstance(value, str):
