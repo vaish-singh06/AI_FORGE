@@ -138,9 +138,8 @@ jobs:
       - name: Install Playwright
         working-directory: frontend
         run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
-      - name: Smoke tests
-        working-directory: frontend
-        run: pnpm e2e
+      - name: End-to-end tests (throwaway user)
+        run: eval "$(./scripts/e2e-user.sh)" && cd frontend && pnpm e2e
       - name: Stack logs on failure
         if: failure()
         run: docker compose -f infra/docker-compose.yml --env-file .env logs --no-color

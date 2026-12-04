@@ -52,8 +52,8 @@ test-backend: ## Run backend tests with coverage
 test-frontend: ## Run frontend unit tests
 	cd frontend && pnpm test
 
-e2e: ## Run Playwright smoke tests against the running stack
-	cd frontend && pnpm e2e
+e2e: ## Run Playwright tests against the running stack (creates a throwaway user)
+	eval "$$(./scripts/e2e-user.sh)" && cd frontend && pnpm e2e
 
 migrate: ## Apply database migrations
 	cd backend && uv run $(UV_ENV) alembic upgrade head

@@ -1,41 +1,48 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { App } from "@/App";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-
-function renderAt(path: string) {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => new Promise(() => undefined)),
-  );
-  const client = new QueryClient();
-  return render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-}
+import { USER, fakeApi, healthRoutes, renderApp } from "@/test/fakeApi";
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 describe("App routes", () => {
-  it("renders the home page with a title", () => {
-    renderAt("/");
-    expect(screen.getByRole("heading", { level: 1, name: "FORGE" })).toBeInTheDocument();
-    expect(document.title).toBe("Home · FORGE");
+  it("sends signed-out visitors to the sign-in page", async () => {
+    fakeApi({ ...healthRoutes, "GET /api/v1/auth/me": () => ({ status: 401, json: {} }) });
+    renderApp("/");
+    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(document.title).toBe("Sign in · FORGE");
   });
 
-  it("renders not found for unknown paths", () => {
-    renderAt("/nope");
-    expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+  it("renders not found for unknown paths", async () => {
+    fakeApi({ ...healthRoutes, "GET /api/v1/auth/me": () => ({ status: 401, json: {} }) });
+    renderApp("/nope");
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
     expect(document.title).toBe("Not found · FORGE");
+  });
+
+  it("shows the user and a sign-out button when signed in", async () => {
+    const { calls } = fakeApi({
+      ...healthRoutes,
+      "GET /api/v1/auth/me": () => ({ json: USER }),
+      "GET /api/v1/projects": () => ({ json: [] }),
+      "POST /api/v1/auth/logout": () => ({ status: 204 }),
+    });
+    document.cookie = "forge_csrf=tok123";
+    renderApp("/");
+    expect(await screen.findByText("Alice")).toBeInTheDocument();
+    screen.getByRole("button", { name: "Sign out" }).click();
+    await vi.waitFor(() => {
+      expect(calls.some((c) => c.method === "POST" && c.path === "/api/v1/auth/logout")).toBe(true);
+    });
+  });
+
+  it("shows an error when the session check fails", async () => {
+    fakeApi({ ...healthRoutes, "GET /api/v1/auth/me": () => ({ status: 500, json: {} }) });
+    renderApp("/");
+    expect(await screen.findByText(/Could not check your session/)).toBeInTheDocument();
   });
 });
 

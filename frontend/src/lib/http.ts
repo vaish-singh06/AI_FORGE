@@ -41,10 +41,37 @@ const requestIdMiddleware: Middleware = {
   },
 };
 
+const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+export const CSRF_COOKIE = "forge_csrf";
+
+export function readCookie(name: string, cookieString: string = document.cookie): string | null {
+  for (const part of cookieString.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(rest.join("="));
+  }
+  return null;
+}
+
+/** Double-submit CSRF: copy the readable forge_csrf cookie into a header on unsafe requests. */
+export const csrfMiddleware: Middleware = {
+  async onRequest({ request }) {
+    if (!UNSAFE.has(request.method)) return request;
+    let token = readCookie(CSRF_COOKIE);
+    if (!token) {
+      const response = await fetch(new URL("/api/v1/auth/csrf", request.url), {
+        credentials: "same-origin",
+      });
+      token = ((await response.json()) as { csrf_token: string }).csrf_token;
+    }
+    request.headers.set("X-CSRF-Token", token);
+    return request;
+  },
+};
+
 export const api = createClient<paths>({
   // Same-origin by default; an absolute URL keeps Request() valid outside browsers too.
   baseUrl: config.apiBaseUrl || globalThis.location.origin,
-  credentials: "include", // session cookies arrive in M1
+  credentials: "same-origin", // session cookie (HttpOnly) is sent automatically
   fetch: (request: Request) => fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS) }),
 });
-api.use(requestIdMiddleware);
+api.use(requestIdMiddleware, csrfMiddleware);

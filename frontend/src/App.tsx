@@ -1,43 +1,52 @@
-import { useEffect } from "react";
 import { Link, Outlet, Route, Routes } from "react-router";
 
+import { useLogout, useMe } from "@/api/auth";
 import { HealthStatus } from "@/components/HealthStatus";
-
-function usePageTitle(title: string) {
-  useEffect(() => {
-    document.title = `${title} · FORGE`;
-  }, [title]);
-}
+import { RequireAuth } from "@/components/RequireAuth";
+import { usePageTitle } from "@/lib/usePageTitle";
+import { DashboardPage } from "@/pages/DashboardPage";
+import { LoginPage } from "@/pages/LoginPage";
+import { NewIdeaPage } from "@/pages/NewIdeaPage";
+import { RunPage } from "@/pages/RunPage";
 
 function Layout() {
+  const me = useMe();
+  const logout = useLogout();
   return (
-    <div className="min-h-screen bg-white text-neutral-900">
+    <div className="flex min-h-screen flex-col bg-white text-neutral-900">
       <header className="border-b border-neutral-200">
         <nav aria-label="Main" className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-3">
           <Link to="/" className="font-semibold">
             FORGE
           </Link>
+          {me.data && (
+            <>
+              <Link to="/new" className="text-sm underline">
+                New idea
+              </Link>
+              <span className="ml-auto text-sm text-neutral-700">{me.data.display_name}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  logout.mutate();
+                }}
+                className="text-sm underline"
+              >
+                Sign out
+              </button>
+            </>
+          )}
         </nav>
       </header>
-      <main id="main" className="mx-auto max-w-4xl px-4 py-8">
+      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
         <Outlet />
       </main>
+      <footer className="border-t border-neutral-200">
+        <div className="mx-auto max-w-4xl px-4 py-2 text-sm">
+          <HealthStatus />
+        </div>
+      </footer>
     </div>
-  );
-}
-
-export function Home() {
-  usePageTitle("Home");
-  return (
-    <>
-      <h1 className="text-3xl font-semibold">FORGE</h1>
-      <p className="mt-2 text-neutral-700">
-        From a raw idea to researched documents and a build plan.
-      </p>
-      <div className="mt-6">
-        <HealthStatus />
-      </div>
-    </>
   );
 }
 
@@ -55,11 +64,16 @@ export function NotFound() {
   );
 }
 
+const guard = (page: React.ReactNode) => <RequireAuth>{page}</RequireAuth>;
+
 export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Home />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route index element={guard(<DashboardPage />)} />
+        <Route path="new" element={guard(<NewIdeaPage />)} />
+        <Route path="runs/:runId" element={guard(<RunPage />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
