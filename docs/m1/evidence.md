@@ -14,3 +14,7 @@
 | P1 fix | DONE | Nginx appended client-supplied X-Forwarded-For while uvicorn trusted `*` → per-IP throttle spoofable. Nginx now overwrites with `$remote_addr` | 2026-12-05 | Claude |
 | AC-P2.1 | PASS | `test_contracts.py`: all 8 contracts validate minimal content with `schema_version` "0.1"; unknown fields, wrong version, bad IDs rejected | 2026-12-05 | Claude |
 | AC-P2.2 | PASS | `docs/schemas/` has 8 JSON Schemas; `test_committed_schemas_are_up_to_date` fails CI if stale (`make schemas`) | 2026-12-05 | Claude |
+| AC-P3.1 | PASS | `test_states.py`: happy path allowed; 8 disallowed pairs raise incl. Planning before Gate B; `test_planning_before_gate_b_is_illegal` against DB | 2026-12-05 | Claude |
+| AC-P3.2 | PASS | `test_gate_blocks_without_decision`: leaving AwaitingGateA without a decision → GateDecisionRequiredError; wrong gate refused | 2026-12-05 | Claude |
+| AC-P3.3 | PASS | `test_checkpoint_is_atomic`: invalid content and a crash after the artifact insert both leave 0 artifact versions, job still running, state unchanged | 2026-12-05 | Claude |
+| (AC-M1.1 service level) | PASS | `test_full_stub_path_to_delivered`: Draft → Delivered with 3 approvals, 8 schema-valid artifact versions | 2026-12-05 | Claude |
