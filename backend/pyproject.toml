@@ -62,8 +62,12 @@ ignore = []
 "src/forge/gateway/**" = ["TID251"]
 "tests/**/test_gateway*.py" = ["TID251"]  # fakes the SDK's error types
 "tests/**" = ["S101", "S105", "S106"]  # asserts and fake secrets are fine in tests
-"migrations/versions/**" = ["E501"]
-"src/forge/contracts/**" = ["RUF012"]  # Pydantic copies field defaults per instance  # generated CHECK constraints list every allowed value
+"migrations/versions/**" = ["E501"]  # generated CHECK constraints list every allowed value
+"src/forge/contracts/**" = ["RUF012"]  # Pydantic copies field defaults per instance
+# Standalone tools outside the app (key check, M0 eval baseline, spikes) call the SDK directly.
+"../scripts/check_keys.py" = ["TID251"]
+"../eval/scripts/**" = ["TID251"]
+"../spikes/**" = ["TID251"]
 
 [tool.mypy]
 strict = true
