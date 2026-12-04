@@ -28,3 +28,7 @@
 | AC-P5.3 | PASS | `test_record_then_replay_offline`: socket.connect patched to fail; replay returns identical text and usage, cost 0; missing fixture → ReplayMissingError; fixture has no key/headers | 2026-12-05 | Claude |
 | AC-P5.4 | PASS | Ruff TID251: `import anthropic` in `forge/api` → "Only forge.gateway may call the Anthropic SDK" | 2026-12-05 | Claude |
 | SDK check | DONE | `thinking`, `output_config.effort/format`, Usage cache fields and stop reasons verified against installed anthropic 2.17 | 2026-12-05 | Claude |
+| AC-P6.1 | PASS | `test_other_user_gets_404_everywhere`: 13 endpoints (incl. SSE, gates, cancel/resume/retry) → 404 for user B; B's project list empty | 2026-12-05 | Claude |
+| AC-P6.2 | PASS | Live via Nginx (Compose, 2 s stub stages): 8 events, max delivery lag 0.19 s. `test_sse_stream_and_resume_without_duplicates`: Last-Event-ID / `after` resume returns only later events | 2026-12-05 | Claude |
+| AC-P6.3 | PASS | 20+ operations in OpenAPI with request/response models; client regenerated (`openapi.json`, `schema.d.ts`), typecheck green | 2026-12-05 | Claude |
+| Coverage fix | DONE | `concurrency = ["greenlet","thread"]` — SQLAlchemy async lines after awaits were reported unrun; total now 92% | 2026-12-05 | Claude |

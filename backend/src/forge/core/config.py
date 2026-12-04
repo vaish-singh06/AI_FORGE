@@ -72,6 +72,11 @@ class Settings(BaseSettings):
     stub_stage_delay_s: float = Field(default=0.0, ge=0, le=600)
     stub_fail_stages: Annotated[list[str], NoDecode] = []
 
+    # API limits.
+    runs_per_user_per_hour: int = Field(default=10, ge=1, le=1000)
+    sse_max_duration_s: int = Field(default=1800, ge=10)
+    sse_poll_interval_s: float = Field(default=0.5, gt=0, le=5)
+
     # LLM gateway (ADR-011). stub: no model calls; replay: recorded fixtures only, no network;
     # record: live call + save fixture; live: real calls. CI uses stub/replay only.
     llm_mode: LLMMode = LLMMode.STUB
