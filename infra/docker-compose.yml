@@ -1,0 +1,85 @@
+# FORGE local stack. Start with `make dev` (needs a filled-in .env at the repo root).
+#
+#   db        Postgres 16 (roles + dev and test databases created on first start)
+#   migrate   one-off: applies Alembic migrations as the owner role, then exits
+#   backend   FastAPI as the restricted forge_app role
+#   frontend  built React app behind Nginx; proxies /api to backend
+#   mailpit   local email catcher (profile "extras", needed from M11)
+#
+# Every port is bound to 127.0.0.1 only: nothing is reachable from your network.
+name: forge
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  read_only: true
+  tmpfs: ["/tmp"]
+
+services:
+  db:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_USER: forge_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: forge
+      FORGE_APP_PASSWORD: ${FORGE_APP_PASSWORD:?set FORGE_APP_PASSWORD in .env}
+      FORGE_READONLY_PASSWORD: ${FORGE_READONLY_PASSWORD:?set FORGE_READONLY_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forge_owner -d forge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build: { context: ../backend, args: { GIT_SHA: "${GIT_SHA:-dev}" } }
+    image: forge-backend:local
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      MIGRATIONS_DATABASE_URL: postgresql://forge_owner:${POSTGRES_PASSWORD}@db:5432/forge
+    depends_on:
+      db: { condition: service_healthy }
+    <<: *hardening
+    restart: "no"
+
+  backend:
+    image: forge-backend:local
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql://forge_app:${FORGE_APP_PASSWORD}@db:5432/forge
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      TRUSTED_HOSTS: localhost,127.0.0.1,backend
+      RUN_COST_CAP_USD: ${RUN_COST_CAP_USD:-15}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    <<: *hardening
+    restart: unless-stopped
+
+  frontend:
+    build: { context: ../frontend }
+    image: forge-frontend:local
+    ports: ["127.0.0.1:5173:8080"]
+    depends_on:
+      backend: { condition: service_healthy }
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    restart: unless-stopped
+
+  mailpit:
+    profiles: ["extras"]
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  pgdata:

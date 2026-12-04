@@ -19,3 +19,23 @@ One entry per acceptance criterion. A phase is closed only when all its rows say
 | AC-P2.6 | PASS | `/docs` 200 local, 404 production (parametrised test) | 2026-12-05 | Claude |
 | AC-P2.7 | PASS | ruff clean, mypy --strict clean, 24 tests pass, coverage 91% | 2026-12-05 | Claude |
 | AC-P2.8 | PASS | tests: declared and streamed bodies over limit → 413 | 2026-12-05 | Claude |
+| AC-P1.1 | PASS (macOS) | Fresh clone → `make setup` all ✔; both test suites pass in the clone. Windows/Linux pending a team member | 2026-12-05 | Claude |
+| AC-P1.4 | PASS | unused `import os` makes `ruff check` fail | 2026-12-05 | Claude |
+| AC-P3.1 | PASS | Playwright: home shows "Backend: healthy" against the Compose stack; unit tests cover the unavailable state | 2026-12-05 | Claude |
+| AC-P3.2 | PASS | lint 0 warnings, tsc clean, 12 Vitest tests, 100% lines | 2026-12-05 | Claude |
+| AC-P3.3 | PENDING | `pnpm check:api` drift check exists; enforced when CI runs it (P6) | | |
+| AC-P3.4 | PASS | Nginx returns CSP, nosniff, DENY, no-referrer; Playwright saw 0 CSP violations | 2026-12-05 | Claude |
+| AC-P3.5 | PASS | a component using dangerouslySetInnerHTML fails `pnpm lint` | 2026-12-05 | Claude |
+| AC-P3.6 | PASS | Lighthouse accessibility 100 (best practices 96) | 2026-12-05 | Claude |
+| AC-P3.7 | PASS | DB passwords from .env found in 0 bundle files; build has no source maps | 2026-12-05 | Claude |
+| AC-P4.1 | PASS | `alembic upgrade head` → `0001_baseline (head)`; test `test_migrated_to_baseline` | 2026-12-05 | Claude |
+| AC-P4.2 | PASS | test: upgrade → downgrade base → upgrade | 2026-12-05 | Claude |
+| AC-P4.3 | PASS | test: forge_app CREATE TABLE / DROP EXTENSION → InsufficientPrivilege | 2026-12-05 | Claude |
+| AC-P4.4 | PASS | db stopped → ready 503 in 0.14 s; restarted → 200 within 1 s | 2026-12-05 | Claude |
+| AC-P4.5 | PASS | guard refuses `forge` (non-_test) database | 2026-12-05 | Claude |
+| AC-P5.1 | PASS | `make dev` brings db, migrate (exit 0), backend, frontend to healthy | 2026-12-05 | Claude |
+| AC-P5.2 | PASS | backend uid 10001, frontend uid 101 | 2026-12-05 | Claude |
+| AC-P5.3 | PASS | all ports bound to 127.0.0.1 (55432, 8000, 5173) | 2026-12-05 | Claude |
+| AC-P5.4 | PASS | 0 .env files in either image; no secrets in `docker history` | 2026-12-05 | Claude |
+| AC-P5.5 | PENDING | needs a team member to follow the README alone | | |
+| AC-P5.6 | PASS | image content size backend 71 MB, frontend 23 MB (Docker Desktop lists 331/82 MB: compressed + unpacked layers) | 2026-12-05 | Claude |

@@ -14,7 +14,8 @@ setup: ## Check tools, create .env, install dependencies and git hooks
 	@./scripts/bootstrap.sh
 
 dev: ## Start the full stack with Docker Compose
-	$(COMPOSE) up --build
+	@./scripts/check-env.sh
+	GIT_SHA=$$(git rev-parse --short HEAD) $(COMPOSE) up --build
 
 dev-backend: ## Run the backend locally with auto-reload
 	cd backend && uv run $(UV_ENV) uvicorn forge.main:app --reload --port 8000
