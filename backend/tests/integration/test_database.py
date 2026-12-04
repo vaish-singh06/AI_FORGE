@@ -1,0 +1,119 @@
+"""Database behaviour against a real Postgres: migrations, roles, readiness."""
+
+import asyncio
+from collections.abc import Callable
+from typing import Any
+
+import asyncpg
+import pytest
+from alembic import command
+from fastapi import FastAPI
+
+from forge.core.config import Settings
+from forge.main import create_app
+from tests.integration.conftest import (
+    UnsafeTestDatabaseError,
+    alembic_config,
+    ensure_test_database,
+)
+
+pytestmark = pytest.mark.integration
+
+
+def _plain(url: str) -> str:
+    return url.replace("postgresql+asyncpg://", "postgresql://")
+
+
+async def _current_revision(url: str) -> str | None:
+    conn = await asyncpg.connect(_plain(url))
+    try:
+        row = await conn.fetchrow("SELECT version_num FROM alembic_version")
+        return None if row is None else str(row["version_num"])
+    finally:
+        await conn.close()
+
+
+def test_guard_refuses_non_test_database() -> None:  # AC-P4.5
+    with pytest.raises(UnsafeTestDatabaseError):
+        ensure_test_database("postgresql://u:p@localhost/forge")
+    assert ensure_test_database("postgresql://u:p@localhost/forge_test").endswith("_test")
+
+
+@pytest.mark.asyncio
+async def test_migrated_to_baseline(migrated: str) -> None:  # AC-P4.1
+    assert await _current_revision(migrated) == "0001_baseline"
+
+
+def test_upgrade_downgrade_upgrade_cycle(migrated: str) -> None:  # AC-P4.2
+    # Sync test: Alembic's async env.py starts its own event loop.
+    cfg = alembic_config(migrated)
+    command.downgrade(cfg, "base")
+    assert asyncio.run(_current_revision(migrated)) is None
+    command.upgrade(cfg, "head")
+    assert asyncio.run(_current_revision(migrated)) == "0001_baseline"
+
+
+@pytest.mark.asyncio
+async def test_app_role_cannot_change_schema(migrated: str, app_db_url: str) -> None:  # AC-P4.3
+    conn = await asyncpg.connect(_plain(app_db_url))
+    try:
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await conn.execute("CREATE TABLE should_fail (id int)")
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await conn.execute("DROP EXTENSION pgcrypto")
+        assert await conn.fetchval("SELECT current_user") == "forge_app"
+        assert (
+            await conn.fetchval("SELECT rolsuper FROM pg_roles WHERE rolname = 'forge_app'")
+            is False
+        )
+    finally:
+        await conn.close()
+
+
+@pytest.mark.asyncio
+async def test_app_role_gets_rights_on_new_tables(migrated: str, app_db_url: str) -> None:
+    owner = await asyncpg.connect(_plain(migrated))
+    app = await asyncpg.connect(_plain(app_db_url))
+    try:
+        await owner.execute(
+            "CREATE TABLE privs_probe (id uuid PRIMARY KEY DEFAULT gen_random_uuid())"
+        )
+        await app.execute("INSERT INTO privs_probe DEFAULT VALUES")
+        assert await app.fetchval("SELECT count(*) FROM privs_probe") == 1
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await app.execute("DROP TABLE privs_probe")
+    finally:
+        await owner.execute("DROP TABLE IF EXISTS privs_probe")
+        await owner.close()
+        await app.close()
+
+
+@pytest.mark.asyncio
+async def test_statement_timeout_applied(migrated: str, app_db_url: str) -> None:
+    settings = Settings(_env_file=None, database_url=app_db_url, app_env="test")  # type: ignore[call-arg]
+    from forge.db.session import create_engine
+
+    engine = create_engine(settings)
+    try:
+        async with engine.connect() as conn:
+            from sqlalchemy import text
+
+            assert (await conn.execute(text("SHOW statement_timeout"))).scalar() == "15s"
+            assert (await conn.execute(text("SHOW lock_timeout"))).scalar() == "5s"
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_ready_ok_with_real_database(
+    migrated: str,
+    app_db_url: str,
+    make_client: Callable[[FastAPI], Any],
+) -> None:  # AC-P4.4 (healthy half)
+    settings = Settings(  # type: ignore[call-arg]
+        _env_file=None, database_url=app_db_url, app_env="test", trusted_hosts=["testserver"]
+    )
+    async for client in make_client(create_app(settings)):
+        resp = await client.get("/api/v1/health/ready")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok", "database": "ok"}

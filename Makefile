@@ -2,6 +2,8 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
+# Backend commands read connection strings from the repo-root .env when it exists.
+UV_ENV := $(if $(wildcard .env),--env-file ../.env,)
 
 .PHONY: help setup dev dev-backend dev-frontend down logs lint format typecheck test test-backend test-frontend e2e migrate migration psql reset-db gen-api audit clean
 
@@ -15,7 +17,7 @@ dev: ## Start the full stack with Docker Compose
 	$(COMPOSE) up --build
 
 dev-backend: ## Run the backend locally with auto-reload
-	cd backend && uv run uvicorn forge.main:app --reload --port 8000
+	cd backend && uv run $(UV_ENV) uvicorn forge.main:app --reload --port 8000
 
 dev-frontend: ## Run the frontend dev server
 	cd frontend && pnpm dev
@@ -41,7 +43,7 @@ typecheck: ## Type-check backend (mypy) and frontend (tsc)
 test: test-backend test-frontend ## Run all unit and integration tests
 
 test-backend: ## Run backend tests with coverage
-	cd backend && uv run pytest
+	cd backend && uv run $(UV_ENV) pytest
 
 test-frontend: ## Run frontend unit tests
 	cd frontend && pnpm test
@@ -50,11 +52,11 @@ e2e: ## Run Playwright smoke tests against the running stack
 	cd frontend && pnpm e2e
 
 migrate: ## Apply database migrations
-	cd backend && uv run alembic upgrade head
+	cd backend && uv run $(UV_ENV) alembic upgrade head
 
 migration: ## Create a migration: make migration name=add_users
 	@test -n "$(name)" || (echo "usage: make migration name=<slug>" && exit 1)
-	cd backend && uv run alembic revision --autogenerate -m "$(name)"
+	cd backend && uv run $(UV_ENV) alembic revision --autogenerate -m "$(name)"
 
 psql: ## Open psql in the database container
 	$(COMPOSE) exec db psql -U forge_owner -d forge
