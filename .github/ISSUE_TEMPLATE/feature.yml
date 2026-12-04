@@ -1,0 +1,15 @@
+name: Feature
+description: New capability or improvement
+labels: ["type:feat"]
+body:
+  - type: input
+    id: milestone
+    attributes: { label: Milestone / phase, placeholder: "M2" }
+  - type: textarea
+    id: problem
+    attributes: { label: Problem it solves }
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes: { label: Acceptance criteria, description: "Testable statements, e.g. AC-M2.4" }
+    validations: { required: true }

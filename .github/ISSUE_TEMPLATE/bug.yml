@@ -1,0 +1,26 @@
+name: Bug
+description: Something does not work as expected
+labels: ["type:fix"]
+body:
+  - type: input
+    id: milestone
+    attributes: { label: Milestone / phase, placeholder: "M0 · P2" }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Include the request ID if there is one }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected result }
+    validations: { required: true }
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Safety
+      options:
+        - label: I removed any secrets or personal data from this report
+          required: true

@@ -1,0 +1,10 @@
+# Each line: path pattern, then owners who must review.
+# TODO(P0): replace @vaish-singh06 with each role's GitHub username once the team list is confirmed.
+*                 @vaish-singh06
+/backend/         @vaish-singh06
+/frontend/        @vaish-singh06
+/eval/            @vaish-singh06
+/prompts/         @vaish-singh06
+/docs/            @vaish-singh06
+/.github/         @vaish-singh06
+/infra/           @vaish-singh06

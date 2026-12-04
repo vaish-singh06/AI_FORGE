@@ -1,0 +1,16 @@
+name: Task
+description: A piece of planned work from the roadmap
+labels: ["type:chore"]
+body:
+  - type: input
+    id: milestone
+    attributes: { label: Milestone / phase, placeholder: "M0 · P5" }
+    validations: { required: true }
+  - type: textarea
+    id: work
+    attributes: { label: Work to do }
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes: { label: Acceptance criteria IDs }
+    validations: { required: true }
