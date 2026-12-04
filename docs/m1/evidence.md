@@ -38,3 +38,6 @@
 | CI fix | DONE | TID251 (P5) also fired on the M0 standalone tools (`scripts/check_keys.py`, `eval/scripts/`, `spikes/`) in the workflow-hygiene job; scoped exemption added, CI lint command green | 2026-12-05 | Claude |
 | AC-P8.1 | BLOCKED | `scripts/smoke_llm.py` written, lint/mypy clean; exits 2 with a clear message because `ANTHROPIC_API_KEY` is empty (Q10). Run once a key exists | 2026-12-05 | Claude |
 | AC-P8.2 | PARTIAL | TC-M1.4 (cap → Paused, no request) and TC-M1.5 (replay offline) pass in `tests/integration/test_gateway.py` with a fake SDK client; real-call confirmation waits on the key | 2026-12-05 | Claude |
+| AC-P9 tests | DONE | `docs/m1/test-log.md`: TC-M1.1/.2/.3/.6/.7/.8 pass live; TC-M1.4/.5 blocked on key | 2026-12-05 | Claude |
+| AC-P9 security | DONE | ASVS V2/V3/V6(partial)/V7/V8/V16 and threat model T9–T11 updated with evidence | 2026-12-05 | Claude |
+| AC-P9 exit | OPEN | `docs/m1/exit-review.md`: AC-M1.4–1.6 wait on the key; tag after push + team review | 2026-12-05 | Claude |

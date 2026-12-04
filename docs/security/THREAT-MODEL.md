@@ -56,10 +56,15 @@ cited output (accuracy).
 | T5 | **IDOR** between users | Confidential ideas exposed | Deny-by-default ownership checks; tests for cross-user access | M1 | Authorisation tests |
 | T6 | **Secret leakage** (git, images, logs, bundle, CI) | Key misuse, cost | gitleaks (hook + CI), `.dockerignore`, redaction, no `VITE_*` secrets, no CI secrets in M0 | M0 | AC-P5.4, AC-P3.7, AC-P7.3 |
 | T7 | Vulnerable or malicious dependency | Compromise | Lockfiles, pip-audit, pnpm audit, Trivy, Dependabot, SHA-pinned actions, licence check | M0 | security.yml |
-| T8 | Credential stuffing / brute force | Account takeover | Argon2id, breached-password check, rate limiting, lockout with backoff | M1 | Auth tests |
+| T8 | Credential stuffing / brute force | Account takeover | Argon2id, throttling per account and per IP (Nginx overwrites `X-Forwarded-For`), generic errors; breached-password check with self-signup | M1 | `test_auth.py` |
+| T9 | **Session riding / theft** via the new cookie session | Actions as the victim | Double-submit CSRF token + Origin check on unsafe methods; `HttpOnly` session cookie, only its hash stored; revoke on logout | M1 | `test_auth.py` CSRF cases |
+| T10 | **SSE abuse**: streams held open or used to read others' events | Resource exhaustion, data exposure | Ownership check before streaming; stream ends at terminal state; Nginx timeouts; polling fallback | M1 | AC-P6.1 (SSE in 404 test), AC-P6.2 |
+| T11 | **Worker misuse**: a stale or cancelled job keeps writing, or a crash duplicates output | Wrong/duplicate artifacts, cost after cancel | `SKIP LOCKED` claim, heartbeat + stale release, stage-version check on checkpoint (`StaleStageError`), cancel watch | M1 | TC-M1.2, TC-M1.7 live; `test_worker.py` |
 
-## 4. Accepted risks (M0)
+## 4. Accepted risks (M0, M1)
 
 - Local development uses plain HTTP on `127.0.0.1` only.
 - Project data is sent to Anthropic for processing; this must be stated in the user-facing
   privacy note before real users (M11).
+- M1: no breached-password check yet; accounts are created only by an admin through the CLI.
+- M1: the worker container runs the same image as the API (no HTTP exposure; healthcheck disabled).

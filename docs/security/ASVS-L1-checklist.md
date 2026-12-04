@@ -15,15 +15,15 @@ Legend: ✅ done (with evidence) · 🔜 planned in milestone · N/A not applica
 | V1 Encoding & Sanitization | Output encoded for its context; no raw HTML from users or models | ✅ M0 (React escaping, ESLint ban) · 🔜 M5 sanitised Markdown | AC-P3.5 |
 | V1 | Parameterised queries only; no string-built SQL or shell commands | ✅ M0 | SQLAlchemy; Ruff `S`, bandit, CodeQL |
 | V2 Validation & Business Logic | Server-side validation of all input against an allow-list schema | ✅ M0 (pattern) · 🔜 each endpoint | Pydantic `extra="forbid"` |
-| V2 | Business limits (run cost caps, rate limits) enforced server-side | 🔜 M1 | ADR-001 |
+| V2 | Business limits (run cost caps, rate limits) enforced server-side | ✅ M1 | AC-P5.2 budget pause before any request; run-creation rate limit (AC-P6) |
 | V3 Web Frontend Security | CSP, `X-Content-Type-Options`, frame protection, referrer policy | ✅ M0 | AC-P2.x, AC-P3.4 |
-| V3 | Cookies `Secure`, `HttpOnly`, `SameSite`; HSTS | 🔜 M1 / deploy | Baseline §4–5 |
+| V3 | Cookies `Secure`, `HttpOnly`, `SameSite`; HSTS | ✅ M1 cookies (`HttpOnly`, `SameSite=Lax`, `Secure` outside local) · 🔜 deploy HSTS | `test_auth.py` |
 | V4 API & Web Service | Correct content types; reject unexpected methods; body size limits | ✅ M0 | middleware tests |
 | V5 File Handling | Size, type (magic bytes) and count limits on uploads; files not executed or served from web root | 🔜 M2 | Baseline §2 |
-| V6 Authentication | Password length ≥ 12, breached-password check, no composition rules, rate-limited login | 🔜 M1 | Baseline §4 |
-| V6 | Default credentials absent; secure password storage (Argon2id) | ✅ M0 (no default creds: placeholder check) · 🔜 M1 | `check-env.sh` |
-| V7 Session Management | Session tokens random, rotated at login, invalidated at logout, timeouts | 🔜 M1 | Baseline §4 |
-| V8 Authorization | Deny by default; checks on every resource on the server (no IDOR) | 🔜 M1 | Threat T5 |
+| V6 Authentication | Password length ≥ 12, breached-password check, no composition rules, rate-limited login | ⚠️ M1 partial: length 12–128, no composition rules, throttling per account and per IP, generic errors ✅ · breached-password check 🔜 with self-signup (M1 accounts are admin-created via CLI) | `test_auth_units.py`, `test_auth.py` |
+| V6 | Default credentials absent; secure password storage (Argon2id) | ✅ M0 no default creds · ✅ M1 Argon2id, constant-time dummy verify for unknown emails | `check-env.sh`, ADR-010 |
+| V7 Session Management | Session tokens random, rotated at login, invalidated at logout, timeouts | ✅ M1: 256-bit tokens, only SHA-256 stored, new token per login, server-side revoke on logout, 12 h idle / 7 d absolute; CSRF double-submit + Origin check | ADR-010, `test_auth.py` |
+| V8 Authorization | Deny by default; checks on every resource on the server (no IDOR) | ✅ M1: every route requires a session; ownership checked in the query; 404 for others' resources | `test_other_user_gets_404_everywhere` (13 endpoints), TC-M1.6 live |
 | V9 Self-contained Tokens | Signed, validated tokens if used | N/A unless JWTs adopted (ADR needed) | — |
 | V10 OAuth and OIDC | Secure OAuth flows | N/A (no OAuth planned) | — |
 | V11 Cryptography | Approved algorithms only; no home-made crypto | ✅ M0 (none implemented; libraries only) | review |
@@ -32,5 +32,5 @@ Legend: ✅ done (with evidence) · 🔜 planned in milestone · N/A not applica
 | V13 | Outbound requests restricted (SSRF) | 🔜 M3 | Threat T3 |
 | V14 Data Protection | Sensitive data not in logs, URLs or caches; minimal data sent to third parties | ✅ M0 (redaction) · 🔜 M11 privacy note | log redaction test |
 | V15 Secure Coding & Architecture | Dependencies inventoried (SBOM) and free of known high-risk vulnerabilities | ✅ M0 | Syft SBOM, Trivy, pip-audit, pnpm audit |
-| V16 Security Logging & Error Handling | Errors without internal detail; security events logged with request ID | ✅ M0 (errors) · 🔜 M1 (auth events) | problem-details tests |
+| V16 Security Logging & Error Handling | Errors without internal detail; security events logged with request ID | ✅ M0 errors · ✅ M1 auth events (`login_ok`, `login_failed`, `login_throttled`) | problem-details tests |
 | V17 WebRTC | — | N/A | — |
