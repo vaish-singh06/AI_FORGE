@@ -109,3 +109,63 @@ async def session_factory(
     app_engine: AsyncEngine, clean_db: None
 ) -> async_sessionmaker[AsyncSession]:
     return async_sessionmaker(app_engine, expire_on_commit=False)
+
+
+# ---- API client against the real test database (M1) -------------------------------
+from collections.abc import Callable  # noqa: E402
+from typing import Any  # noqa: E402
+
+import httpx  # noqa: E402
+
+from forge.auth.passwords import hash_password  # noqa: E402
+from forge.core.config import Settings  # noqa: E402
+from forge.main import create_app  # noqa: E402
+from forge.models import User  # noqa: E402
+
+TEST_PASSWORD = "correct horse battery staple"
+
+
+@pytest.fixture
+def db_settings(make_settings: Callable[..., Settings], app_db_url: str) -> Settings:
+    return make_settings(database_url=app_db_url)
+
+
+@pytest_asyncio.fixture
+async def api(
+    db_settings: Settings, make_client: Callable[..., Any], clean_db: None
+) -> AsyncIterator[httpx.AsyncClient]:
+    async for c in make_client(create_app(db_settings)):
+        yield c
+
+
+@pytest_asyncio.fixture
+async def make_user(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> Callable[..., Any]:
+    async def _make(email: str = "alice@example.com", *, active: bool = True) -> User:
+        async with session_factory() as s, s.begin():
+            user = User(
+                email=email,
+                display_name=email.split("@")[0],
+                password_hash=hash_password(TEST_PASSWORD),
+                is_active=active,
+            )
+            s.add(user)
+        return user
+
+    return _make
+
+
+async def login(
+    client: httpx.AsyncClient, email: str, password: str = TEST_PASSWORD
+) -> httpx.Response:
+    token = (await client.get("/api/v1/auth/csrf")).json()["csrf_token"]
+    return await client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": password},
+        headers={"X-CSRF-Token": token},
+    )
+
+
+def csrf_headers(client: httpx.AsyncClient) -> dict[str, str]:
+    return {"X-CSRF-Token": client.cookies.get("forge_csrf") or ""}

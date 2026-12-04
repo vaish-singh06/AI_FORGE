@@ -44,12 +44,28 @@ def _response(payload: dict[str, Any], headers: Mapping[str, str] | None = None)
     )
 
 
+def problem_response(
+    request: Request,
+    status: int,
+    title: str,
+    detail: str,
+    headers: Mapping[str, str] | None = None,
+) -> JSONResponse:
+    """A problem-details response returned (not raised), so the request's DB work still commits."""
+    return _response(problem(status, title, detail, request.scope), headers)
+
+
 async def http_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, StarletteHTTPException):  # handler is only registered for this type
         raise TypeError(type(exc).__name__)
-    title = {404: "Not found", 405: "Method not allowed", 401: "Unauthorized"}.get(
-        exc.status_code, "Request error"
-    )
+    title = {
+        401: "Unauthorized",
+        403: "Forbidden",
+        404: "Not found",
+        405: "Method not allowed",
+        409: "Conflict",
+        429: "Too many requests",
+    }.get(exc.status_code, "Request error")
     detail = exc.detail if isinstance(exc.detail, str) else title
     return _response(problem(exc.status_code, title, detail, request.scope), exc.headers)
 

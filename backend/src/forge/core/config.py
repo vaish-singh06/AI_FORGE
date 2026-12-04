@@ -42,6 +42,13 @@ class Settings(BaseSettings):
     trusted_hosts: Annotated[list[str], NoDecode] = ["localhost", "127.0.0.1", "backend"]
     max_request_body_bytes: int = Field(default=1_048_576, ge=1024)
 
+    # Sessions and login throttling (ADR-010).
+    session_idle_hours: int = Field(default=12, ge=1, le=72)
+    session_absolute_days: int = Field(default=7, ge=1, le=30)
+    login_max_failures: int = Field(default=5, ge=3, le=20)
+    login_window_minutes: int = Field(default=15, ge=1, le=1440)
+    login_max_lockout_seconds: int = Field(default=900, ge=30)
+
     anthropic_api_key: SecretStr | None = None
     run_cost_cap_usd: float = Field(default=15.0, gt=0)
 
@@ -68,6 +75,11 @@ class Settings(BaseSettings):
     @property
     def is_production_like(self) -> bool:
         return self.app_env in {AppEnv.STAGING, AppEnv.PRODUCTION}
+
+    @property
+    def cookie_secure(self) -> bool:
+        """Cookies need HTTPS everywhere except plain-http local development and tests."""
+        return self.app_env not in {AppEnv.LOCAL, AppEnv.TEST}
 
     @property
     def docs_enabled(self) -> bool:

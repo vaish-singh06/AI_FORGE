@@ -11,7 +11,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from forge.api.v1 import health
+from forge.api.v1 import auth, health
 from forge.core.config import Settings, get_settings
 from forge.core.errors import register_error_handlers
 from forge.core.logging import configure_logging, get_logger
@@ -30,6 +30,7 @@ DOCS_PATHS = frozenset({"/docs", "/redoc", "/openapi.json", "/docs/oauth2-redire
 def build_router() -> APIRouter:
     router = APIRouter(prefix=API_PREFIX)
     router.include_router(health.router)
+    router.include_router(auth.router)
     return router
 
 

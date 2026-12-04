@@ -5,7 +5,7 @@ COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
 # Backend commands read connection strings from the repo-root .env when it exists.
 UV_ENV := $(if $(wildcard .env),--env-file ../.env,)
 
-.PHONY: help setup dev dev-backend dev-frontend down logs lint format typecheck test test-backend test-frontend e2e migrate migration psql reset-db gen-api audit clean
+.PHONY: create-user help setup dev dev-backend dev-frontend down logs lint format typecheck test test-backend test-frontend e2e migrate migration psql reset-db gen-api audit clean
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-15s\033[0m %s\n",$$1,$$2}'
@@ -58,6 +58,10 @@ migrate: ## Apply database migrations
 migration: ## Create a migration: make migration name=add_users
 	@test -n "$(name)" || (echo "usage: make migration name=<slug>" && exit 1)
 	cd backend && uv run $(UV_ENV) alembic revision --autogenerate -m "$(name)"
+
+create-user: ## Create a user: make create-user email=a@b.c name="Alice" (prompts for password)
+	@test -n "$(email)" -a -n "$(name)" || (echo 'usage: make create-user email=... name=...' && exit 1)
+	cd backend && uv run $(UV_ENV) python -m forge.cli create-user "$(email)" "$(name)"
 
 psql: ## Open psql in the database container
 	$(COMPOSE) exec db psql -U forge_owner -d forge

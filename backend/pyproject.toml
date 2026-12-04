@@ -16,6 +16,8 @@ dependencies = [
     # opentelemetry-api 1.46 made get_logger() keyword-only; FastAPI 0.165 still calls it
     # positionally, which turns every request into a 500. Remove once FastAPI is fixed.
     "opentelemetry-api>=1.44,<1.46",
+    "argon2-cffi>=23.1",
+    "email-validator>=2.2",
 ]
 
 [dependency-groups]
