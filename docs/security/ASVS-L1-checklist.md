@@ -1,0 +1,36 @@
+# OWASP ASVS 5.0 Level 1 — FORGE checklist
+
+Status: **Draft, needs approval by 2 team members (AC-P7.6).**
+
+This list is grouped by the ASVS 5.0 chapters. Each row summarises what the Level 1
+requirements in that area ask of FORGE. **Before the M11 security review, map each row
+to the exact requirement IDs from the official ASVS 5.0 document**
+(<https://owasp.org/www-project-application-security-verification-standard/>). The IDs
+are not copied here from memory, so none are invented.
+
+Legend: ✅ done (with evidence) · 🔜 planned in milestone · N/A not applicable.
+
+| Chapter | Requirement (summary) | Status | Where / evidence |
+|---|---|---|---|
+| V1 Encoding & Sanitization | Output encoded for its context; no raw HTML from users or models | ✅ M0 (React escaping, ESLint ban) · 🔜 M5 sanitised Markdown | AC-P3.5 |
+| V1 | Parameterised queries only; no string-built SQL or shell commands | ✅ M0 | SQLAlchemy; Ruff `S`, bandit, CodeQL |
+| V2 Validation & Business Logic | Server-side validation of all input against an allow-list schema | ✅ M0 (pattern) · 🔜 each endpoint | Pydantic `extra="forbid"` |
+| V2 | Business limits (run cost caps, rate limits) enforced server-side | 🔜 M1 | ADR-001 |
+| V3 Web Frontend Security | CSP, `X-Content-Type-Options`, frame protection, referrer policy | ✅ M0 | AC-P2.x, AC-P3.4 |
+| V3 | Cookies `Secure`, `HttpOnly`, `SameSite`; HSTS | 🔜 M1 / deploy | Baseline §4–5 |
+| V4 API & Web Service | Correct content types; reject unexpected methods; body size limits | ✅ M0 | middleware tests |
+| V5 File Handling | Size, type (magic bytes) and count limits on uploads; files not executed or served from web root | 🔜 M2 | Baseline §2 |
+| V6 Authentication | Password length ≥ 12, breached-password check, no composition rules, rate-limited login | 🔜 M1 | Baseline §4 |
+| V6 | Default credentials absent; secure password storage (Argon2id) | ✅ M0 (no default creds: placeholder check) · 🔜 M1 | `check-env.sh` |
+| V7 Session Management | Session tokens random, rotated at login, invalidated at logout, timeouts | 🔜 M1 | Baseline §4 |
+| V8 Authorization | Deny by default; checks on every resource on the server (no IDOR) | 🔜 M1 | Threat T5 |
+| V9 Self-contained Tokens | Signed, validated tokens if used | N/A unless JWTs adopted (ADR needed) | — |
+| V10 OAuth and OIDC | Secure OAuth flows | N/A (no OAuth planned) | — |
+| V11 Cryptography | Approved algorithms only; no home-made crypto | ✅ M0 (none implemented; libraries only) | review |
+| V12 Secure Communication | TLS 1.2+ for all external traffic, certificate validation on outbound calls | ✅ outbound (SDK defaults) · 🔜 deploy for inbound | Baseline §5 |
+| V13 Configuration | No secrets in code; production disables debug/docs; dependencies patched | ✅ M0 | gitleaks, `/docs` off outside local, security.yml |
+| V13 | Outbound requests restricted (SSRF) | 🔜 M3 | Threat T3 |
+| V14 Data Protection | Sensitive data not in logs, URLs or caches; minimal data sent to third parties | ✅ M0 (redaction) · 🔜 M11 privacy note | log redaction test |
+| V15 Secure Coding & Architecture | Dependencies inventoried (SBOM) and free of known high-risk vulnerabilities | ✅ M0 | Syft SBOM, Trivy, pip-audit, pnpm audit |
+| V16 Security Logging & Error Handling | Errors without internal detail; security events logged with request ID | ✅ M0 (errors) · 🔜 M1 (auth events) | problem-details tests |
+| V17 WebRTC | — | N/A | — |

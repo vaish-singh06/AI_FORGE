@@ -3,7 +3,7 @@
 # unprivileged Nginx (runs as non-root on port 8080).
 
 ARG NODE_IMAGE=node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
-ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 
 # ---- build --------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS build
@@ -20,6 +20,9 @@ RUN pnpm build
 
 # ---- runtime ------------------------------------------------------------------
 FROM ${NGINX_IMAGE} AS runtime
+# Apply OS security fixes released after the base image was built.
+USER root
+RUN apk upgrade --no-cache
 COPY --chown=root:root nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=root:root /app/dist /usr/share/nginx/html
 USER 101

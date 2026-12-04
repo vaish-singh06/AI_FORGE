@@ -44,3 +44,10 @@ One entry per acceptance criterion. A phase is closed only when all its rows say
 | AC-P6.3 | PASS | `scripts/check-action-pins.sh` runs in CI (job "Workflow hygiene"); fails on `actions/checkout@v5` | 2026-12-05 | Claude |
 | AC-P6.4 | PASS | both workflows: top-level `permissions: contents: read`; no write-all (same script) | 2026-12-05 | Claude |
 | AC-P6.5 | PASS (local) | CI's e2e steps run locally: `compose up --build --wait` with a CI-generated .env, then Playwright 2/2. GitHub run pending | 2026-12-05 | Claude |
+| AC-P7.1 | PASS (local) | Every security.yml step ran locally with the same pinned images: gitleaks (full history) 0 leaks, pip-audit 0, pnpm audit 0, bandit 0, licences OK (224+14 packages), Trivy fs 0. GitHub run pending | 2026-12-05 | Claude |
+| AC-P7.2 | PASS (local) | `requests==2.19.0` → pip-audit exit 1 (19 advisories) | 2026-12-05 | Claude |
+| AC-P7.3 | PASS (local) | fake AWS key committed with `--no-verify` in a scratch repo → gitleaks exit 1 (2 leaks) | 2026-12-05 | Claude |
+| AC-P7.4 | PASS | First scan found backend 7 HIGH, frontend 70 HIGH + 1 CRITICAL (stale base OS packages). Fixed: nginx 1.29→1.31 digest, `apt-get upgrade` / `apk upgrade` in runtime stages. Rescan: 0 fixable HIGH/CRITICAL in both; still uid 10001 / 101 | 2026-12-05 | Claude |
+| AC-P7.5 | PASS (local) | Syft CycloneDX SBOM of backend image: 2865 components; CI uploads `sbom` artifact (GitHub run pending) | 2026-12-05 | Claude |
+| AC-P7.6 | PENDING | Baseline, threat model, ASVS checklist need approval by 2 team members in the PR | | |
+| AC-P7.7 | PENDING | Dependabot config for uv, npm, github-actions, docker; runs once on GitHub | | |

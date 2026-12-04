@@ -33,6 +33,11 @@ ENV PATH="/opt/venv/bin:$PATH" \
     APP_ENV=production \
     GIT_SHA=${GIT_SHA}
 
+# Apply OS security fixes released after the base image was built.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --system --gid 10001 forge \
  && useradd --system --uid 10001 --gid forge --no-create-home --shell /usr/sbin/nologin forge
 

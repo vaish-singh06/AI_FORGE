@@ -1,0 +1,65 @@
+# FORGE threat model
+
+Status: **Draft, needs approval by 2 team members (AC-P7.6).** Method: STRIDE per element
+of the planned M0–M14 architecture. Revisit at every milestone exit or when a new
+external integration is added.
+
+## 1. System and data flow
+
+```mermaid
+flowchart LR
+  U[User browser] -- HTTPS / cookies --> FE[Frontend<br/>Nginx + React]
+  FE -- /api --> API[FastAPI API]
+  API -- SQL, forge_app role --> DB[(Postgres)]
+  API -- enqueue --> W[Worker / pipeline M1+]
+  W -- SQL --> DB
+  W -- HTTPS, API key --> AN[Anthropic API]
+  W -- HTTPS, API key --> SE[Search API M3]
+  W -- HTTPS, untrusted --> WEB[Arbitrary web pages M3]
+  U -- upload M2 --> API
+
+  subgraph Trust boundary: our infrastructure
+    FE
+    API
+    W
+    DB
+  end
+```
+
+Trust boundaries: browser ↔ our infrastructure; our infrastructure ↔ third-party APIs;
+our infrastructure ↔ **arbitrary web content** (the least trusted input).
+
+Assets: user accounts and sessions; users' project ideas and generated documents
+(confidential to the user); API keys and budget; database integrity; reputation of
+cited output (accuracy).
+
+## 2. STRIDE by element
+
+| Element | S | T | R | I | D | E |
+|---|---|---|---|---|---|---|
+| Browser ↔ API | session theft → HttpOnly/Secure cookies, CSRF (M1) | request tampering → server-side validation | request IDs in logs | XSS reading data → CSP, React escaping, sanitised Markdown (M5) | body size limit, rate limits (M1) | IDOR → ownership check on every resource (M1) |
+| API | — | mass assignment → `extra="forbid"` | structured audit log (M1) | stack traces → problem details | slow queries → statement timeout | least-privilege DB role (M0) |
+| Postgres | stolen password → strong random per env | SQL injection → bound params only | — | backups/encryption at rest (deploy) | lock timeout | `forge_app` cannot DDL (AC-P4.3) |
+| Worker → Anthropic | key leakage → secret store, redaction | prompt injection → untrusted data rule | usage logged per run | user data sent to vendor → documented in privacy note | **cost abuse** → per-run cap, monthly cap | agents have no world-acting tools |
+| Worker → web | — | poisoned pages → treated as data, claims verified (M4) | source URLs stored with fetch time | **SSRF** → private-range block (M3) | huge/slow pages → size + time caps | — |
+| Uploads (M2) | — | malicious files → magic-byte check, parse in subprocess | — | — | zip/PDF bombs → page + size caps | parser exploits → isolated process, patched libs |
+| CI/CD | — | supply chain → SHA-pinned actions, lockfiles, Dependabot | — | secrets in logs → none in M0, masking | — | over-privileged token → `contents: read` |
+
+## 3. Top threats
+
+| # | Threat | Impact | Mitigation | Milestone | Verified by |
+|---|---|---|---|---|---|
+| T1 | **Prompt injection** from fetched pages or uploads makes the model ignore instructions, invent citations or leak data | Wrong or harmful documents | Untrusted content delimited as documents; no world-acting tools; citation checker verifies claims against sources; schema-validated output | M1, M3, M4 | Injection test set in eval |
+| T2 | **Cost abuse**: a user or bug triggers unbounded model calls | Budget exhausted | Per-run cap (US$15 default), monthly team cap, console spend limits, rate limits per user, retry limits | M0 (ADR-001), M1 | Gateway unit tests; cost dashboard |
+| T3 | **SSRF** via the page fetcher reaches internal services or cloud metadata | Data/infra compromise | Resolve-then-block private ranges, re-check redirects, scheme/port allow-list, no auth headers forwarded | M3 | Fetcher tests with private IPs, DNS rebinding case |
+| T4 | **XSS** from model output or fetched text rendered in the UI | Session/data theft | React escaping, no `dangerouslySetInnerHTML`, sanitising Markdown renderer, strict CSP | M0 (CSP, lint), M5 | ESLint rule; XSS payload tests |
+| T5 | **IDOR** between users | Confidential ideas exposed | Deny-by-default ownership checks; tests for cross-user access | M1 | Authorisation tests |
+| T6 | **Secret leakage** (git, images, logs, bundle, CI) | Key misuse, cost | gitleaks (hook + CI), `.dockerignore`, redaction, no `VITE_*` secrets, no CI secrets in M0 | M0 | AC-P5.4, AC-P3.7, AC-P7.3 |
+| T7 | Vulnerable or malicious dependency | Compromise | Lockfiles, pip-audit, pnpm audit, Trivy, Dependabot, SHA-pinned actions, licence check | M0 | security.yml |
+| T8 | Credential stuffing / brute force | Account takeover | Argon2id, breached-password check, rate limiting, lockout with backoff | M1 | Auth tests |
+
+## 4. Accepted risks (M0)
+
+- Local development uses plain HTTP on `127.0.0.1` only.
+- Project data is sent to Anthropic for processing; this must be stated in the user-facing
+  privacy note before real users (M11).

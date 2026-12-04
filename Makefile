@@ -73,6 +73,8 @@ gen-api: ## Regenerate the frontend API client from the backend OpenAPI schema
 audit: ## Scan dependencies and secrets
 	cd backend && uv export --frozen --no-hashes --no-emit-project --format requirements-txt > requirements.audit.txt && uv run pip-audit -r requirements.audit.txt; rm requirements.audit.txt
 	cd frontend && pnpm audit --prod --audit-level=high
+	cd backend && uvx bandit==1.8.6 -r src -q -ll
+	./scripts/check-licenses.sh
 	gitleaks git --no-banner .
 
 clean: ## Remove caches and build output
