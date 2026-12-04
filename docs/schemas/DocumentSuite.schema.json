@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "Document": {
+      "additionalProperties": false,
+      "properties": {
+        "markdown": {
+          "maxLength": 200000,
+          "minLength": 1,
+          "title": "Markdown",
+          "type": "string"
+        },
+        "name": {
+          "enum": [
+            "prd",
+            "architecture",
+            "data_model",
+            "api",
+            "security",
+            "test_strategy"
+          ],
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "markdown"
+      ],
+      "title": "Document",
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 20,
+          "pattern": "^[A-Z][A-Z0-9]*-\\d{1,4}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "priority"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/DocumentSuite.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/Document"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Documents",
+      "type": "array"
+    },
+    "requirements": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "maxItems": 500,
+      "title": "Requirements",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "default": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "documents"
+  ],
+  "title": "DocumentSuite",
+  "type": "object"
+}

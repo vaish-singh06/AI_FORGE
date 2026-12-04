@@ -1,0 +1,110 @@
+{
+  "$defs": {
+    "AcceptanceCriterionItem": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maxLength": 20,
+          "pattern": "^[A-Z][A-Z0-9]*-\\d{1,4}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "requirement_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 20,
+            "pattern": "^[A-Z][A-Z0-9]*-\\d{1,4}$",
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Requirement Ids",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "text"
+      ],
+      "title": "AcceptanceCriterionItem",
+      "type": "object"
+    },
+    "PlanPhase": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptance_criteria": {
+          "items": {
+            "$ref": "#/$defs/AcceptanceCriterionItem"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Acceptance Criteria",
+          "type": "array"
+        },
+        "goal": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Goal",
+          "type": "string"
+        },
+        "position": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "position",
+        "title",
+        "goal",
+        "acceptance_criteria"
+      ],
+      "title": "PlanPhase",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/ImplementationPlan.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "phases": {
+      "items": {
+        "$ref": "#/$defs/PlanPhase"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Phases",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "default": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "phases"
+  ],
+  "title": "ImplementationPlan",
+  "type": "object"
+}

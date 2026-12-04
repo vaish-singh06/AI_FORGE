@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "Competitor": {
+      "additionalProperties": false,
+      "properties": {
+        "free": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Free"
+        },
+        "name": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "summary"
+      ],
+      "title": "Competitor",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/ResearchDossier.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "already_exists": {
+      "title": "Already Exists",
+      "type": "boolean"
+    },
+    "competitors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Competitor"
+      },
+      "maxItems": 50,
+      "title": "Competitors",
+      "type": "array"
+    },
+    "finding_ids": {
+      "default": [],
+      "items": {
+        "maxLength": 20,
+        "pattern": "^[A-Z][A-Z0-9]*-\\d{1,4}$",
+        "type": "string"
+      },
+      "maxItems": 500,
+      "title": "Finding Ids",
+      "type": "array"
+    },
+    "recommendation": {
+      "enum": [
+        "proceed",
+        "pivot",
+        "stop"
+      ],
+      "title": "Recommendation",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "default": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "summary": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "summary",
+    "already_exists",
+    "recommendation"
+  ],
+  "title": "ResearchDossier",
+  "type": "object"
+}

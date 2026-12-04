@@ -48,7 +48,14 @@ def main(argv: list[str] | None = None) -> int:
     create.add_argument("email")
     create.add_argument("display_name")
     create.add_argument("--admin", action="store_true")
+    sub.add_parser("export-schemas", help="write contract JSON Schemas to docs/schemas/")
     args = parser.parse_args(argv)
+
+    if args.command == "export-schemas":
+        from forge.contracts.schemas import export_schemas
+
+        for path in export_schemas():
+            print(path.name)
 
     if args.command == "create-user":
         try:

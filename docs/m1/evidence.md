@@ -12,3 +12,5 @@
 | AC-P1.4 | PASS | `test_logout_revokes_server_side`: old cookie → 401; idle-expired session → 401 | 2026-12-05 | Claude |
 | AC-P1.5 | PASS | `$argon2id$` hashes (unit test); `test_no_secrets_in_logs`: password, wrong password and token absent from logs | 2026-12-05 | Claude |
 | P1 fix | DONE | Nginx appended client-supplied X-Forwarded-For while uvicorn trusted `*` → per-IP throttle spoofable. Nginx now overwrites with `$remote_addr` | 2026-12-05 | Claude |
+| AC-P2.1 | PASS | `test_contracts.py`: all 8 contracts validate minimal content with `schema_version` "0.1"; unknown fields, wrong version, bad IDs rejected | 2026-12-05 | Claude |
+| AC-P2.2 | PASS | `docs/schemas/` has 8 JSON Schemas; `test_committed_schemas_are_up_to_date` fails CI if stale (`make schemas`) | 2026-12-05 | Claude |

@@ -5,7 +5,7 @@ COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
 # Backend commands read connection strings from the repo-root .env when it exists.
 UV_ENV := $(if $(wildcard .env),--env-file ../.env,)
 
-.PHONY: create-user help setup dev dev-backend dev-frontend down logs lint format typecheck test test-backend test-frontend e2e migrate migration psql reset-db gen-api audit clean
+.PHONY: schemas create-user help setup dev dev-backend dev-frontend down logs lint format typecheck test test-backend test-frontend e2e migrate migration psql reset-db gen-api audit clean
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-15s\033[0m %s\n",$$1,$$2}'
@@ -69,6 +69,9 @@ psql: ## Open psql in the database container
 reset-db: ## Delete the local database volume (asks first)
 	@read -p "This deletes ALL local data. Type 'reset' to continue: " a && [ "$$a" = "reset" ]
 	$(COMPOSE) down -v
+
+schemas: ## Export contract JSON Schemas to docs/schemas/
+	cd backend && uv run python -m forge.cli export-schemas
 
 gen-api: ## Regenerate the frontend API client from the backend OpenAPI schema
 	cd backend && uv run python -m forge.export_openapi > ../frontend/openapi.json

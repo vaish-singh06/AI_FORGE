@@ -1,0 +1,99 @@
+{
+  "$defs": {
+    "ClarifyingQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answer"
+        },
+        "question": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "ClarifyingQuestion",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/IntakeBrief.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "constraints": {
+      "default": [],
+      "items": {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Constraints",
+      "type": "array"
+    },
+    "goals": {
+      "items": {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Goals",
+      "type": "array"
+    },
+    "problem": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Problem",
+      "type": "string"
+    },
+    "questions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ClarifyingQuestion"
+      },
+      "maxItems": 20,
+      "title": "Questions",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "default": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "target_users": {
+      "items": {
+        "maxLength": 300,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Target Users",
+      "type": "array"
+    }
+  },
+  "required": [
+    "problem",
+    "target_users",
+    "goals"
+  ],
+  "title": "IntakeBrief",
+  "type": "object"
+}
