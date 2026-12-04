@@ -1,5 +1,7 @@
 # FORGE
 
+[![CI](https://github.com/vaish-singh06/AI_FORGE/actions/workflows/ci.yml/badge.svg)](https://github.com/vaish-singh06/AI_FORGE/actions/workflows/ci.yml)
+
 FORGE turns a raw project idea into researched, cited project documents and a
 phase-by-phase implementation plan that a person or a coding agent can build from.
 

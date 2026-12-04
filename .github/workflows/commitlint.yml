@@ -1,0 +1,42 @@
+name: Conventional Commits
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commitlint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: PR title and commits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Same rule as the local commit-msg hook in .pre-commit-config.yaml.
+      # Untrusted text is passed through env, never interpolated into the script.
+      - name: Check
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          re='^(feat|fix|docs|chore|refactor|test|ci|build|perf|security|revert)(\([a-z0-9-]+\))?!?: [^ ]'
+          status=0
+          if ! printf '%s' "$PR_TITLE" | grep -qE "$re"; then
+            echo "::error::PR title is not a Conventional Commit: type(scope): summary"; status=1
+          fi
+          while read -r sha subject; do
+            if ! printf '%s' "$subject" | grep -qE "$re"; then
+              echo "::error::commit $sha: '$subject'"; status=1
+            fi
+          done < <(git log --no-merges --format='%h %s' "$BASE_SHA..$HEAD_SHA")
+          exit $status

@@ -39,3 +39,8 @@ One entry per acceptance criterion. A phase is closed only when all its rows say
 | AC-P5.4 | PASS | 0 .env files in either image; no secrets in `docker history` | 2026-12-05 | Claude |
 | AC-P5.5 | PENDING | needs a team member to follow the README alone | | |
 | AC-P5.6 | PASS | image content size backend 71 MB, frontend 23 MB (Docker Desktop lists 331/82 MB: compressed + unpacked layers) | 2026-12-05 | Claude |
+| AC-P6.1 | PENDING | Needs the workflows on GitHub plus branch protection (owner). Locally every CI step fails on a lint, type or test error | | |
+| AC-P6.2 | PENDING | Needs a GitHub run. All CI steps ran locally in a clean worktree in ~3 min | | |
+| AC-P6.3 | PASS | `scripts/check-action-pins.sh` runs in CI (job "Workflow hygiene"); fails on `actions/checkout@v5` | 2026-12-05 | Claude |
+| AC-P6.4 | PASS | both workflows: top-level `permissions: contents: read`; no write-all (same script) | 2026-12-05 | Claude |
+| AC-P6.5 | PASS (local) | CI's e2e steps run locally: `compose up --build --wait` with a CI-generated .env, then Playwright 2/2. GitHub run pending | 2026-12-05 | Claude |
