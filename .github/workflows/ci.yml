@@ -18,7 +18,7 @@ env:
 
 jobs:
   workflow-hygiene:
-    name: Workflow hygiene
+    name: Workflow hygiene and eval set
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -26,6 +26,14 @@ jobs:
         with:
           persist-credentials: false
       - run: ./scripts/check-action-pins.sh
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Evaluation idea set is valid
+        run: uv run eval/scripts/validate_ideas.py
+      - name: Lint eval scripts
+        run: uv run --project backend --frozen ruff check eval && uv run --project backend --frozen ruff format --check eval
 
   backend:
     name: Backend

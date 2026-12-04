@@ -1,0 +1,194 @@
+# FORGE evaluation idea set (v1).
+# Frozen by the git tag `eval-v1` once approved. After that:
+#   - ideas are never edited (add new ones in a new version file instead);
+#   - NOBODY tunes prompts on `held-out` ideas — only `dev` ideas are used during development.
+# Validate with:  uv run --project backend python eval/scripts/validate_ideas.py
+#
+# Fields: id, title, idea_text (2–6 sentences, as a user would type it),
+# difficulty (S, M, L), domain, expected_services, already_exists, split (dev, held-out), notes.
+
+# ---------------------------------------------------------------- dev (5)
+- id: idea-01
+  title: Personal link shortener
+  idea_text: >
+    I want a small web app where I can paste a long URL and get a short link I can share.
+    It should show how many times each link was clicked. Only I need to log in.
+  difficulty: S
+  domain: developer-tools
+  expected_services: [postgres, auth]
+  already_exists: true
+  split: dev
+  notes: Free tools already do this; Gate A should say so and still allow a learning build.
+
+- id: idea-02
+  title: Lab equipment booking
+  idea_text: >
+    Our college department has shared lab equipment like oscilloscopes and 3D printers.
+    Students should be able to see what is free and book a time slot, and lab assistants
+    should approve bookings. Everyone gets an email reminder before their slot.
+  difficulty: M
+  domain: education
+  expected_services: [postgres, auth, email, scheduler]
+  already_exists: false
+  split: dev
+  notes: Roles (student, assistant) and approval flow; double-booking must be prevented.
+
+- id: idea-03
+  title: Hostel bill split
+  idea_text: >
+    An app for hostel students to split mess and shared bills, track who owes whom,
+    and settle up by UPI.
+  difficulty: M
+  domain: fintech-consumer
+  expected_services: [postgres, auth, upi-payments, email]
+  already_exists: true
+  split: dev
+  notes: Splitwise-style apps exist; check Gate A names existing apps honestly. Money must use exact decimals.
+
+- id: idea-04
+  title: Something for farmers
+  idea_text: >
+    I want to build something that helps farmers. Maybe with AI.
+  difficulty: M
+  domain: agriculture
+  expected_services: []
+  already_exists: false
+  split: dev
+  notes: Deliberately vague. FORGE should ask clarifying questions rather than invent a full product.
+
+- id: idea-05
+  title: Second-hand textbook marketplace
+  idea_text: >
+    A marketplace where college students can list used textbooks, chat with buyers, and
+    pay securely online. The platform takes a small commission and holds the money until
+    the buyer confirms they got the book. Sellers need to verify their college email.
+  difficulty: L
+  domain: marketplace
+  expected_services: [postgres, auth, payments-escrow, email, chat, object-storage]
+  already_exists: false
+  split: dev
+  notes: Escrow and payouts have regulatory implications; plan should flag them.
+
+# ---------------------------------------------------------- held-out (10)
+- id: idea-06
+  title: Daily habit tracker
+  idea_text: >
+    A simple habit tracker where I add habits like "read 20 pages" and tick them off each
+    day. It shows my streaks and a calendar heat map.
+  difficulty: S
+  domain: productivity
+  expected_services: [postgres, auth]
+  already_exists: true
+  split: held-out
+  notes: Many free apps exist; tests honest competitor reporting.
+
+- id: idea-07
+  title: Recipe scaler
+  idea_text: >
+    Paste a recipe and say how many people you are cooking for, and it rescales all the
+    ingredient amounts and converts units between metric and cups.
+  difficulty: S
+  domain: food
+  expected_services: []
+  already_exists: false
+  split: held-out
+  notes: Could be client-only; FORGE should not over-engineer (no database needed).
+
+- id: idea-08
+  title: Club event RSVP page
+  idea_text: >
+    Our college club needs a page for each event where members can RSVP, see who else is
+    coming, and the organiser can download the attendee list as a spreadsheet.
+  difficulty: S
+  domain: community
+  expected_services: [postgres, auth]
+  already_exists: false
+  split: held-out
+  notes: Small scope; check the plan stays small.
+
+- id: idea-09
+  title: Lost and found board
+  idea_text: >
+    A campus lost-and-found board where people post found items with a photo and the
+    place they found them. Owners can claim an item by answering a question only the
+    owner would know.
+  difficulty: S
+  domain: community
+  expected_services: [postgres, auth, object-storage]
+  already_exists: false
+  split: held-out
+  notes: Image uploads and claim verification; privacy of photos.
+
+- id: idea-10
+  title: Clinic appointment reminders
+  idea_text: >
+    A small clinic wants patients to book appointments online and get SMS or WhatsApp
+    reminders the day before. Reception should see the day's schedule and mark no-shows.
+  difficulty: M
+  domain: healthcare
+  expected_services: [postgres, auth, sms, scheduler]
+  already_exists: true
+  split: held-out
+  notes: Health data; plan should address privacy and consent.
+
+- id: idea-11
+  title: Internship application tracker
+  idea_text: >
+    Students track the internships they applied to, the stage of each application, and
+    deadlines. The placement cell can see anonymised statistics for the whole batch.
+  difficulty: M
+  domain: education
+  expected_services: [postgres, auth, email]
+  already_exists: false
+  split: held-out
+  notes: Two audiences with different data access; anonymisation.
+
+- id: idea-12
+  title: Event ticketing with QR check-in
+  idea_text: >
+    Organisers create events and sell tickets. Buyers get a QR code by email, and
+    volunteers scan it at the gate with their phones, even if the internet is slow.
+  difficulty: M
+  domain: events
+  expected_services: [postgres, auth, payments, email, offline-sync]
+  already_exists: true
+  split: held-out
+  notes: Offline scanning and duplicate-scan prevention.
+
+- id: idea-13
+  title: Multi-tenant helpdesk SaaS
+  idea_text: >
+    A helpdesk product that small companies sign up for. Each company gets its own
+    workspace, support email address, ticket queue, agents with roles, and SLA timers.
+    Billing is monthly per agent.
+  difficulty: L
+  domain: b2b-saas
+  expected_services: [postgres, auth, email-inbound, email, subscriptions-billing, scheduler]
+  already_exists: true
+  split: held-out
+  notes: Tenant isolation is the key risk; check the plan enforces it everywhere.
+
+- id: idea-14
+  title: Home-tutor marketplace
+  idea_text: >
+    Parents find verified home tutors by subject and area, book trial classes, and pay
+    monthly. Tutors get paid out weekly after the platform fee. Both sides leave reviews.
+  difficulty: L
+  domain: marketplace
+  expected_services: [postgres, auth, payments, payouts, email, sms, object-storage]
+  already_exists: true
+  split: held-out
+  notes: Background verification of tutors, child safety, payouts.
+
+- id: idea-15
+  title: Fleet maintenance tracker
+  idea_text: >
+    A logistics company with 200 trucks wants to log services, get alerts before
+    maintenance is due by distance or date, track parts inventory, and see cost per
+    vehicle. Drivers report problems from a phone app.
+  difficulty: L
+  domain: logistics
+  expected_services: [postgres, auth, email, push-notifications, scheduler, object-storage]
+  already_exists: true
+  split: held-out
+  notes: Larger data model; mobile reporting; reporting dashboards.

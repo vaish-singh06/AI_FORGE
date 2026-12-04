@@ -51,3 +51,8 @@ One entry per acceptance criterion. A phase is closed only when all its rows say
 | AC-P7.5 | PASS (local) | Syft CycloneDX SBOM of backend image: 2865 components; CI uploads `sbom` artifact (GitHub run pending) | 2026-12-05 | Claude |
 | AC-P7.6 | PENDING | Baseline, threat model, ASVS checklist need approval by 2 team members in the PR | | |
 | AC-P7.7 | PENDING | Dependabot config for uv, npm, github-actions, docker; runs once on GitHub | | |
+| AC-P8.1 | PASS | `validate_ideas.py`: 15 ideas, dev 5, held-out 10, S/M/L 5/6/4, 12 domains, 8 already exist, 1 vague (idea-04); runs in CI. Broken file (all held-out) → exit 1 | 2026-12-05 | Claude |
+| AC-P8.2 | PENDING | Tag `eval-v1` after the team approves the ideas in the PR | | |
+| AC-P8.3 | BLOCKED | Needs Q10: Anthropic eval key and budget. Dry run: worst case US$1.20 for 3 ideas (cap US$2) | | |
+| AC-P8.4 | PASS (so far) | No key in repo or .env; script reads key only at call time, never prints or stores it; meta.json has no key field. Re-check after the real run | 2026-12-05 | Claude |
+| AC-P8.5 | PASS | `--max-usd 0.001` → "ABORTED … No API call was made", exit 2 (checked before the key is read or the SDK is imported). Also refuses held-out ideas and CI | 2026-12-05 | Claude |
