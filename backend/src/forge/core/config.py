@@ -6,6 +6,7 @@ that names the variable. Secrets are `SecretStr`, so they never appear in repr()
 
 from enum import StrEnum
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
 from pydantic import Field, PostgresDsn, SecretStr, field_validator
@@ -17,6 +18,16 @@ class AppEnv(StrEnum):
     TEST = "test"
     STAGING = "staging"
     PRODUCTION = "production"
+
+
+class LLMMode(StrEnum):
+    STUB = "stub"
+    REPLAY = "replay"
+    RECORD = "record"
+    LIVE = "live"
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -60,6 +71,14 @@ class Settings(BaseSettings):
     # Stub agents (M1): artificial delay and forced failures for manual tests TC-M1.2 / TC-M1.8.
     stub_stage_delay_s: float = Field(default=0.0, ge=0, le=600)
     stub_fail_stages: Annotated[list[str], NoDecode] = []
+
+    # LLM gateway (ADR-011). stub: no model calls; replay: recorded fixtures only, no network;
+    # record: live call + save fixture; live: real calls. CI uses stub/replay only.
+    llm_mode: LLMMode = LLMMode.STUB
+    llm_timeout_s: float = Field(default=600.0, gt=0)
+    llm_max_attempts: int = Field(default=3, ge=1, le=6)
+    prompts_dir: Path = BACKEND_DIR / "prompts"
+    llm_fixtures_dir: Path = BACKEND_DIR / "fixtures" / "llm"
 
     anthropic_api_key: SecretStr | None = None
     run_cost_cap_usd: float = Field(default=15.0, gt=0)

@@ -18,6 +18,8 @@ dependencies = [
     "opentelemetry-api>=1.44,<1.46",
     "argon2-cffi>=23.1",
     "email-validator>=2.2",
+    "anthropic>=0.75",
+    "pyyaml>=6.0.2",
 ]
 
 [dependency-groups]
@@ -29,6 +31,7 @@ dev = [
     "mypy>=1.13",
     "pip-audit>=2.7",
     "bandit>=1.8",
+    "types-pyyaml>=6.0",
 ]
 eval = [
     "anthropic>=0.40",
@@ -49,10 +52,15 @@ target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC", "N"]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC", "N", "TID"]
 ignore = []
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"anthropic".msg = "Only forge.gateway may call the Anthropic SDK (ADR-011)."
+
 [tool.ruff.lint.per-file-ignores]
+"src/forge/gateway/**" = ["TID251"]
+"tests/**/test_gateway*.py" = ["TID251"]  # fakes the SDK's error types
 "tests/**" = ["S101", "S105", "S106"]  # asserts and fake secrets are fine in tests
 "migrations/versions/**" = ["E501"]
 "src/forge/contracts/**" = ["RUF012"]  # Pydantic copies field defaults per instance  # generated CHECK constraints list every allowed value

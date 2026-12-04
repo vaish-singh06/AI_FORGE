@@ -23,3 +23,8 @@
 | AC-P4.3 | PASS | `test_failing_stage_retried_then_failed_then_retry`: 3 attempts, 2 `retrying` events, run Failed with error; retry → completes | 2026-12-05 | Claude |
 | AC-P4.4 | PASS | `test_cancel_stops_worker_and_writes_nothing`: cancel during a 5 s stub → worker stops < 5 s, 0 artifacts, job cancelled | 2026-12-05 | Claude |
 | Compose | PASS | `worker` service: uid 10001, read-only/hardened, SIGTERM → `worker_stopped` | 2026-12-05 | Claude |
+| AC-P5.1 | PASS (fake client) | `test_live_call_logs_everything_and_charges_run`: llm_calls row with model, prompt version, tokens, cost 0.0135, latency, stop reason; run cost and `cost_update` event updated. Real call: P8 | 2026-12-05 | Claude |
+| AC-P5.2 | PASS | `test_budget_pause_makes_no_request` (0 requests, `budget` row) and `test_worker_pauses_run_on_budget` (run Paused, reason budget). Found & fixed: the budget row was rolled back with the raise | 2026-12-05 | Claude |
+| AC-P5.3 | PASS | `test_record_then_replay_offline`: socket.connect patched to fail; replay returns identical text and usage, cost 0; missing fixture → ReplayMissingError; fixture has no key/headers | 2026-12-05 | Claude |
+| AC-P5.4 | PASS | Ruff TID251: `import anthropic` in `forge/api` → "Only forge.gateway may call the Anthropic SDK" | 2026-12-05 | Claude |
+| SDK check | DONE | `thinking`, `output_config.effort/format`, Usage cache fields and stop reasons verified against installed anthropic 2.17 | 2026-12-05 | Claude |
