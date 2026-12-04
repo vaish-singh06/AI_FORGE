@@ -1,0 +1,56 @@
+# Install once: make setup   (runs `pre-commit install --hook-type pre-commit --hook-type commit-msg`)
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--unsafe]
+      - id: check-toml
+      - id: check-json
+        exclude: (tsconfig.*\.json|\.vscode/.*)$
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+        exclude: ^docs/FORGE-roadmap\.html$
+      - id: detect-private-key
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^(backend|eval)/
+      - id: ruff-format
+        files: ^(backend|eval)/
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (backend)
+        entry: bash -c 'cd backend && uv run --frozen mypy src'
+        language: system
+        files: ^backend/src/.*\.py$
+        pass_filenames: false
+      - id: frontend-lint
+        name: eslint + prettier (frontend)
+        entry: bash -c 'cd frontend && pnpm -s lint && pnpm -s format:check'
+        language: system
+        files: ^frontend/.*\.(ts|tsx|js|cjs|json|css)$
+        pass_filenames: false
+      - id: conventional-commit
+        name: conventional commit message
+        language: pygrep
+        entry: '\A(feat|fix|docs|chore|refactor|test|ci|build|perf|security|revert)(\([a-z0-9-]+\))?!?: \S'
+        args: [--multiline, --negate]
+        stages: [commit-msg]

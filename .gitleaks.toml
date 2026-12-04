@@ -1,0 +1,13 @@
+title = "FORGE gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and generated files"
+paths = [
+  '''\.env\.example$''',
+  '''(^|/)uv\.lock$''',
+  '''(^|/)pnpm-lock\.yaml$''',
+]
+regexes = ['''changeme''', '''sk-ant-xxxxxxxx''']

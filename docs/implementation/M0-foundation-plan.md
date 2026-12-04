@@ -209,7 +209,7 @@ AI_FORGE/
 | ID | Criterion |
 |---|---|
 | AC-P1.1 | On a clean clone, `make setup` finishes without errors on macOS, and on Windows (WSL2) or Linux if a team member has one |
-| AC-P1.2 | A commit containing a file with `-----BEGIN RSA PRIVATE KEY-----` is blocked by pre-commit |
+| AC-P1.2 | A commit containing a file with a PEM private-key header (BEGIN … PRIVATE KEY) is blocked by pre-commit |
 | AC-P1.3 | A commit with message `updated stuff` is rejected; `chore: add tooling` is accepted |
 | AC-P1.4 | A Python file with an unused import fails `make lint` |
 | AC-P1.5 | `make help` lists every target with a one-line description |
