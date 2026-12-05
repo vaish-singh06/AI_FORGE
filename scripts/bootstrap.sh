@@ -25,6 +25,15 @@ else
   ok ".env already exists (left unchanged)"
 fi
 chmod 600 .env
+if ! grep -qE '^CREDENTIAL_ENCRYPTION_KEY=.+' .env; then
+  key=$(openssl rand -base64 32)
+  if grep -q '^CREDENTIAL_ENCRYPTION_KEY=' .env; then
+    sed -i.bak -E "s#^CREDENTIAL_ENCRYPTION_KEY=.*#CREDENTIAL_ENCRYPTION_KEY=$key#" .env && rm -f .env.bak
+  else
+    printf '\nCREDENTIAL_ENCRYPTION_KEY=%s\n' "$key" >> .env
+  fi
+  ok "generated CREDENTIAL_ENCRYPTION_KEY in .env (encrypts users' provider keys)"
+fi
 
 uv python install "$(cat .python-version)" >/dev/null && ok "Python $(cat .python-version)"
 if [ -d backend ]; then (cd backend && uv sync --frozen) && ok "backend dependencies"; fi

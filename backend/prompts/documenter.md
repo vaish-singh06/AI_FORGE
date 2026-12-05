@@ -1,6 +1,5 @@
 ---
 version: 0.1.0
-model: claude-opus-5-5
 max_tokens: 16000
 effort: high
 description: Documenting stage — produces the document suite (DocumentSuite). Placeholder until its milestone.

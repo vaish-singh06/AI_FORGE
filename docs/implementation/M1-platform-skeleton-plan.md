@@ -269,6 +269,54 @@ frontend/src/
 
 **Acceptance criteria:** AC-P8.1 one real `llm_calls` row recorded with all fields; AC-P8.2 TC-M1.4 and TC-M1.5 pass.
 
+### P10 — Provider-neutral gateway and bring-your-own-key (backend) [added 2026-12-05, ADR-012]
+
+Reason: the product must not depend on one model or provider. This replaces the Anthropic-only gateway
+before any M2 agent makes a real call.
+
+**Tasks**
+1. `gateway/providers/`: neutral `LLMRequest` / `ProviderResponse`; adapters `anthropic` (SDK) and
+   `openai_compatible` (httpx); preset catalogue (Anthropic, OpenAI, xAI, Gemini, Groq, Mistral, DeepSeek,
+   OpenRouter, Together, Ollama, custom); known prices marked `verify`.
+2. `core/secrets.py`: AES-256-GCM encryption bound to user + provider; `CREDENTIAL_ENCRYPTION_KEY` setting.
+3. Migration `0003_provider_credentials`: `provider_credentials` table; run snapshot columns
+   (`credential_id`, `provider`, `model`, prices); `llm_calls.provider`.
+4. Gateway refactor: target resolved from the run (or passed explicitly); budget and cost use run prices;
+   prompts lose `model`; fixtures keyed by provider + model; remove `ANTHROPIC_API_KEY`.
+5. API: `GET /providers`, `GET/POST /credentials`, `POST /credentials/{id}/refresh`,
+   `DELETE /credentials/{id}`; `POST /projects/{id}/runs` takes `credential_id`, `model` and optional prices
+   (required in live/record mode); `RunOut` shows provider and model.
+6. SSRF guard for custom base URLs (`CUSTOM_PROVIDER_HOSTS`, https otherwise, no redirects).
+
+**Acceptance criteria**
+
+| ID | Criterion |
+|---|---|
+| AC-P10.1 | Saving a credential validates it by listing models; a bad key → 422 and nothing stored |
+| AC-P10.2 | Keys are encrypted at rest (no plaintext in DB), bound to user + provider, never returned by the API |
+| AC-P10.3 | The same agent call works through both adapters (tests with mocked HTTP); stop reasons and usage normalised |
+| AC-P10.4 | Live/record run without a model → 422; run cost uses the run's price snapshot; cap still pauses before any request |
+| AC-P10.5 | Custom base URL to a non-allowed host or private address → refused; a user cannot use another user's credential (404) |
+| AC-P10.6 | No vendor SDK imported outside `gateway/providers/` (lint) |
+
+### P11 — Model providers UI
+
+**Tasks**: "Model providers" page (add key → validate → see models; refresh; delete); New idea page:
+choose provider credential and model, enter a price if unknown; run page shows provider and model.
+
+**Acceptance criteria**
+
+| ID | Criterion |
+|---|---|
+| AC-P11.1 | A user adds a provider key in the UI, sees its models, and starts a run with a chosen model (e2e) |
+| AC-P11.2 | Lighthouse accessibility ≥ 95 on the new page; unit coverage stays ≥ 80% |
+
+### P8 (revised) — Real-call measurement without a vendor key
+
+A real model runs locally (Ollama, Compose profile `local-llm`) behind the `openai_compatible` adapter. This
+proves a real end-to-end call with no vendor account. A vendor key, when the team has one, uses the same script.
+`scripts/smoke_llm.py` takes the provider, model, key and base URL from the environment.
+
 ### P9 — M1 exit review
 
 1. Run TC-M1.1–TC-M1.8, log in `docs/m1/test-log.md`; fill evidence; coverage report for `pipeline/` and `gateway/` ≥ 70%.

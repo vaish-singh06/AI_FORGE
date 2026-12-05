@@ -42,6 +42,8 @@ class RunOut(ResponseModel):
     failed_reason: str | None
     cost_usd: Decimal
     cost_cap_usd: Decimal
+    provider: str | None
+    model: str | None
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
@@ -94,6 +96,8 @@ async def run_out(db: AsyncSession, run: Run) -> RunOut:
         failed_reason=run.failed_reason,
         cost_usd=run.cost_usd,
         cost_cap_usd=run.cost_cap_usd,
+        provider=run.provider,
+        model=run.model,
         created_at=run.created_at,
         started_at=run.started_at,
         finished_at=run.finished_at,

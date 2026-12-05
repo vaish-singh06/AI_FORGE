@@ -9,7 +9,9 @@ from forge.gateway import fixtures
 from forge.gateway.errors import ReplayMissingError
 from forge.gateway.pricing import TokenUsage, cost_of, worst_case_cost
 from forge.gateway.prompts import PromptError, load_prompt
+from forge.gateway.providers.catalog import KNOWN_PRICES
 
+OPUS = KNOWN_PRICES[("anthropic", "claude-opus-5-5")]
 REAL_PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
 
 
@@ -25,12 +27,12 @@ REAL_PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
 )
 def test_cost_of_opus(usage: TokenUsage, expected: Decimal) -> None:
     # e.g. 1000*5 + 2000*25 + 3000*0.50 (cache read) + 4000*6.25 (cache write) = 81500 / 1e6
-    assert cost_of("claude-opus-5-5", usage) == expected
+    assert cost_of(OPUS, usage) == expected
 
 
 def test_worst_case_is_an_upper_bound() -> None:
-    estimate = worst_case_cost("claude-opus-5-5", input_chars=3000, max_tokens=1000)
-    actual = cost_of("claude-opus-5-5", TokenUsage(input_tokens=750, output_tokens=1000))
+    estimate = worst_case_cost(OPUS, input_chars=3000, max_tokens=1000)
+    actual = cost_of(OPUS, TokenUsage(input_tokens=750, output_tokens=1000))
     assert estimate > actual
     assert isinstance(estimate, Decimal)
 
@@ -54,13 +56,14 @@ def _write(tmp: Path, name: str, body: str) -> Path:
         ("../etc", "", "invalid agent name"),
         ("missing", None, "no prompt file"),
         ("nofm", "just text", "front matter"),
-        ("badmodel", "---\nversion: 1.0.0\nmodel: gpt-9\nmax_tokens: 10\n---\nhi", "not allowed"),
+        # Prompts may not pin a model: the model is the user's choice (ADR-012).
+        ("pinned", "---\nversion: 1.0.0\nmodel: gpt-9\nmax_tokens: 10\n---\nhi", "model"),
         (
             "extra",
-            "---\nversion: 1.0.0\nmodel: claude-opus-5-5\nmax_tokens: 10\nx: 1\n---\nhi",
+            "---\nversion: 1.0.0\nmax_tokens: 10\nx: 1\n---\nhi",
             "x",
         ),
-        ("empty", "---\nversion: 1.0.0\nmodel: claude-opus-5-5\nmax_tokens: 10\n---\n  ", "empty"),
+        ("empty", "---\nversion: 1.0.0\nmax_tokens: 10\n---\n  ", "empty"),
     ],
 )
 def test_prompt_errors(tmp_path: Path, agent: str, body: str | None, error: str) -> None:
@@ -79,7 +82,7 @@ def test_request_hash_is_stable_and_order_independent() -> None:
 
 def test_fixture_roundtrip_and_missing(tmp_path: Path) -> None:
     digest = "a" * 64
-    resp = fixtures.RecordedResponse("héllo", "end_turn", "claude-opus-5-5", TokenUsage(1, 2, 3, 4))
+    resp = fixtures.RecordedResponse("héllo", "end", "any-model", TokenUsage(1, 2, 3, 4))
     fixtures.save(tmp_path, digest, "0.1.0", resp)
     assert fixtures.load(tmp_path, digest) == resp
     with pytest.raises(ReplayMissingError, match="LLM_MODE=record"):

@@ -41,3 +41,10 @@
 | AC-P9 tests | DONE | `docs/m1/test-log.md`: TC-M1.1/.2/.3/.6/.7/.8 pass live; TC-M1.4/.5 blocked on key | 2026-12-05 | Claude |
 | AC-P9 security | DONE | ASVS V2/V3/V6(partial)/V7/V8/V16 and threat model T9–T11 updated with evidence | 2026-12-05 | Claude |
 | AC-P9 exit | OPEN | `docs/m1/exit-review.md`: AC-M1.4–1.6 wait on the key; tag after push + team review | 2026-12-05 | Claude |
+| AC-P10.1 | PASS | `test_add_key_validates_lists_models_and_hides_key`, `test_bad_keys_and_urls_store_nothing` (wrong key → 422 "rejected", nothing stored) | 2026-12-05 | Claude |
+| AC-P10.2 | PASS | AES-256-GCM with user+provider bound AAD (`test_ciphertext_is_bound_to_its_context`); DB bytes contain no plaintext; API returns only last-4 hint; no master key → 503, never plaintext | 2026-12-05 | Claude |
+| AC-P10.3 | PASS | Same `smoke` agent through Anthropic (fake SDK) and xAI (mock HTTP): stop reasons → end/max_tokens/refusal, usage and cost normalised; documents delimited for non-Anthropic; schema fallback when no native mode | 2026-12-05 | Claude |
+| AC-P10.4 | PASS | Live mode without model → 422; unknown price → 422; run snapshots provider/model/prices; budget pause with xAI prices sends no request; worker → Paused(budget) | 2026-12-05 | Claude |
+| AC-P10.5 | PASS | Custom URL to 10.x / 169.254.x / http-public refused; DNS to private → refused; user B gets 404 on A's credential and cannot start a run with it | 2026-12-05 | Claude |
+| AC-P10.6 | PASS | Ruff TID251: `anthropic`/`openai` banned outside `forge/gateway/providers/` | 2026-12-05 | Claude |
+| P10 suite | PASS | Backend 203 tests, 93% coverage; migration 0003 up/down/up clean | 2026-12-05 | Claude |

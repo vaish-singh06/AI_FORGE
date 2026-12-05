@@ -10,12 +10,16 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, status
 from pydantic import Field
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from forge.api.deps import DB, AppSettings
 from forge.api.schemas import RequestModel, ResponseModel
+from forge.api.v1.providers import owned_credential
 from forge.api.v1.runs import RunOut, run_out
 from forge.auth.deps import CSRFProtected, CurrentUser, owned_project
-from forge.models import Project, Run
+from forge.core.config import LLMMode, Settings
+from forge.gateway.providers.catalog import known_price
+from forge.models import Project, Run, User
 from forge.pipeline import service
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -39,10 +43,55 @@ class ProjectOut(ResponseModel):
     latest_run: LatestRun | None = None
 
 
+Price = Annotated[Decimal, Field(ge=0, le=10_000, max_digits=12, decimal_places=6)]
+
+
 class RunCreate(RequestModel):
     cost_cap_usd: (
         Annotated[Decimal, Field(gt=0, le=1000, max_digits=12, decimal_places=6)] | None
     ) = None
+    #: The user's provider key and one of its models (ADR-012). Required in live/record mode.
+    credential_id: uuid.UUID | None = None
+    model: Annotated[str, Field(min_length=1, max_length=120)] | None = None
+    #: USD per million tokens; required when FORGE has no known price for the model.
+    price_input_per_mtok: Price | None = None
+    price_output_per_mtok: Price | None = None
+
+
+ModelChoice = tuple[uuid.UUID, str, str, Decimal, Decimal]
+
+
+async def _model_choice(
+    db: AsyncSession, user: User, settings: Settings, body: RunCreate
+) -> ModelChoice | None:
+    """Validate the chosen credential + model and fix the prices for the run (ADR-012 §3)."""
+    if body.credential_id is None:
+        if body.model is not None:
+            raise HTTPException(422, "Choose a provider key for this model.")
+        if settings.llm_mode in {LLMMode.LIVE, LLMMode.RECORD}:
+            raise HTTPException(422, "Choose a model provider and model for this run.")
+        return None
+    cred = await owned_credential(db, body.credential_id, user)
+    if cred.status != "valid":
+        raise HTTPException(409, "This provider key failed validation; refresh or replace it.")
+    if body.model is None or body.model not in {m["id"] for m in cred.models}:
+        raise HTTPException(422, "Choose one of the models available to this key.")
+    known = known_price(cred.provider, body.model)
+    if known is not None:
+        return cred.id, cred.provider, body.model, known.input, known.output
+    if body.price_input_per_mtok is None or body.price_output_per_mtok is None:
+        raise HTTPException(
+            422,
+            "FORGE does not know this model's price. Enter its input and output price per "
+            "million tokens so the cost cap can be enforced.",
+        )
+    return (
+        cred.id,
+        cred.provider,
+        body.model,
+        body.price_input_per_mtok,
+        body.price_output_per_mtok,
+    )
 
 
 @router.get("", response_model=list[ProjectOut], operation_id="listProjects")
@@ -117,7 +166,7 @@ async def list_runs(project_id: uuid.UUID, db: DB, user: CurrentUser) -> list[Ru
     response_model=RunOut,
     status_code=201,
     dependencies=[CSRFProtected],
-    responses={404: {}, 429: {}},
+    responses={404: {}, 409: {}, 422: {}, 429: {}},
     operation_id="startRun",
 )
 async def start_run(
@@ -141,9 +190,13 @@ async def start_run(
             f"At most {settings.runs_per_user_per_hour} runs per hour.",
             headers={"Retry-After": "600"},
         )
-    cap = (
-        body.cost_cap_usd if body and body.cost_cap_usd else Decimal(str(settings.run_cost_cap_usd))
-    )
+    body = body or RunCreate()
+    cap = body.cost_cap_usd or Decimal(str(settings.run_cost_cap_usd))
+    choice = await _model_choice(db, user, settings, body)
     run = await service.create_run(db, project, cap)
+    if choice is not None:
+        run.credential_id, run.provider, run.model, price_in, price_out = choice
+        run.price_input_per_mtok, run.price_output_per_mtok = price_in, price_out
+        await db.flush()
     await service.start_run(db, run.id)
     return await run_out(db, run)

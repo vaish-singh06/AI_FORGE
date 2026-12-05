@@ -1,5 +1,6 @@
 """Shared test fixtures."""
 
+import base64
 import os
 from collections.abc import AsyncIterator, Callable
 from typing import Any
@@ -16,6 +17,10 @@ from forge.main import create_app
 UNREACHABLE_DB = "postgresql://forge_app:test@127.0.0.1:1/forge_test"
 
 
+# Test-only provider-key encryption key: 32 known bytes, built at runtime (not a real secret).
+TEST_ENCRYPTION_KEY = base64.b64encode(b"forge-test-only!" * 2).decode()
+
+
 @pytest.fixture
 def make_settings() -> Callable[..., Settings]:
     def _make(**overrides: Any) -> Settings:
@@ -25,6 +30,8 @@ def make_settings() -> Callable[..., Settings]:
             "trusted_hosts": ["testserver", "localhost"],
             "cors_allowed_origins": ["http://localhost:5173"],
             "log_level": "WARNING",
+            # 32 fixed bytes, base64: test-only key for provider-credential encryption.
+            "credential_encryption_key": TEST_ENCRYPTION_KEY,
         }
         values.update(overrides)
         return Settings(_env_file=None, **values)  # type: ignore[call-arg]

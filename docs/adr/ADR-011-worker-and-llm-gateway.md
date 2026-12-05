@@ -1,6 +1,6 @@
 # ADR-011: Job worker and LLM gateway
 
-- **Status:** Accepted (M1 plan)
+- **Status:** Accepted (M1 plan); LLM gateway section superseded by ADR-012
 - **Date:** 2026-12-05
 
 ## Worker

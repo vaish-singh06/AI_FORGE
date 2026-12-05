@@ -11,7 +11,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from forge.api.v1 import auth, health, projects, runs
+from forge.api.v1 import auth, health, projects, providers, runs
 from forge.core.config import Settings, get_settings
 from forge.core.errors import register_error_handlers
 from forge.core.logging import configure_logging, get_logger
@@ -22,6 +22,7 @@ from forge.core.middleware import (
     SecurityHeadersMiddleware,
 )
 from forge.db.session import create_engine, create_session_factory
+from forge.gateway.providers import make_adapters
 
 API_PREFIX = "/api/v1"
 DOCS_PATHS = frozenset({"/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"})
@@ -33,6 +34,7 @@ def build_router() -> APIRouter:
     router.include_router(auth.router)
     router.include_router(projects.router)
     router.include_router(runs.router)
+    router.include_router(providers.router)
     return router
 
 
@@ -61,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if settings.docs_enabled else None,
     )
     app.state.settings = settings
+    app.state.llm_adapters = make_adapters(settings)  # tests replace these with fakes
 
     register_error_handlers(app)
     app.include_router(build_router())

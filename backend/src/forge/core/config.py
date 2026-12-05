@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     sse_max_duration_s: int = Field(default=1800, ge=10)
     sse_poll_interval_s: float = Field(default=0.5, gt=0, le=5)
 
-    # LLM gateway (ADR-011). stub: no model calls; replay: recorded fixtures only, no network;
+    # LLM gateway (ADR-012). stub: no model calls; replay: recorded fixtures only, no network;
     # record: live call + save fixture; live: real calls. CI uses stub/replay only.
     llm_mode: LLMMode = LLMMode.STUB
     llm_timeout_s: float = Field(default=600.0, gt=0)
@@ -85,7 +85,18 @@ class Settings(BaseSettings):
     prompts_dir: Path = BACKEND_DIR / "prompts"
     llm_fixtures_dir: Path = BACKEND_DIR / "fixtures" / "llm"
 
-    anthropic_api_key: SecretStr | None = None
+    llm_provider_timeout_s: float = Field(default=20.0, gt=0, le=120)  # key validation, model lists
+
+    # Bring-your-own-key (ADR-012). 32 random bytes, base64. Needed to save provider keys.
+    credential_encryption_key: SecretStr | None = None
+    #: Hosts a user-supplied base URL may use over plain http (local model servers). Anything
+    #: else must be https and resolve to a public address.
+    custom_provider_hosts: Annotated[list[str], NoDecode] = [
+        "localhost",
+        "127.0.0.1",
+        "host.docker.internal",
+        "ollama",
+    ]
     run_cost_cap_usd: float = Field(default=15.0, gt=0)
 
     @field_validator(
@@ -93,6 +104,7 @@ class Settings(BaseSettings):
         "trusted_hosts",
         "stub_fail_stages",
         "retry_backoff_s",
+        "custom_provider_hosts",
         mode="before",
     )
     @classmethod

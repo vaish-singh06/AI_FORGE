@@ -13,6 +13,9 @@ for name in POSTGRES_PASSWORD FORGE_APP_PASSWORD FORGE_READONLY_PASSWORD; do
   esac
   sed -i.bak -E "s#^$name=changeme\$#$name=$value#; s#($role):changeme@#\1:$value@#g" .env
 done
+key=$(openssl rand -base64 32)
+[ -n "${GITHUB_ACTIONS:-}" ] && echo "::add-mask::$key"
+sed -i.bak -E "s#^CREDENTIAL_ENCRYPTION_KEY=.*#CREDENTIAL_ENCRYPTION_KEY=$key#" .env
 rm -f .env.bak
 chmod 600 .env
 if grep -vE '^[[:space:]]*#' .env | grep -q changeme; then echo "ci-env: placeholder left in .env" >&2; exit 1; fi

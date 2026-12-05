@@ -17,7 +17,7 @@ EXPECTED_TABLES = {
     "users", "sessions", "login_attempts", "projects", "runs", "run_events", "jobs",
     "artifacts", "artifact_versions", "sources", "snapshots", "claims", "claim_sources",
     "contradictions", "gate_decisions", "plans", "phases", "acceptance_criteria",
-    "service_requirements", "exports", "llm_calls",
+    "service_requirements", "exports", "llm_calls", "provider_credentials",
 }  # fmt: skip
 
 

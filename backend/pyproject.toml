@@ -20,6 +20,7 @@ dependencies = [
     "email-validator>=2.2",
     "anthropic>=0.75",
     "pyyaml>=6.0.2",
+    "cryptography>=46,<47",
 ]
 
 [dependency-groups]
@@ -56,10 +57,11 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC", "N", "TID"]
 ignore = []
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"anthropic".msg = "Only forge.gateway may call the Anthropic SDK (ADR-011)."
+"anthropic".msg = "Only forge.gateway.providers may import a vendor SDK (ADR-012)."
+"openai".msg = "Only forge.gateway.providers may import a vendor SDK (ADR-012)."
 
 [tool.ruff.lint.per-file-ignores]
-"src/forge/gateway/**" = ["TID251"]
+"src/forge/gateway/providers/**" = ["TID251"]  # vendor SDKs only here (ADR-012)
 "tests/**/test_gateway*.py" = ["TID251"]  # fakes the SDK's error types
 "tests/**" = ["S101", "S105", "S106"]  # asserts and fake secrets are fine in tests
 "migrations/versions/**" = ["E501"]  # generated CHECK constraints list every allowed value

@@ -1,6 +1,5 @@
 ---
 version: 0.1.0
-model: claude-opus-5-5
 max_tokens: 16000
 effort: high
 description: Exporting stage — produces the export manifest (ExportManifest). Placeholder until its milestone.

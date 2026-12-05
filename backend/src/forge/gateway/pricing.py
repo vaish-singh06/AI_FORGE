@@ -1,7 +1,7 @@
-"""Model prices and cost maths. Money is Decimal, in USD.
+"""Cost maths. Money is Decimal, in USD; prices are USD per million tokens.
 
-Prices are USD per million tokens. VERIFY against https://www.anthropic.com/pricing before
-relying on them; change them here (one place) and note the date.
+Which price applies is decided per run (ADR-012): a known catalogue price
+(``gateway/providers/catalog.py``) or one the user entered when starting the run.
 """
 
 from __future__ import annotations
@@ -22,14 +22,6 @@ class Price:
     cache_read: Decimal
 
 
-# Last checked: 2026-12-05 (verify; see module docstring).
-PRICES: dict[str, Price] = {
-    "claude-opus-5-5": Price(Decimal("5"), Decimal("25"), Decimal("6.25"), Decimal("0.50")),
-    "claude-sonnet-5-5": Price(Decimal("3"), Decimal("15"), Decimal("3.75"), Decimal("0.30")),
-    "claude-haiku-5-5": Price(Decimal("1"), Decimal("5"), Decimal("1.25"), Decimal("0.10")),
-}
-ALLOWED_MODELS = frozenset(PRICES)
-
 #: Conservative characters-per-token for pre-call estimates (real English is ~4).
 CHARS_PER_TOKEN = 3
 
@@ -46,8 +38,7 @@ def _round(value: Decimal) -> Decimal:
     return value.quantize(CENT_PRECISION, rounding=ROUND_HALF_UP)
 
 
-def cost_of(model: str, usage: TokenUsage) -> Decimal:
-    p = PRICES[model]
+def cost_of(p: Price, usage: TokenUsage) -> Decimal:
     total = (
         p.input * usage.input_tokens
         + p.output * usage.output_tokens
@@ -61,6 +52,6 @@ def estimate_input_tokens(text_chars: int) -> int:
     return math.ceil(text_chars / CHARS_PER_TOKEN) + 50
 
 
-def worst_case_cost(model: str, input_chars: int, max_tokens: int) -> Decimal:
+def worst_case_cost(price: Price, input_chars: int, max_tokens: int) -> Decimal:
     """Upper bound before a call: every input token uncached, output hits max_tokens."""
-    return cost_of(model, TokenUsage(estimate_input_tokens(input_chars), max_tokens))
+    return cost_of(price, TokenUsage(estimate_input_tokens(input_chars), max_tokens))

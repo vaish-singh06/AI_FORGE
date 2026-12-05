@@ -19,7 +19,8 @@ SENSITIVE_KEY = re.compile(
 )
 # Values that look like credentials even under an innocent key.
 SENSITIVE_VALUE = re.compile(
-    r"(sk-ant-[A-Za-z0-9_\-]{8,}|ghp_[A-Za-z0-9]{20,}|Bearer\s+[A-Za-z0-9._\-]{8,}"
+    r"(sk-ant-[A-Za-z0-9_\-]{8,}|sk-[A-Za-z0-9_\-]{16,}|xai-[A-Za-z0-9]{16,}|gsk_[A-Za-z0-9]{16,}"
+    r"|AIza[0-9A-Za-z_\-]{20,}|ghp_[A-Za-z0-9]{20,}|Bearer\s+[A-Za-z0-9._\-]{8,}"
     r"|postgres(ql)?(\+\w+)?://[^\s:]+:[^\s@]+@)",
 )
 

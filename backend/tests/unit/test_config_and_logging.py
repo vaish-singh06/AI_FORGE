@@ -35,7 +35,7 @@ def test_csv_lists_parsed(make_settings: Callable[..., Settings]) -> None:
 
 
 def test_secrets_hidden_in_repr(make_settings: Callable[..., Settings]) -> None:
-    s = make_settings(anthropic_api_key="sk-ant-realLookingKey123456")
+    s = make_settings(credential_encryption_key="sk-ant-realLookingKey123456")
     assert "realLookingKey" not in repr(s)
     assert "test@127.0.0.1" not in repr(s)
 

@@ -23,7 +23,8 @@ class LLMCall(UUIDPrimaryKeyMixin, Base):
 
     run_id: Mapped[uuid.UUID | None] = nullable_fk("runs.id", ondelete="CASCADE")
     agent: Mapped[str] = mapped_column(String(60), nullable=False)
-    model: Mapped[str] = mapped_column(String(60), nullable=False)
+    provider: Mapped[str] = mapped_column(String(30), nullable=False, server_default="")
+    model: Mapped[str] = mapped_column(String(120), nullable=False)
     prompt_version: Mapped[str] = mapped_column(String(20), nullable=False)
     request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     mode: Mapped[str] = mapped_column(String(10), nullable=False)

@@ -1,14 +1,14 @@
-"""The LLM gateway: the ONLY module allowed to call the Anthropic SDK (lint-enforced).
+"""The LLM gateway: every model call goes through here, whatever the provider (ADR-012).
 
-For every call it: loads the agent's prompt, checks the run's budget, calls the model
-(or replays a fixture), retries transient errors, rejects refusals and truncation,
-validates structured output, writes an ``llm_calls`` row and adds the cost to the run.
+For every call it: loads the agent's prompt, resolves the run's chosen provider and model,
+checks the run's budget, calls the provider through its adapter (or replays a fixture), retries
+transient errors, rejects refusals and truncation, validates structured output, writes an
+``llm_calls`` row and adds the cost to the run.
 """
 
 from __future__ import annotations
 
 import asyncio
-import json
 import random
 import time
 import uuid
@@ -20,6 +20,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from forge.core import secrets
 from forge.core.config import LLMMode, Settings
 from forge.core.logging import get_logger
 from forge.gateway import fixtures
@@ -30,22 +31,41 @@ from forge.gateway.errors import (
     LLMSchemaError,
     LLMTruncatedError,
 )
-from forge.gateway.fixtures import RecordedResponse
-from forge.gateway.pricing import ALLOWED_MODELS, TokenUsage, cost_of, worst_case_cost
+from forge.gateway.pricing import Price, TokenUsage, cost_of, worst_case_cost
 from forge.gateway.prompts import Prompt, load_prompt
-from forge.models import LLMCall, Run
+from forge.gateway.providers import adapter_for, make_adapters
+from forge.gateway.providers.base import (
+    Adapter,
+    Connection,
+    Document,
+    LLMRequest,
+    ProviderResponse,
+    ProviderTransientError,
+)
+from forge.gateway.providers.catalog import FREE, PRESETS, known_price, price_from
+from forge.gateway.providers.urls import check_base_url
+from forge.models import LLMCall, ProviderCredential, Run
+from forge.models.providers import secret_context
 from forge.pipeline.events import emit
+
+__all__ = ["Document", "Gateway", "LLMResult", "ModelTarget"]
 
 log = get_logger("forge.gateway")
 
 
 @dataclass(frozen=True)
-class Document:
-    """Untrusted text passed as a document block (never as instructions)."""
+class ModelTarget:
+    """Which model to call and how to reach it. ``api_key`` lives only in memory."""
 
-    title: str
-    text: str
-    citations: bool = False
+    provider: str
+    model: str
+    base_url: str
+    api_key: str | None
+    price: Price
+
+    @property
+    def connection(self) -> Connection:
+        return Connection(self.provider, self.base_url, self.api_key)
 
 
 @dataclass(frozen=True)
@@ -60,18 +80,21 @@ class LLMResult:
     mode: str
 
 
+_STUB_TARGET = ModelTarget("stub", "stub", "", None, FREE)
+
+
 class Gateway:
     def __init__(
         self,
         session_factory: async_sessionmaker[AsyncSession],
         settings: Settings,
         *,
-        client: Any = None,
+        adapters: dict[str, Adapter] | None = None,
         sleep: Any = asyncio.sleep,
     ) -> None:
         self.sf = session_factory
         self.settings = settings
-        self._client = client
+        self.adapters = adapters if adapters is not None else make_adapters(settings)
         self._sleep = sleep
 
     # ---- public ------------------------------------------------------------------------
@@ -81,113 +104,109 @@ class Gateway:
         messages: list[dict[str, Any]],
         *,
         run_id: uuid.UUID | None = None,
+        target: ModelTarget | None = None,
         documents: list[Document] | None = None,
         output_schema: type[BaseModel] | None = None,
     ) -> LLMResult:
         prompt = load_prompt(self.settings.prompts_dir, agent)
-        request = self._build_request(prompt, messages, documents or [], output_schema)
-        digest = fixtures.request_hash(request)
         mode = self.settings.llm_mode
+        charged = mode in {LLMMode.LIVE, LLMMode.RECORD}
+        if target is None:
+            target = await self._target_for_run(run_id, need_key=charged)
+        if target is None:
+            if mode is not LLMMode.STUB:
+                raise GatewayError("no model chosen: start the run with a provider and model")
+            target = _STUB_TARGET
+        request = LLMRequest(
+            model=target.model,
+            system=prompt.system,
+            messages=[dict(m) for m in messages],
+            max_tokens=prompt.meta.max_tokens,
+            documents=list(documents or []),
+            json_schema=output_schema.model_json_schema() if output_schema else None,
+            effort=prompt.meta.effort,
+        )
+        digest = fixtures.request_hash(_hash_view(target, request, prompt))
 
-        if run_id is not None and mode in {LLMMode.LIVE, LLMMode.RECORD}:
-            await self._check_budget(run_id, prompt, request, digest, mode)
+        if run_id is not None and charged:
+            await self._check_budget(run_id, prompt, target, request, digest, mode)
 
         started = time.monotonic()
         attempts = 0
         try:
-            response, attempts = await self._respond(request, digest, prompt, mode)
+            response, attempts = await self._respond(target, request, digest, prompt, mode)
             self._check_stop_reason(response)
             parsed = self._parse(response.text, output_schema)
         except GatewayError as exc:
             await self._log_call(
-                run_id,
-                prompt,
-                digest,
-                mode,
-                _outcome(exc),
-                None,
-                TokenUsage(),
-                started,
-                attempts,
-                exc,
+                run_id, prompt, target, digest, mode, _outcome(exc), None, started, attempts, exc
             )
             raise
-        charged = mode in {LLMMode.LIVE, LLMMode.RECORD}
-        priced_model = response.model if response.model in ALLOWED_MODELS else prompt.meta.model
-        cost = cost_of(priced_model, response.usage)
+        cost = cost_of(target.price, response.usage) if charged else Decimal(0)
         call_id = await self._log_call(
-            run_id,
-            prompt,
-            digest,
-            mode,
-            "ok",
-            response,
-            response.usage,
-            started,
-            attempts,
-            None,
-            cost=cost if charged else Decimal(0),
+            run_id, prompt, target, digest, mode, "ok", response, started, attempts, None, cost=cost
         )
         return LLMResult(
             text=response.text,
             parsed=parsed,
             stop_reason=response.stop_reason,
             usage=response.usage,
-            cost_usd=cost if charged else Decimal(0),
+            cost_usd=cost,
             latency_ms=int((time.monotonic() - started) * 1000),
             call_id=call_id,
             mode=mode.value,
         )
 
-    # ---- request ---------------------------------------------------------------------------
-    def _build_request(
-        self,
-        prompt: Prompt,
-        messages: list[dict[str, Any]],
-        documents: list[Document],
-        output_schema: type[BaseModel] | None,
-    ) -> dict[str, Any]:
-        msgs = [dict(m) for m in messages]
-        if documents:
-            blocks: list[dict[str, Any]] = [
-                {
-                    "type": "document",
-                    "source": {"type": "text", "media_type": "text/plain", "data": d.text},
-                    "title": d.title[:500],
-                    "citations": {"enabled": d.citations},
-                }
-                for d in documents
-            ]
-            first = msgs[0]
-            content = first["content"]
-            text_blocks = (
-                [{"type": "text", "text": content}] if isinstance(content, str) else list(content)
-            )
-            msgs[0] = {**first, "content": blocks + text_blocks}
-        output_config: dict[str, Any] = {"effort": prompt.meta.effort}
-        # Citations and structured output cannot be combined in one call (ADR-008).
-        uses_citations = any(d.citations for d in documents)
-        if output_schema is not None and not uses_citations:
-            output_config["format"] = {
-                "type": "json_schema",
-                "schema": output_schema.model_json_schema(),
-            }
-        return {
-            "model": prompt.meta.model,
-            "max_tokens": prompt.meta.max_tokens,
-            "system": prompt.system,
-            "messages": msgs,
-            "thinking": {"type": "adaptive"},
-            "output_config": output_config,
-            "prompt_version": prompt.meta.version,  # part of the hash, stripped before sending
-        }
+    # ---- target ------------------------------------------------------------------------------
+    async def _target_for_run(
+        self, run_id: uuid.UUID | None, *, need_key: bool
+    ) -> ModelTarget | None:
+        if run_id is None:
+            return None
+        async with self.sf() as db:
+            run = await db.get(Run, run_id)
+            if run is None:
+                raise GatewayError(f"run {run_id} not found")
+            if run.provider is None or run.model is None:
+                return None
+            cred_id = run.credential_id
+            cred = await db.get(ProviderCredential, cred_id) if cred_id else None
+        preset = PRESETS.get(run.provider)
+        if preset is None:
+            raise GatewayError(f"unknown provider {run.provider!r}")
+        if cred is None and (preset.needs_key or preset.custom_url) and need_key:
+            raise GatewayError("the provider credential for this run was deleted")
+        api_key: str | None = None
+        if need_key and cred is not None and cred.key_ciphertext is not None:
+            try:
+                api_key = secrets.decrypt(
+                    self.settings, cred.key_ciphertext, secret_context(cred.user_id, cred.provider)
+                )
+            except secrets.SecretsError as exc:
+                raise GatewayError(f"cannot use the stored key: {exc}") from exc
+        base_url = (cred.base_url if cred else None) or preset.base_url or ""
+        if need_key and preset.custom_url:
+            base_url = check_base_url(base_url, self.settings.custom_provider_hosts)
+        price = known_price(run.provider, run.model) or price_from(
+            run.price_input_per_mtok or Decimal(0), run.price_output_per_mtok or Decimal(0)
+        )
+        return ModelTarget(run.provider, run.model, base_url, api_key, price)
 
     # ---- budget ----------------------------------------------------------------------------
     async def _check_budget(
-        self, run_id: uuid.UUID, prompt: Prompt, request: dict[str, Any], digest: str, mode: LLMMode
+        self,
+        run_id: uuid.UUID,
+        prompt: Prompt,
+        target: ModelTarget,
+        request: LLMRequest,
+        digest: str,
+        mode: LLMMode,
     ) -> None:
-        chars = len(json.dumps(request["messages"])) + len(request["system"])
-        estimate = worst_case_cost(prompt.meta.model, chars, prompt.meta.max_tokens)
+        chars = len(str(request.messages)) + len(request.system)
+        chars += sum(len(d.text) for d in request.documents)
+        if request.json_schema is not None:
+            chars += len(str(request.json_schema))
+        estimate = worst_case_cost(target.price, chars, request.max_tokens)
         message: str | None = None
         async with self.sf() as db, db.begin():
             run = await db.get(Run, run_id, with_for_update=True)
@@ -202,7 +221,8 @@ class Gateway:
                     LLMCall(
                         run_id=run_id,
                         agent=prompt.agent,
-                        model=prompt.meta.model,
+                        provider=target.provider,
+                        model=target.model,
                         prompt_version=prompt.meta.version,
                         request_hash=digest,
                         mode=mode.value,
@@ -217,72 +237,53 @@ class Gateway:
 
     # ---- calling ---------------------------------------------------------------------------
     async def _respond(
-        self, request: dict[str, Any], digest: str, prompt: Prompt, mode: LLMMode
-    ) -> tuple[RecordedResponse, int]:
+        self,
+        target: ModelTarget,
+        request: LLMRequest,
+        digest: str,
+        prompt: Prompt,
+        mode: LLMMode,
+    ) -> tuple[ProviderResponse, int]:
         if mode is LLMMode.REPLAY:
             return fixtures.load(self.settings.llm_fixtures_dir, digest), 0
         if mode is LLMMode.STUB:
-            text = json.dumps({"stub": True, "agent": prompt.agent})
-            return RecordedResponse(text, "end_turn", prompt.meta.model, TokenUsage()), 0
-        response, attempts = await self._live_with_retries(request)
+            text = '{"stub": true, "agent": "' + prompt.agent + '"}'
+            return ProviderResponse(text, "end", target.model, TokenUsage()), 0
+        response, attempts = await self._live_with_retries(target, request)
         if mode is LLMMode.RECORD:
             fixtures.save(self.settings.llm_fixtures_dir, digest, prompt.meta.version, response)
         return response, attempts
 
-    def _sdk(self) -> Any:
-        if self._client is None:
-            import anthropic  # only here: the gateway is the one place allowed to import it
-
-            key = self.settings.anthropic_api_key
-            if key is None or not key.get_secret_value():
-                raise GatewayError("ANTHROPIC_API_KEY is not set; use LLM_MODE=stub or replay")
-            self._client = anthropic.AsyncAnthropic(
-                api_key=key.get_secret_value(), max_retries=0, timeout=self.settings.llm_timeout_s
-            )
-        return self._client
-
-    async def _live_with_retries(self, request: dict[str, Any]) -> tuple[RecordedResponse, int]:
-        import anthropic
-
-        retryable = (
-            anthropic.RateLimitError,
-            anthropic.InternalServerError,
-            anthropic.APIConnectionError,  # includes timeouts
-        )
-        body = {k: v for k, v in request.items() if k != "prompt_version"}
+    async def _live_with_retries(
+        self, target: ModelTarget, request: LLMRequest
+    ) -> tuple[ProviderResponse, int]:
+        adapter = adapter_for(self.adapters, target.provider)
         attempt = 0
         while True:
             attempt += 1
             try:
-                async with self._sdk().messages.stream(**body) as stream:
-                    message = await stream.get_final_message()
-                return _to_recorded(message), attempt
-            except retryable as exc:
+                return await adapter.complete(target.connection, request), attempt
+            except ProviderTransientError as exc:
                 if attempt >= self.settings.llm_max_attempts:
-                    raise GatewayError(f"{type(exc).__name__} after {attempt} attempts") from exc
-                retry_after = _retry_after(exc)
-                delay = retry_after if retry_after is not None else 2**attempt
-                log.warning(
-                    "llm_retry", attempt=attempt, error_type=type(exc).__name__, delay=delay
-                )
+                    raise GatewayError(f"{exc} after {attempt} attempts") from exc
+                delay = exc.retry_after if exc.retry_after is not None else 2**attempt
+                log.warning("llm_retry", attempt=attempt, error=str(exc), delay=delay)
                 await self._sleep(delay * random.uniform(1.0, 1.25))  # noqa: S311 - jitter
-            except anthropic.APIStatusError as exc:
-                raise GatewayError(f"API error {exc.status_code}") from exc
 
     # ---- result checks ---------------------------------------------------------------------
     @staticmethod
-    def _check_stop_reason(response: RecordedResponse) -> None:
+    def _check_stop_reason(response: ProviderResponse) -> None:
         if response.stop_reason == "refusal":
             raise LLMRefusedError("the model refused this request")
-        if response.stop_reason in {"max_tokens", "model_context_window_exceeded"}:
-            raise LLMTruncatedError(f"output truncated ({response.stop_reason})")
+        if response.stop_reason == "max_tokens":
+            raise LLMTruncatedError("output truncated (max_tokens)")
 
     @staticmethod
     def _parse(text: str, schema: type[BaseModel] | None) -> BaseModel | None:
         if schema is None:
             return None
         try:
-            return schema.model_validate_json(text)
+            return schema.model_validate_json(_strip_fences(text))
         except ValidationError as exc:
             raise LLMSchemaError(
                 f"output does not match {schema.__name__}: {exc.error_count()} errors"
@@ -293,11 +294,11 @@ class Gateway:
         self,
         run_id: uuid.UUID | None,
         prompt: Prompt,
+        target: ModelTarget,
         digest: str,
         mode: LLMMode,
         outcome: str,
-        response: RecordedResponse | None,
-        usage: TokenUsage,
+        response: ProviderResponse | None,
         started: float,
         attempts: int,
         error: Exception | None,
@@ -305,11 +306,13 @@ class Gateway:
         cost: Decimal = Decimal(0),
     ) -> uuid.UUID:
         latency_ms = int((time.monotonic() - started) * 1000)
+        usage = response.usage if response else TokenUsage()
         async with self.sf() as db, db.begin():
             row = LLMCall(
                 run_id=run_id,
                 agent=prompt.agent,
-                model=response.model if response else prompt.meta.model,
+                provider=target.provider,
+                model=(response.model if response else target.model)[:120],
                 prompt_version=prompt.meta.version,
                 request_hash=digest,
                 mode=mode.value,
@@ -347,6 +350,8 @@ class Gateway:
             log.info(
                 "llm_call",
                 agent=prompt.agent,
+                provider=target.provider,
+                model=target.model,
                 mode=mode.value,
                 outcome=outcome,
                 latency_ms=latency_ms,
@@ -355,34 +360,33 @@ class Gateway:
             return row.id
 
 
+def _hash_view(target: ModelTarget, request: LLMRequest, prompt: Prompt) -> dict[str, Any]:
+    """Everything that determines the output: a recording never replays for another model."""
+    return {
+        "provider": target.provider,
+        "model": request.model,
+        "system": request.system,
+        "messages": request.messages,
+        "documents": [[d.title, d.text, d.citations] for d in request.documents],
+        "max_tokens": request.max_tokens,
+        "json_schema": request.json_schema,
+        "effort": request.effort,
+        "prompt_version": prompt.meta.version,
+    }
+
+
+def _strip_fences(text: str) -> str:
+    """Models without a native JSON mode sometimes wrap JSON in a code fence."""
+    t = text.strip()
+    if t.startswith("```") and t.endswith("```"):
+        t = t[3:-3]
+        t = t.split("\n", 1)[1] if "\n" in t and not t.lstrip().startswith("{") else t
+    return t.strip()
+
+
 def _outcome(exc: GatewayError) -> str:
     if isinstance(exc, LLMRefusedError):
         return "refused"
     if isinstance(exc, LLMTruncatedError):
         return "truncated"
     return "error"
-
-
-def _retry_after(exc: Exception) -> float | None:
-    response = getattr(exc, "response", None)
-    value = response.headers.get("retry-after") if response is not None else None
-    try:
-        return min(float(value), 60.0) if value else None
-    except ValueError:
-        return None
-
-
-def _to_recorded(message: Any) -> RecordedResponse:
-    text = "".join(block.text for block in message.content if getattr(block, "type", "") == "text")
-    usage = message.usage
-    return RecordedResponse(
-        text=text,
-        stop_reason=message.stop_reason,
-        model=message.model,
-        usage=TokenUsage(
-            input_tokens=usage.input_tokens or 0,
-            output_tokens=usage.output_tokens or 0,
-            cache_read_tokens=usage.cache_read_input_tokens or 0,
-            cache_write_tokens=usage.cache_creation_input_tokens or 0,
-        ),
-    )

@@ -22,7 +22,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from forge.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
-from forge.models._types import ZERO, Money, fk, one_of
+from forge.models._types import ZERO, Money, fk, nullable_fk, one_of
 from forge.pipeline.states import RunState
 
 RUN_STATES = [s.value for s in RunState]
@@ -84,6 +84,12 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     cost_cap_usd: Mapped[Decimal] = mapped_column(Money, nullable=False)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: Model snapshot taken when the run starts (ADR-012). NULL in stub mode.
+    credential_id: Mapped[uuid.UUID | None] = nullable_fk("provider_credentials.id")
+    provider: Mapped[str | None] = mapped_column(String(30))
+    model: Mapped[str | None] = mapped_column(String(120))
+    price_input_per_mtok: Mapped[Decimal | None] = mapped_column(Money)
+    price_output_per_mtok: Mapped[Decimal | None] = mapped_column(Money)
     #: Optimistic-lock counter, incremented on every state change.
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
 

@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from forge.gateway.errors import ReplayMissingError
 from forge.gateway.pricing import TokenUsage
+from forge.gateway.providers.base import ProviderResponse
 
 
 def request_hash(request: dict[str, Any]) -> str:
@@ -22,12 +23,7 @@ def request_hash(request: dict[str, Any]) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
-@dataclass(frozen=True)
-class RecordedResponse:
-    text: str
-    stop_reason: str | None
-    model: str
-    usage: TokenUsage
+RecordedResponse = ProviderResponse
 
 
 def _path(directory: Path, digest: str) -> Path:

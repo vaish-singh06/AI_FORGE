@@ -6,6 +6,7 @@ from forge.models.gates import GateDecision
 from forge.models.llm import LLMCall
 from forge.models.planning import AcceptanceCriterion, Export, Phase, Plan, ServiceRequirement
 from forge.models.projects import Job, Project, Run, RunEvent
+from forge.models.providers import ProviderCredential
 from forge.models.users import LoginAttempt, Session, User
 
 __all__ = [
@@ -23,6 +24,7 @@ __all__ = [
     "Phase",
     "Plan",
     "Project",
+    "ProviderCredential",
     "Run",
     "RunEvent",
     "ServiceRequirement",

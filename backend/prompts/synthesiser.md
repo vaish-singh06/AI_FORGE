@@ -1,6 +1,5 @@
 ---
 version: 0.1.0
-model: claude-opus-5-5
 max_tokens: 16000
 effort: high
 description: Synthesising stage — produces the research dossier (ResearchDossier). Placeholder until its milestone.
