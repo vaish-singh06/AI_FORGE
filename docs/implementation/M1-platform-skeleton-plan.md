@@ -32,9 +32,9 @@ Same rules as M0:
 | D6 | Worker | Separate process `python -m forge.worker`, new Compose service; jobs claimed with `SELECT … FOR UPDATE SKIP LOCKED` | Roadmap; no broker |
 | D7 | Live events | **SSE** endpoint reading `run_events` with `id > last_event_id` every 0.5 s (supports `Last-Event-ID`); frontend falls back to polling every 3 s | Roadmap risk fallback; simple, restart-safe |
 | D8 | Contracts location | `backend/src/forge/contracts/` (roadmap says `backend/models/contracts/`; adapted to the M0 package layout) | One package |
-| D9 | Prompts | `prompts/<agent>.md` at repo root, YAML front matter (`version`, `model`, `max_tokens`, `effort`) | Roadmap |
-| D10 | Gateway modes | `LLM_MODE = live \| record \| replay \| stub`; default **stub** locally and in CI; `replay` in CI tests; `live`/`record` only with a key | No key needed to develop; CI never calls the API |
-| D11 | Money | `Decimal` everywhere, stored as `NUMERIC(12,6)` USD; prices per model in `gateway/pricing.py`, overridable by env | No float rounding in cost caps |
+| D9 | Prompts | `prompts/<agent>.md`, YAML front matter (`version`, `max_tokens`, `effort`). **Superseded in part by ADR-012:** prompts no longer name a model | Roadmap |
+| D10 | Gateway modes | `LLM_MODE = live \| record \| replay \| stub`; default **stub** locally and in CI; `replay` in CI tests; `live`/`record` only with a user's provider key (ADR-012) | No key needed to develop; CI never calls a provider |
+| D11 | Money | `Decimal` everywhere, stored as `NUMERIC(12,6)` USD; prices per run (catalogue or user-entered, ADR-012) | No float rounding in cost caps |
 | D12 | ADR numbers | Roadmap's "ADR-004 (data model)" becomes **ADR-009**; auth = ADR-010; gateway = ADR-011 | M0 used 001–008 |
 
 ## 2. M1 objectives → phases
@@ -48,7 +48,8 @@ Same rules as M0:
 | O5 LLM gateway: logging, cost cap, safe retries, record/replay | P5 |
 | O6 API: login, runs, live events, artifacts, gates, cancellation | P1 (auth), P6 |
 | O7 Web shell: login, project list, new-idea form, live run page | P7 |
-| O8 First measurement of cost and time per LLM call | P8 **[external: key]** |
+| O8 First measurement of cost and time per LLM call | P8 (revised: local open model, no vendor key) |
+| Added: provider-neutral gateway, bring-your-own-key (ADR-012) | P10, P11 |
 
 ## 3. Target layout added in M1
 
@@ -339,4 +340,4 @@ proves a real end-to-end call with no vendor account. A vendor key, when the tea
 
 ## 6. Order and effort
 
-P0 (1 d) → P1 (1.5 d) → P2 (0.5 d) → P3 (1.5 d) → P4 (1.5 d) → P5 (2 d) → P6 (1.5 d) → P7 (2.5 d) → P8 (0.5 d, needs key) → P9 (1 d).
+P0 (1 d) → P1 (1.5 d) → P2 (0.5 d) → P3 (1.5 d) → P4 (1.5 d) → P5 (2 d) → P6 (1.5 d) → P7 (2.5 d) → P8 (0.5 d) → P9 (1 d). Added after P9's first pass: P10 (2 d) → P11 (1.5 d) → P8 revised (0.5 d) → P9 refresh.

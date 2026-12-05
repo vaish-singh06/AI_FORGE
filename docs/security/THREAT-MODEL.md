@@ -40,7 +40,7 @@ cited output (accuracy).
 | Browser ↔ API | session theft → HttpOnly/Secure cookies, CSRF (M1) | request tampering → server-side validation | request IDs in logs | XSS reading data → CSP, React escaping, sanitised Markdown (M5) | body size limit, rate limits (M1) | IDOR → ownership check on every resource (M1) |
 | API | — | mass assignment → `extra="forbid"` | structured audit log (M1) | stack traces → problem details | slow queries → statement timeout | least-privilege DB role (M0) |
 | Postgres | stolen password → strong random per env | SQL injection → bound params only | — | backups/encryption at rest (deploy) | lock timeout | `forge_app` cannot DDL (AC-P4.3) |
-| Worker → Anthropic | key leakage → secret store, redaction | prompt injection → untrusted data rule | usage logged per run | user data sent to vendor → documented in privacy note | **cost abuse** → per-run cap, monthly cap | agents have no world-acting tools |
+| Worker → model provider (any, ADR-012) | key leakage → secret store, redaction | prompt injection → untrusted data rule | usage logged per run | user data sent to vendor → documented in privacy note | **cost abuse** → per-run cap, monthly cap | agents have no world-acting tools |
 | Worker → web | — | poisoned pages → treated as data, claims verified (M4) | source URLs stored with fetch time | **SSRF** → private-range block (M3) | huge/slow pages → size + time caps | — |
 | Uploads (M2) | — | malicious files → magic-byte check, parse in subprocess | — | — | zip/PDF bombs → page + size caps | parser exploits → isolated process, patched libs |
 | CI/CD | — | supply chain → SHA-pinned actions, lockfiles, Dependabot | — | secrets in logs → none in M0, masking | — | over-privileged token → `contents: read` |
@@ -59,6 +59,8 @@ cited output (accuracy).
 | T8 | Credential stuffing / brute force | Account takeover | Argon2id, throttling per account and per IP (Nginx overwrites `X-Forwarded-For`), generic errors; breached-password check with self-signup | M1 | `test_auth.py` |
 | T9 | **Session riding / theft** via the new cookie session | Actions as the victim | Double-submit CSRF token + Origin check on unsafe methods; `HttpOnly` session cookie, only its hash stored; revoke on logout | M1 | `test_auth.py` CSRF cases |
 | T10 | **SSE abuse**: streams held open or used to read others' events | Resource exhaustion, data exposure | Ownership check before streaming; stream ends at terminal state; Nginx timeouts; polling fallback | M1 | AC-P6.1 (SSE in 404 test), AC-P6.2 |
+| T12 | **Stored provider keys** stolen from the DB, a backup or logs, or used by another user | Spend on the user's account | AES-256-GCM, AAD binds key to user+provider, master key outside the DB, last-4 hint only, never returned, redaction patterns for common key formats, ownership check (404) on every credential and on run start | M1 | AC-P10.2, AC-P10.5 |
+| T13 | **SSRF via a user-supplied provider URL** (custom / local presets) | Internal service or metadata access from the server | https + public-address check, local hosts only by allow-list (`CUSTOM_PROVIDER_HOSTS`), no redirects, timeouts, error bodies truncated | M1 (partial), M3 | `test_unsafe_urls_refused`, `test_bad_keys_and_urls_store_nothing` |
 | T11 | **Worker misuse**: a stale or cancelled job keeps writing, or a crash duplicates output | Wrong/duplicate artifacts, cost after cancel | `SKIP LOCKED` claim, heartbeat + stale release, stage-version check on checkpoint (`StaleStageError`), cancel watch | M1 | TC-M1.2, TC-M1.7 live; `test_worker.py` |
 
 ## 4. Accepted risks (M0, M1)
@@ -68,3 +70,5 @@ cited output (accuracy).
   privacy note before real users (M11).
 - M1: no breached-password check yet; accounts are created only by an admin through the CLI.
 - M1: the worker container runs the same image as the API (no HTTP exposure; healthcheck disabled).
+- M1: user base URLs are resolved at validation and again at call time; DNS rebinding between the two is not prevented yet (closed by the M3 fetcher work). Production should set `CUSTOM_PROVIDER_HOSTS` to an empty or minimal list.
+- M1: losing `CREDENTIAL_ENCRYPTION_KEY` makes stored provider keys unreadable (users re-enter them); key rotation CLI is planned for M11.

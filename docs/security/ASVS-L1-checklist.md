@@ -26,10 +26,10 @@ Legend: ✅ done (with evidence) · 🔜 planned in milestone · N/A not applica
 | V8 Authorization | Deny by default; checks on every resource on the server (no IDOR) | ✅ M1: every route requires a session; ownership checked in the query; 404 for others' resources | `test_other_user_gets_404_everywhere` (13 endpoints), TC-M1.6 live |
 | V9 Self-contained Tokens | Signed, validated tokens if used | N/A unless JWTs adopted (ADR needed) | — |
 | V10 OAuth and OIDC | Secure OAuth flows | N/A (no OAuth planned) | — |
-| V11 Cryptography | Approved algorithms only; no home-made crypto | ✅ M0 (none implemented; libraries only) | review |
+| V11 Cryptography | Approved algorithms only; no home-made crypto | ✅ M1: provider keys AES-256-GCM (`cryptography`), random 96-bit nonce, user+provider bound AAD, master key from env only; Argon2id passwords | `test_providers_units.py`, ADR-012 |
 | V12 Secure Communication | TLS 1.2+ for all external traffic, certificate validation on outbound calls | ✅ outbound (SDK defaults) · 🔜 deploy for inbound | Baseline §5 |
 | V13 Configuration | No secrets in code; production disables debug/docs; dependencies patched | ✅ M0 | gitleaks, `/docs` off outside local, security.yml |
-| V13 | Outbound requests restricted (SSRF) | 🔜 M3 | Threat T3 |
+| V13 | Outbound requests restricted (SSRF) | ⚠️ M1 partial: provider base URLs fixed per preset; user URLs must be https to a public address or an allow-listed local host; no redirects; timeouts · 🔜 M3 page fetcher (DNS-rebinding-safe) | `test_unsafe_urls_refused`, AC-P10.5 |
 | V14 Data Protection | Sensitive data not in logs, URLs or caches; minimal data sent to third parties | ✅ M0 (redaction) · 🔜 M11 privacy note | log redaction test |
 | V15 Secure Coding & Architecture | Dependencies inventoried (SBOM) and free of known high-risk vulnerabilities | ✅ M0 | Syft SBOM, Trivy, pip-audit, pnpm audit |
 | V16 Security Logging & Error Handling | Errors without internal detail; security events logged with request ID | ✅ M0 errors · ✅ M1 auth events (`login_ok`, `login_failed`, `login_throttled`) | problem-details tests |

@@ -13,6 +13,8 @@ erDiagram
   artifacts ||--o{ artifact_versions : "immutable versions"
   runs ||--o{ gate_decisions : "A / B / C"
   runs ||--o{ llm_calls : costs
+  users ||--o{ provider_credentials : owns
+  provider_credentials |o--o{ runs : "used by"
   runs ||--o{ sources : cites
   sources ||--o{ snapshots : "fetched text"
   runs ||--o{ claims : makes
@@ -37,6 +39,7 @@ erDiagram
 | `gate_decisions` | Human approvals | leaving a gate state requires a row |
 | `sources`, `snapshots`, `claims`, `claim_sources`, `contradictions` | Evidence store (M3–M5) | citations point into stored snapshot text |
 | `plans`, `phases`, `acceptance_criteria`, `service_requirements`, `exports` | Plan structure and export (M8–M10) | |
-| `llm_calls` | Every gateway call | tokens, cost, latency, stop reason, mode, outcome |
+| `llm_calls` | Every gateway call | provider, model, tokens, cost, latency, stop reason, mode, outcome |
+| `provider_credentials` | A user's own provider key (ADR-012) | provider, label, base URL, AES-GCM key ciphertext, last-4 hint, status, model list. `runs` snapshot `provider`, `model` and prices |
 
 Deleting a project cascades to everything under it (M11 delete-project feature).
