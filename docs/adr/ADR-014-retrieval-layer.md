@@ -34,7 +34,7 @@ The decisions D1–D18 in `docs/implementation/M3-retrieval-layer-plan.md` §1 a
    kept in Postgres. `sources` is a shared cache of public fetches reused for 7 days; runs link to
    sources through `run_sources`. Unlinked sources and snapshots are purged after 7 days.
 5. Publish dates come only from page metadata or visible dates; otherwise `unknown`.
-6. Source tiers T1–T4 come from `backend/config/source_tiers.yaml`, with the matching rule stored.
+6. Source tiers T1–T4 come from `backend/config/source_tiers.yaml`, with the matching rule stored. Rule order (P4): host + path prefix (path rules are tied to a host, so `evil.com/pricing` gains nothing), then exact host (`www.` ignored, subdomains do not inherit), then suffix at a label boundary, else T4. Hosts are compared after IDNA, so look-alikes are T4. The file is validated at API and worker start-up; an invalid file stops start-up. No API changes it.
 
 ## ADR-008 amendment
 Citations are verified **in FORGE's code**: a claim's quote must appear in the stored paragraph it
