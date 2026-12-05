@@ -210,12 +210,25 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
     duplicate claims);
   - cost per run → `research_missions` spend + `llm_calls`, AC-P7.2 (median < US$3, < 15 min).
 
-### M5 — Synthesis, research dossier and Gate A (W11–W12) · ACs: 8 · Status: planned
+### M5 — Synthesis, research dossier and Gate A (W11–W12) · ACs: 8 · Status: plan drafted (2026-12-06)
 - **Audit**: dossier written only from verified claims, gap check, recommendation, Gate A
   (proceed / research deeper / stop).
 - **Specific checks**: no uncited sentence states a fact (automatic and sampled); "research deeper"
   loops are bounded by budget; the gate decision is recorded and can't be skipped.
-- **Then**: run the **cross-milestone audit after M5** (§2.3).
+- **Plan**: `docs/implementation/M5-synthesis-dossier-plan.md` (P0–P8, ADR-016). How each check is
+  met:
+  - no uncited sentence states a fact → D6 rules in code (every sentence cited or labelled, numbers
+    must match the cited claims, unverified claims never sent to the model): AC-P1.4–P1.7, AC-P2.3;
+    sampled by two raters in AC-P7.3 (AC-M5.2, ≥ 95% of 20 sentences × 5 dossiers);
+  - research-deeper loops bounded → D13 stop rules in code (`no_new_claims`, `budget_60`, `no_gaps`,
+    `round_cap`): AC-P3.3, AC-P3.4;
+  - the gate decision is recorded and cannot be skipped → AC-P4.1 (no later job before approval),
+    AC-P4.5 (timeout pauses, never approves), AC-P4.8 (CSRF, owner-only, single write).
+  **Planned deviations:** D-18 the 60% rule is measured on the whole run's spend, not the research
+  stage alone; D-19 PDF footnotes are endnotes and the PDF comes from reportlab, not Pandoc; D-20
+  `sources` and the contradiction list are written by code, and `open_questions` and `sources` are
+  the sections allowed without model citations.
+- **Then**: run the **cross-milestone audit after M5** (§2.3); planned as the last task of P8.
 
 ### M6 — Design panel and Gate B (W13–W14) · ACs: 8 · Status: planned
 - **Audit**: 2–3 architect agents, judge with a fixed rubric, Gate B pick or combine.
