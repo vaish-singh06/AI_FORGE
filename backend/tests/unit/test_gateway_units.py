@@ -45,7 +45,7 @@ def test_every_stage_prompt_loads() -> None:
         assert "untrusted" in prompt.system or agent == "smoke"
     for agent in ("intake", "interviewer", "merge"):  # M2
         prompt = load_prompt(REAL_PROMPTS, agent)
-        assert prompt.meta.version == "1.0.0"
+        assert prompt.meta.version.split(".")[0] == "1"
         assert "untrusted data" in prompt.system
         assert "FORGE-PROMPT-CANARY" in prompt.system
 

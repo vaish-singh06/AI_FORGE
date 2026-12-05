@@ -5,9 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from forge.agents.base import AgentContext, AgentError
-from forge.agents.intake import with_sources
+from forge.agents.intake import ModelBrief, with_sources
 from forge.agents.llm import input_documents, json_document, structured_call
-from forge.contracts.brief import IdeaBrief
 from forge.contracts.clarification import ClarificationSet
 from forge.intake.validate import provenance_errors
 
@@ -49,7 +48,7 @@ class MergeAgent:
         brief = await structured_call(
             ctx,
             "merge",
-            IdeaBrief,
+            ModelBrief,
             "Merge the draft brief with the questions and answers into the final IdeaBrief. "
             "Follow every rule.",
             documents,

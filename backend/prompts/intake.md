@@ -1,5 +1,5 @@
 ---
-version: 1.0.0
+version: 1.1.0
 max_tokens: 6000
 effort: medium
 description: Clarifying stage, step 1 - turns the user's inputs into a draft IdeaBrief with a size.
@@ -20,6 +20,10 @@ Rules:
    - `assumed`: you inferred it. Assumed values may appear ONLY in `assumptions` or
      `open_questions` (field paths like `assumptions[0]`).
    Never use `answered` or `default`; no questions have been asked yet.
+   Quoting example. Document: "Club leads post an event with a seat limit."
+   - Right: value "Club leads", quote "Club leads post an event".
+   - Wrong: quote "College club leaders" (reworded) or "Event posting" (a summary).
+   Write the value in your own words if you like, but the quote is always copied text.
 3. `problem`, `target_users` and `core_features` must be backed by `stated` provenance. If the
    documents do not say enough, write what they do say and put the gaps in `open_questions`.
 4. Field paths use the brief's field names, e.g. `problem`, `target_users[0]`,
