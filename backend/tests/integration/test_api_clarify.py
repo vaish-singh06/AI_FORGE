@@ -206,3 +206,33 @@ async def test_owner_only_csrf_state_and_caps(
     await api.post("/api/v1/auth/logout", headers=csrf_headers(api))
     assert (await login(api, "a@example.com")).status_code == 200
     assert (await api.get(f"{base}/clarification")).json()["answered"] == 0
+
+
+async def test_logs_carry_no_idea_answer_or_brief_text(
+    api: httpx.AsyncClient,
+    make_user: Any,
+    session_factory: F,
+    db_settings: Settings,
+    info_logs: pytest.CaptureFixture[str],
+) -> None:  # data minimisation (M2 security table)
+    await _signed_in(api, make_user, "a@example.com")
+    secret_idea = "Zorblax notebook for quantum tutors who barter snacks"
+    p = await api.post(
+        "/api/v1/projects",
+        json={"title": "Private idea", "idea_text": secret_idea},
+        headers=csrf_headers(api),
+    )
+    r = await api.post(f"/api/v1/projects/{p.json()['id']}/runs", headers=csrf_headers(api))
+    base = f"/api/v1/runs/{r.json()['id']}"
+    await _drain(session_factory, db_settings)
+    answer = [{"question_id": "Q-1", "source": "text", "value": "Kumquat-flavoured answer"}]
+    await _put(api, f"{base}/answers", {"answers": answer})
+    await _post(api, f"{base}/answers/submit", {"skip_rest": True})
+    await _drain(session_factory, db_settings)
+    brief = (await api.get(f"{base}/brief")).json()["brief"]
+    await _put(api, f"{base}/brief", {"brief": {**brief, "non_goals": ["Gribbleflux"]}})
+    out = info_logs.readouterr()
+    logs = out.out + out.err
+    assert "request" in logs  # logging was captured
+    for text in ("Zorblax", "Kumquat", "Gribbleflux"):
+        assert text not in logs

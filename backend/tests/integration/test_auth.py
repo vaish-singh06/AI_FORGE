@@ -129,13 +129,14 @@ async def test_expired_session_rejected(
 
 
 async def test_no_secrets_in_logs(
-    api: httpx.AsyncClient, make_user: Callable[..., Any], capsys: pytest.CaptureFixture[str]
+    api: httpx.AsyncClient, make_user: Callable[..., Any], info_logs: pytest.CaptureFixture[str]
 ) -> None:  # AC-P1.5
     await make_user()
     await login(api, "alice@example.com")
     await login(api, "alice@example.com", "wrong password here")
-    out = capsys.readouterr()
+    out = info_logs.readouterr()
     logs = out.out + out.err
+    assert "login_failed" in logs  # the capture worked, so the checks below mean something
     assert TEST_PASSWORD not in logs
     assert "wrong password here" not in logs
     assert (api.cookies.get("forge_session") or "@@") not in logs

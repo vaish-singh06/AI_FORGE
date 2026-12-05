@@ -169,3 +169,23 @@ async def login(
 
 def csrf_headers(client: httpx.AsyncClient) -> dict[str, str]:
     return {"X-CSRF-Token": client.cookies.get("forge_csrf") or ""}
+
+
+@pytest.fixture
+def info_logs(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> Iterator[pytest.CaptureFixture[str]]:
+    """INFO logs written to pytest's captured stdout (tests otherwise log at WARNING), so a
+    "nothing sensitive in the logs" check really sees the request and audit lines."""
+    from forge.core.logging import configure_logging
+
+    configure_logging("INFO")
+    # create_app reconfigures logging from its settings (WARNING in tests); whichever fixture
+    # runs first, keep INFO for this test.
+    monkeypatch.setattr(
+        "forge.main.configure_logging", lambda _level, **kw: configure_logging("INFO", **kw)
+    )
+    try:
+        yield capsys
+    finally:
+        configure_logging("WARNING")

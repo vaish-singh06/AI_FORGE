@@ -12,9 +12,9 @@ Legend: ✅ done (with evidence) · 🔜 planned in milestone · N/A not applica
 
 | Chapter | Requirement (summary) | Status | Where / evidence |
 |---|---|---|---|
-| V1 Encoding & Sanitization | Output encoded for its context; no raw HTML from users or models | ✅ M0 (React escaping, ESLint ban) · 🔜 M5 sanitised Markdown | AC-P3.5 |
+| V1 Encoding & Sanitization | Output encoded for its context; no raw HTML from users or models | ✅ M0 (React escaping, ESLint ban) · ✅ M2 brief/questions rendered as text (`<img onerror>` test) · 🔜 M5 sanitised Markdown | AC-P3.5; M2 AC-P4.3 |
 | V1 | Parameterised queries only; no string-built SQL or shell commands | ✅ M0 | SQLAlchemy; Ruff `S`, bandit, CodeQL |
-| V2 Validation & Business Logic | Server-side validation of all input against an allow-list schema | ✅ M0 (pattern) · 🔜 each endpoint | Pydantic `extra="forbid"` |
+| V2 Validation & Business Logic | Server-side validation of all input against an allow-list schema | ✅ M0 (pattern) · ✅ M2 intake endpoints: answers ≤ 2,000 chars and ≤ 15, size enum, brief must pass the IdeaBrief contract (422 with locations only, no values echoed), unknown fields refused; idea text ≤ 20,000; input/token caps | Pydantic `extra="forbid"`; M2 AC-P3.5, AC-P1.3 |
 | V2 | Business limits (run cost caps, rate limits) enforced server-side | ✅ M1 | AC-P5.2 budget pause before any request; run-creation rate limit (AC-P6) |
 | V3 Web Frontend Security | CSP, `X-Content-Type-Options`, frame protection, referrer policy | ✅ M0 | AC-P2.x, AC-P3.4 |
 | V3 | Cookies `Secure`, `HttpOnly`, `SameSite`; HSTS | ✅ M1 cookies (`HttpOnly`, `SameSite=Lax`, `Secure` outside local) · 🔜 deploy HSTS | `test_auth.py` |

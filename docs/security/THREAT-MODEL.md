@@ -49,7 +49,7 @@ cited output (accuracy).
 
 | # | Threat | Impact | Mitigation | Milestone | Verified by |
 |---|---|---|---|---|---|
-| T1 | **Prompt injection** from fetched pages or uploads makes the model ignore instructions, invent citations or leak data | Wrong or harmful documents | Untrusted content delimited as documents; no world-acting tools; citation checker verifies claims against sources; schema-validated output | M1, M3, M4 | Injection test set in eval |
+| T1 | **Prompt injection** from fetched pages or uploads makes the model ignore instructions, invent citations or leak data | Wrong or harmful documents | Untrusted content delimited as documents; no world-acting tools; citation checker verifies claims against sources; schema-validated output; M2: idea text, pages and files only ever as documents (never the system prompt, both provider families); outputs schema-validated and rule-checked in code with one repair call; `stated` facts must quote the user's material, invented facts allowed only as assumptions/open questions; a prompt canary must never appear in output | M1, M3, M4 | Injection test set in eval; M2: `test_agents.py` (both families, canary, repair), TC-M2.7 on qwen2.5:7b (no leak) |
 | T2 | **Cost abuse**: a user or bug triggers unbounded model calls | Budget exhausted | Per-run cap (US$15 default), monthly team cap, console spend limits, rate limits per user, retry limits | M0 (ADR-001), M1 | Gateway unit tests; cost dashboard |
 | T3 | **SSRF** via the page fetcher reaches internal services or cloud metadata | Data/infra compromise | `retrieval/fetch.py` (M2): http/https on 80/443 only; no credentials in URLs; each hop resolved once and **every** answer must be public (private, loopback, link-local, CGNAT, multicast, reserved, IPv4-mapped/NAT64/6to4/Teredo unwrapped); connection **pinned to the checked IP** (Host and SNI keep the name); ≤ 3 redirects, each re-checked; 2 MB streamed cap; 10 s deadline; identity encoding only; no cookies, auth or proxy env; dev-only host allow-list ignored in staging/production | M2 (link inputs), M3 (research) | `test_fetch.py` (66 tests incl. rebinding and numeric-host tricks); live: internal Compose names, metadata, loopback refused (`docs/m2/evidence.md` AC-P1.4) |
 | T4 | **XSS** from model output or fetched text rendered in the UI | Session/data theft | React escaping, no `dangerouslySetInnerHTML`, sanitising Markdown renderer, strict CSP | M0 (CSP, lint), M5 | ESLint rule; XSS payload tests |
@@ -70,8 +70,10 @@ cited output (accuracy).
 - Project data is sent to Anthropic for processing; this must be stated in the user-facing
   privacy note before real users (M11).
 - M1: no breached-password check yet; accounts are created only by an admin through the CLI.
-- M1: the worker container runs the same image as the API (no HTTP exposure; healthcheck disabled).
+- M1: the worker container runs the same image as the API (no HTTP exposure). Since M2 its healthcheck reads a heartbeat file the worker touches every 10 s.
 - M1: user base URLs are resolved at validation and again at call time; DNS rebinding between the two is not prevented yet (closed by the M3 fetcher work). Production should set `CUSTOM_PROVIDER_HOSTS` to an empty or minimal list.
 - M2: link fetching runs inside the API request (≤ 10 s). A user can hold one worker slot per request for that long; the per-run limit of 5 links and the run rate limit bound it. Move to the worker if abuse appears.
 - M2: provider base URLs (T13) still use the M1 check without IP pinning; switching them to the M2 fetcher's pinning is planned with M3.
+- M2: answers and brief edits are stored as new artifact versions; a user can create many versions of their own run (bounded by the 1 MB body limit and contract caps; autosave writes only when answers change). Revisit if storage abuse appears.
+- M2: the idle pause (30 min) relies on the worker's sweep; with no worker running, waiting runs stay waiting (harmless: no cost accrues while waiting).
 - M1: losing `CREDENTIAL_ENCRYPTION_KEY` makes stored provider keys unreadable (users re-enter them); key rotation CLI is planned for M11.
