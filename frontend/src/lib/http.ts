@@ -4,6 +4,16 @@ import type { paths } from "@/api/schema";
 import { config } from "@/lib/config";
 
 const TIMEOUT_MS = 10_000;
+/** Link fetches and sandboxed PDF parsing take longer than a normal request (M2 P1). */
+const SLOW_PATHS: [RegExp, number][] = [
+  [/\/inputs\/files$/, 60_000],
+  [/\/inputs\/links$/, 30_000],
+];
+
+export function timeoutFor(url: string): number {
+  const path = new URL(url).pathname;
+  return SLOW_PATHS.find(([re]) => re.test(path))?.[1] ?? TIMEOUT_MS;
+}
 
 /** One error type for every failed API call, built from the backend's problem-details body. */
 export class ApiError extends Error {
@@ -72,6 +82,7 @@ export const api = createClient<paths>({
   // Same-origin by default; an absolute URL keeps Request() valid outside browsers too.
   baseUrl: config.apiBaseUrl || globalThis.location.origin,
   credentials: "same-origin", // session cookie (HttpOnly) is sent automatically
-  fetch: (request: Request) => fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS) }),
+  fetch: (request: Request) =>
+    fetch(request, { signal: AbortSignal.timeout(timeoutFor(request.url)) }),
 });
 api.use(requestIdMiddleware, csrfMiddleware);

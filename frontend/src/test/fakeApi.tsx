@@ -14,6 +14,14 @@ export interface Call {
 }
 type Handler = (call: Call) => { status?: number; json?: unknown } | undefined;
 
+function parseBody(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text; // multipart uploads and other non-JSON bodies
+  }
+}
+
 /** Stub global fetch with a route table: "METHOD /path" -> handler. Records every call. */
 export function fakeApi(table: Record<string, Handler>) {
   const routes = new Map(Object.entries(table));
@@ -25,7 +33,7 @@ export function fakeApi(table: Record<string, Handler>) {
     const call: Call = {
       method: request.method,
       path: url.pathname + url.search,
-      body: text ? (JSON.parse(text) as unknown) : null,
+      body: text ? parseBody(text) : null,
       headers: request.headers,
     };
     calls.push(call);

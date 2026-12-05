@@ -4,6 +4,8 @@ import { useLogout, useMe } from "@/api/auth";
 import { HealthStatus } from "@/components/HealthStatus";
 import { RequireAuth } from "@/components/RequireAuth";
 import { usePageTitle } from "@/lib/usePageTitle";
+import { BriefPage } from "@/pages/BriefPage";
+import { ClarifyPage } from "@/pages/ClarifyPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NewIdeaPage } from "@/pages/NewIdeaPage";
@@ -78,6 +80,8 @@ export function App() {
         <Route index element={guard(<DashboardPage />)} />
         <Route path="new" element={guard(<NewIdeaPage />)} />
         <Route path="runs/:runId" element={guard(<RunPage />)} />
+        <Route path="runs/:runId/clarify" element={guard(<ClarifyPage />)} />
+        <Route path="runs/:runId/brief" element={guard(<BriefPage />)} />
         <Route path="settings/providers" element={guard(<ProvidersPage />)} />
         <Route path="*" element={<NotFound />} />
       </Route>

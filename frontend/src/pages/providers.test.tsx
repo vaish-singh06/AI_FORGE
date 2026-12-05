@@ -141,6 +141,7 @@ describe("NewIdeaPage model choice", () => {
       onRun(c.body);
       return { status: 201, json: makeRun({ provider: "xai", model: "grok-a" }) };
     },
+    "POST /api/v1/runs/r1/start": () => ({ json: makeRun({ provider: "xai", model: "grok-a" }) }),
     "GET /api/v1/runs/r1": () => ({ json: makeRun({ provider: "xai", model: "grok-a" }) }),
     "GET /api/v1/runs/r1/events": () => ({ json: [] }),
   });
@@ -167,7 +168,7 @@ describe("NewIdeaPage model choice", () => {
       model: "grok-a",
       price_input_per_mtok: "2",
       price_output_per_mtok: "10",
-      start: true,
+      start: false,
     });
   });
 
@@ -182,7 +183,7 @@ describe("NewIdeaPage model choice", () => {
     expect(screen.queryByLabelText("Model")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Start run" }));
     await waitFor(() => {
-      expect(bodies).toEqual([{ start: true }]);
+      expect(bodies).toEqual([{ start: false }]);
     });
   });
 

@@ -93,7 +93,8 @@ describe("NewIdeaPage", () => {
     const { calls } = fakeApi({
       ...signedIn,
       "POST /api/v1/projects": () => ({ status: 201, json: { id: "p1" } }),
-      "POST /api/v1/projects/p1/runs": () => ({ status: 201, json: makeRun() }),
+      "POST /api/v1/projects/p1/runs": () => ({ status: 201, json: makeRun({ state: "Draft" }) }),
+      "POST /api/v1/runs/r1/start": () => ({ json: makeRun() }),
       "GET /api/v1/runs/r1": () => ({ json: makeRun() }),
       "GET /api/v1/runs/r1/events": () => ({ json: [] }),
     });
@@ -110,6 +111,11 @@ describe("NewIdeaPage", () => {
       title: "Bills",
       idea_text: "Split mess bills between hostel roommates.",
     });
+    // A Draft run is created, then started once its inputs are in (M2).
+    expect(calls.find((c) => c.path === "/api/v1/projects/p1/runs")?.body).toEqual({
+      start: false,
+    });
+    expect(calls.some((c) => c.path === "/api/v1/runs/r1/start")).toBe(true);
   });
 });
 

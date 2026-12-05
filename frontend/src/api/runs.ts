@@ -11,7 +11,7 @@ export type Gate = "A" | "B" | "C";
 /** Model choice for a new run; `start` is set by the caller (the API defaults it to true). */
 export type RunChoice = Omit<components["schemas"]["RunCreate"], "start">;
 
-async function unwrap<T>(
+export async function unwrap<T>(
   p: Promise<{ data?: T; error?: unknown; response: Response }>,
 ): Promise<T> {
   const { data, error, response } = await p;
@@ -53,22 +53,6 @@ export async function fetchEventsAfter(runId: string, after: number): Promise<Ru
       params: { path: { run_id: runId }, query: { after } },
     }),
   );
-}
-
-export function useStartIdea() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ run, ...body }: { title: string; idea_text: string; run?: RunChoice }) => {
-      const project = await unwrap(api.POST("/api/v1/projects", { body }));
-      return unwrap(
-        api.POST("/api/v1/projects/{project_id}/runs", {
-          params: { path: { project_id: project.id } },
-          body: { ...run, start: true },
-        }),
-      );
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
-  });
 }
 
 export type RunAction = "cancel" | "pause" | "resume" | "retry";

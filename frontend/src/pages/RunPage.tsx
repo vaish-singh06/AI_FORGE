@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 
 import { useRun } from "@/api/runs";
 import { ArtifactViewer } from "@/components/ArtifactViewer";
 import { EventLog } from "@/components/EventLog";
 import { GatePanel } from "@/components/GatePanel";
+import { InputsPanel } from "@/components/InputsPanel";
 import { RunActions } from "@/components/RunActions";
 import { StageStepper } from "@/components/StageStepper";
 import { useRunEvents } from "@/hooks/useRunEvents";
@@ -17,6 +18,8 @@ export function RunPage() {
   const run = useRun(runId);
   const live = useRunEvents(runId);
   const [openKind, setOpenKind] = useState<string | null>(null);
+  const location = useLocation();
+  const refused = (location.state as { refused?: string[] } | null)?.refused ?? [];
 
   if (run.isPending) return <p role="status">Loading run…</p>;
   if (run.isError) return <p role="alert">Run not found.</p>;
@@ -48,6 +51,30 @@ export function RunPage() {
         </p>
       </div>
       <StageStepper state={r.state} resumeState={r.resume_state} />
+      {r.state === "Draft" && <InputsPanel runId={r.id} refused={refused} />}
+      {r.state === "AwaitingAnswers" && (
+        <p className="rounded border border-blue-300 bg-blue-50 p-3">
+          FORGE has questions about your idea.{" "}
+          <Link to={`/runs/${r.id}/clarify`} className="font-semibold underline">
+            Answer the questions
+          </Link>
+        </p>
+      )}
+      {r.state === "AwaitingBrief" && (
+        <p className="rounded border border-blue-300 bg-blue-50 p-3">
+          Your idea brief is ready.{" "}
+          <Link to={`/runs/${r.id}/brief`} className="font-semibold underline">
+            Review the brief
+          </Link>
+        </p>
+      )}
+      {r.artifacts.some((a) => a.kind === "idea_brief") && r.state !== "AwaitingBrief" && (
+        <p>
+          <Link to={`/runs/${r.id}/brief`} className="underline">
+            Idea brief (view or edit)
+          </Link>
+        </p>
+      )}
       {gate && <GatePanel runId={r.id} gate={gate} />}
       <RunActions run={r} />
       <section aria-labelledby="artifacts-heading">
