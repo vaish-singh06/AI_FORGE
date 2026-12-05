@@ -8,7 +8,8 @@ export type Run = components["schemas"]["RunOut"];
 export type RunEvent = components["schemas"]["EventOut"];
 export type Artifact = components["schemas"]["ArtifactOut"];
 export type Gate = "A" | "B" | "C";
-export type RunChoice = components["schemas"]["RunCreate"];
+/** Model choice for a new run; `start` is set by the caller (the API defaults it to true). */
+export type RunChoice = Omit<components["schemas"]["RunCreate"], "start">;
 
 async function unwrap<T>(
   p: Promise<{ data?: T; error?: unknown; response: Response }>,
@@ -62,7 +63,7 @@ export function useStartIdea() {
       return unwrap(
         api.POST("/api/v1/projects/{project_id}/runs", {
           params: { path: { project_id: project.id } },
-          body: run ?? {},
+          body: { ...run, start: true },
         }),
       );
     },

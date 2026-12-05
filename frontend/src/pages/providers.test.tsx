@@ -167,6 +167,7 @@ describe("NewIdeaPage model choice", () => {
       model: "grok-a",
       price_input_per_mtok: "2",
       price_output_per_mtok: "10",
+      start: true,
     });
   });
 
@@ -181,7 +182,7 @@ describe("NewIdeaPage model choice", () => {
     expect(screen.queryByLabelText("Model")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Start run" }));
     await waitFor(() => {
-      expect(bodies).toEqual([{}]);
+      expect(bodies).toEqual([{ start: true }]);
     });
   });
 
