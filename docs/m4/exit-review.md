@@ -8,7 +8,7 @@ those and for team review.
 
 | AC | Criterion | Status | Evidence |
 |---|---|---|---|
-| AC-M4.1 | Size M run: claims for every mission, ≥ 40 in total | ✅ stub (45+ claims, six missions) · ⏳ real model | AC-P5.1, `test_stub_size_m_end_to_end`; `eval/m4/research.py` |
+| AC-M4.1 | Size M run: claims for every mission, ≥ 40 in total | ✅ stub (≥ 40 claims, six missions) · ⏳ real model | AC-P5.1, `test_stub_size_m_end_to_end`; `eval/m4/research.py` |
 | AC-M4.2 | 100% of claims have snapshot ID, paragraph ID, quoted text | ✅ | AC-P2.2 (DB constraints: non-empty paragraphs and quote; tests) |
 | AC-M4.3 | ≥ 90% of claims pass the checker on the 5 dev ideas | ⏳ external | `eval/m4/research.py` (verified %) |
 | AC-M4.4 | Planted fake quote marked unverified | ✅ | AC-P3.2, TC-M4.3 |
