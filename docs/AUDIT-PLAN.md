@@ -169,7 +169,7 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
 - **Evidence**: `docs/m2/evidence.md`, `eval/m2/runs/`, `test-log.md` and `retro.md` (to be written
   at exit).
 
-### M3 — Retrieval layer (W7–W8) · ACs: 8 · Status: planned
+### M3 — Retrieval layer (W7–W8) · ACs: 8 · Status: **plan written** (`docs/implementation/M3-retrieval-layer-plan.md`, draft for review)
 - **Audit**: search over ≥ 2 providers with fallback, page extraction, cache, stable source IDs,
   snapshot storage.
 - **Specific checks**:
@@ -282,7 +282,8 @@ milestone gets a full plan when it starts; these are the minimum checks.
 | M0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | M1 | ✅ | ✅ | ✅ | ✅ | ✅ | pending team review |
 | M2 | ✅ | P0–P6 ✅ | logged; real-model TCs fail (model) | ✅ updated | ✅ (open items listed) | waits for raters + review |
-| M3–M14 | — | — | — | — | — | — |
+| M3 | ✅ draft | — | — | — | — | — |
+| M4–M14 | — | — | — | — | — | — |
 | F1–F10 | — | — | — | — | — | — |
 
 Update this table at every phase check and exit review.

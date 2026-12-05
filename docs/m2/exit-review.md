@@ -17,7 +17,7 @@ criteria that need a capable model or human raters are open (owners below).** Th
 | AC-M2.7 | Confirmed brief is a version; editing creates v2, keeps v1 | ✅ (deviation noted) | AC-P3.2, TC-M2.5, ADR-013 §10 |
 | AC-M2.8 | "Skip all, use defaults" gives a confirmed brief in one click | ✅ | Gap found at exit, fixed (migration 0006), TC-M2.4b |
 
-Phase ACs: all P0–P4 PASS; AC-P5.1 PASS; AC-P5.4 PASS (P2 run); AC-P2.1 real-model half OPEN;
+Phase ACs: all P0–P4 PASS; AC-P5.1 PASS; AC-P5.4 PASS (scripted `injection_check.py` on qwen2.5:7b: no canary); AC-P2.1 real-model half OPEN;
 AC-P5.2/P5.3 external. Details in `evidence.md`; manual runs in `test-log.md`.
 
 ## Open items
@@ -28,7 +28,7 @@ AC-P5.2/P5.3 external. Details in `evidence.md`; manual runs in `test-log.md`.
 | AC-M2.4 / AC-P5.2 usefulness ≥ 80% | `eval/m2/questions.py` on that model, then two raters (`eval/m2/rate.md`) | Two team members | Before tag |
 | AC-M2.5 / AC-P5.3 0 duplicates | Same run, `score.py` flags reviewed | Raters | Before tag |
 | TC-M2.5 wording (v1 vs v2) | Team agrees to ADR-013 §10 | Team | Review meeting |
-| qwen2.5:7b eval and scripted injection re-run | Finish and record (`eval/m2/runs/`) | Claude | Follow-up commit |
+| qwen2.5:7b question-set eval | Finish and record (`eval/m2/runs/`). Lead: the 7B model nests `provenance` inside features; a tolerant model-facing shape may let it pass | Claude | Follow-up commit |
 
 ## Security
 Threat model rows T1 (injection), T3 (SSRF), T13, T14 (uploads) and accepted risks updated; ASVS
