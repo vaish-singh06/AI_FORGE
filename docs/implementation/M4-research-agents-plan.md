@@ -1,6 +1,6 @@
 # M4 — Research agents and evidence store: implementation plan
 
-Status: **Draft for team review (2026-12-05).** Defaults in §1 apply unless the team changes them
+Status: **Draft for team review (2026-12-05); on main, implementation not started.** Defaults in §1 apply unless the team changes them
 with an ADR. Audit plan: `docs/AUDIT-PLAN.md` §3 M4 (expanded with this plan).
 Roadmap: M4 (W8–W11). Depends on: M2 (confirmed `IdeaBrief`, size S/M/L), M3 (search with
 fallback, `RunRetriever`, snapshots, paragraphs, tiers, fetch budget) and M1 (worker, gateway,
