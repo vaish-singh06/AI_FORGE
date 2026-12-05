@@ -51,3 +51,4 @@
 | AC-P11.1 | PASS | Playwright `providers.spec.ts` (TC-M1.9) against the stack + mock OpenAI-compatible provider: bad key refused, good key → models listed, key field cleared and never shown, run started with chosen model + entered price, key deleted. 5/5 e2e pass | 2026-12-05 | Claude |
 | AC-P11.2 | PASS | Lighthouse a11y 100 on /settings/providers, /new, /runs/:id; Vitest 40 tests, 98% lines | 2026-12-05 | Claude |
 | Bug fix | DONE | Header stayed signed out after login until reload (`qc.clear()` detached its subscription). Regression test fails before the fix, passes after | 2026-12-05 | Claude |
+| Audit | PASS | pip-audit found 7 CVEs in cryptography 46.0.7 (pinned in P10); upgraded to 51.0.1 → 0 known vulnerabilities; pnpm audit, bandit, licences, gitleaks (26 commits) clean; 203 tests pass | 2026-12-05 | Claude |

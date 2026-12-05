@@ -20,7 +20,7 @@ dependencies = [
     "email-validator>=2.2",
     "anthropic>=0.75",
     "pyyaml>=6.0.2",
-    "cryptography>=46,<47",
+    "cryptography>=51,<52",
 ]
 
 [dependency-groups]
