@@ -112,7 +112,7 @@ async def test_confirm_brief_starts_research(session_factory: F) -> None:
     assert await state_of(session_factory, run) == "Researching"
     async with session_factory() as s:
         event = await s.scalar(select(RunEvent).where(RunEvent.type == "brief_confirmed"))
-        assert event is not None and event.data == {"version": 1}
+        assert event is not None and event.data == {"version": 1, "auto": False}
         assert await s.scalar(select(Job.stage).where(Job.status == "queued")) == "Researching"
 
 

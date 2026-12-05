@@ -9,10 +9,11 @@ from typing import Any
 
 import httpx
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from forge.core.config import Settings
-from forge.models import Run
+from forge.models import Run, RunEvent
 from forge.pipeline.service import utcnow
 from forge.worker.loop import Worker
 from tests.integration.conftest import csrf_headers, login
@@ -52,6 +53,49 @@ def _put(api: httpx.AsyncClient, url: str, body: Any) -> Any:
 
 def _post(api: httpx.AsyncClient, url: str, body: Any = None) -> Any:
     return api.post(url, json=body, headers=csrf_headers(api))
+
+
+# ---- AC-M2.8 -------------------------------------------------------------------------------
+async def test_skip_all_one_click_gives_a_confirmed_brief(
+    api: httpx.AsyncClient, make_user: Any, session_factory: F, db_settings: Settings
+) -> None:  # AC-M2.8: "Skip all, use defaults" → confirmed brief in one click
+    await _signed_in(api, make_user, "a@example.com")
+    run_id = await _run_waiting(api, session_factory, db_settings)
+    base = f"/api/v1/runs/{run_id}"
+    r = await _post(api, f"{base}/answers/submit", {"skip_rest": True, "confirm": True})
+    assert r.status_code == 200 and r.json()["state"] == "Briefing"
+    await _drain(session_factory, db_settings)
+    # Briefing → AwaitingBrief → Researching happened in the worker; the stub pipeline then
+    # carries on to Gate A. No second click was needed.
+    assert await _state(api, run_id) not in ("AwaitingAnswers", "Briefing", "AwaitingBrief")
+    brief = (await api.get(f"{base}/brief")).json()
+    assert brief["version"] == 1
+    assert all(p["kind"] != "answered" for p in brief["brief"]["provenance"])
+    async with session_factory() as s:
+        events = (
+            (
+                await s.execute(
+                    select(RunEvent.data).where(
+                        RunEvent.run_id == uuid.UUID(run_id), RunEvent.type == "brief_confirmed"
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        run = await s.get(Run, uuid.UUID(run_id))
+    assert events == [{"version": 1, "auto": True}]
+    assert run is not None and run.auto_confirm_brief is False  # used once, then cleared
+
+
+async def test_confirm_flag_needs_every_question_handled(
+    api: httpx.AsyncClient, make_user: Any, session_factory: F, db_settings: Settings
+) -> None:
+    await _signed_in(api, make_user, "a@example.com")
+    run_id = await _run_waiting(api, session_factory, db_settings)
+    r = await _post(api, f"/api/v1/runs/{run_id}/answers/submit", {"confirm": True})
+    assert r.status_code == 409  # without skip_rest the unanswered questions still block
+    assert await _state(api, run_id) == "AwaitingAnswers"
 
 
 # ---- AC-P3.1 + AC-P3.3 --------------------------------------------------------------------

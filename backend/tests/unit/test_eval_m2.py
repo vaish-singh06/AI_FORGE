@@ -71,3 +71,14 @@ def test_stub_run_writes_report_json_and_sheet(tmp_path: Path) -> None:
     sheet = paths["csv"].read_text().splitlines()
     assert sheet[0] == "idea,question_id,question,rater_1,rater_2,notes"
     assert len(sheet) == 1 + 6  # 3 questions per stub idea, failed idea has none
+
+
+def test_splits_select_the_scored_ideas() -> None:
+    questions = _load("questions")
+    held = questions.load_ideas(split="held-out")
+    dev = questions.load_ideas(split="dev")
+    assert (len(held), len(dev)) == (10, 5)
+    assert not {i["id"] for i in held} & {i["id"] for i in dev}
+    assert len(questions.load_ideas()) == 15
+    with pytest.raises(SystemExit):
+        questions.load_ideas(split="train")

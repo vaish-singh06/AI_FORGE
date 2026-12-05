@@ -133,7 +133,7 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
 
 ### M0 — Foundation and project setup (W1–W2) · Status: **closed**
 - **Audit**: repo layout, tooling, CI, ADR-001 to ADR-006, team agreements, college calendar, the
-  evaluation set (15 ideas, 10 held out).
+  evaluation set (15 ideas: 5 dev, 10 held out).
 - **Specific checks**: CI runs on every PR; branch protection on `main`; `make setup` works from a
   clean clone; the held-out ideas are not used for tuning.
 - **Evidence**: `docs/m0/evidence.md`, `exit-review.md`, `test-log.md`, `retro.md`.
@@ -150,7 +150,7 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
   must first prove that it sees the output.
 - **Evidence**: `docs/m1/*`.
 
-### M2 — Intake and clarification (W5–W6) · Status: **in review (local branch `m2/*`)**
+### M2 — Intake and clarification (W5–W6) · Status: **merged to `main`; quality ACs open (capable model + raters)**
 - **Audit**: input handling (text, links, PDFs), the intake agent, clarifying questions, answers,
   size override, the idea brief and its edits, the idle sweeper, the React screens.
 - **ACs**: AC-M2.1 onwards and the phase ACs (P0–P6) in `docs/m2/evidence.md`;
@@ -281,7 +281,7 @@ milestone gets a full plan when it starts; these are the minimum checks.
 |---|---|---|---|---|---|---|
 | M0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | M1 | ✅ | ✅ | ✅ | ✅ | ✅ | pending team review |
-| M2 | ✅ | P0–P5 ✅, P6 in progress | TC-M2.1–2.7: some real-model results open | ✅ updated | pending | waits for review |
+| M2 | ✅ | P0–P6 ✅ | logged; real-model TCs fail (model) | ✅ updated | ✅ (open items listed) | waits for raters + review |
 | M3–M14 | — | — | — | — | — | — |
 | F1–F10 | — | — | — | — | — | — |
 

@@ -279,7 +279,8 @@ export interface paths {
         put?: never;
         /**
          * Submit Answers
-         * @description Finish answering. With ``skip_rest`` unanswered questions use their defaults.
+         * @description Finish answering. With ``skip_rest`` unanswered questions use their defaults; with
+         *     ``confirm`` the brief is confirmed as soon as it is built and research starts.
          */
         post: operations["submitAnswers"];
         delete?: never;
@@ -1144,6 +1145,11 @@ export interface components {
         SubmitIn: {
             /** Answers */
             answers?: components["schemas"]["AnswerIn"][];
+            /**
+             * Confirm
+             * @default false
+             */
+            confirm: boolean;
             /**
              * Skip Rest
              * @default false

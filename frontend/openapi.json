@@ -1513,6 +1513,11 @@
             "title": "Answers",
             "type": "array"
           },
+          "confirm": {
+            "default": false,
+            "title": "Confirm",
+            "type": "boolean"
+          },
           "skip_rest": {
             "default": false,
             "title": "Skip Rest",
@@ -2263,7 +2268,7 @@
     },
     "/api/v1/runs/{run_id}/answers/submit": {
       "post": {
-        "description": "Finish answering. With ``skip_rest`` unanswered questions use their defaults.",
+        "description": "Finish answering. With ``skip_rest`` unanswered questions use their defaults; with\n``confirm`` the brief is confirmed as soon as it is built and research starts.",
         "operationId": "submitAnswers",
         "parameters": [
           {

@@ -150,8 +150,29 @@ describe("ClarifyPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip the rest, use defaults" }));
     expect(await screen.findByTestId("run-state")).toHaveTextContent("Briefing");
     const submit = calls.find((c) => c.path.endsWith("/answers/submit"));
-    expect(submit?.body).toMatchObject({ skip_rest: true });
+    expect(submit?.body).toMatchObject({ skip_rest: true, confirm: false });
     expect(submit?.headers.get("X-CSRF-Token")).toBe("tok123");
+  });
+
+  it("skip all confirms the brief in one click (AC-M2.8)", async () => {
+    let state = "AwaitingAnswers";
+    const { calls } = fakeApi({
+      ...signedIn,
+      "GET /api/v1/runs/r1": () => ({ json: makeRun({ state }) }),
+      "GET /api/v1/runs/r1/clarification": () => ({ json: clarification([]) }),
+      "POST /api/v1/runs/r1/answers/submit": () => {
+        state = "Briefing";
+        return { json: makeRun({ state }) };
+      },
+      "GET /api/v1/runs/r1/events": () => ({ json: [] }),
+    });
+    renderApp("/runs/r1/clarify");
+    const skip = await screen.findByRole("button", { name: "Skip all, use defaults" });
+    expect(skip).toHaveAccessibleDescription(/confirms the brief/);
+    fireEvent.click(skip);
+    expect(await screen.findByTestId("run-state")).toHaveTextContent("Briefing");
+    const submit = calls.find((c) => c.path.endsWith("/answers/submit"));
+    expect(submit?.body).toMatchObject({ answers: [], skip_rest: true, confirm: true });
   });
 
   it("changes the size, which asks new questions", async () => {

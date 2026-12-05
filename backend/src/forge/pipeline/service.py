@@ -181,6 +181,9 @@ async def complete_stage(
     target = next_state(stage)
     await _transition(db, run, target)
     await _enter(db, run, target)
+    if target is RunState.AWAITING_BRIEF and run.auto_confirm_brief:
+        run.auto_confirm_brief = False
+        await _confirm(db, run, version, auto=True)
     await db.flush()
     return version
 
@@ -259,11 +262,14 @@ async def _add_version(
     return version
 
 
-async def submit_answers(db: AsyncSession, run_id: uuid.UUID, answers: list[dict[str, Any]]) -> Run:
+async def submit_answers(
+    db: AsyncSession, run_id: uuid.UUID, answers: list[dict[str, Any]], *, confirm: bool = False
+) -> Run:
     """Save the user's answers as a new ClarificationSet version, then merge (Briefing).
 
     Every question needs exactly one answer; unanswered ones must be sent with source
-    ``default`` so the brief can show which values the user did not choose.
+    ``default`` so the brief can show which values the user did not choose. With ``confirm``
+    the user accepts the brief in advance: it is confirmed as soon as it is built (AC-M2.8).
     """
     run = await lock_run(db, run_id)
     if run.state != RunState.AWAITING_ANSWERS.value:
@@ -275,6 +281,7 @@ async def submit_answers(db: AsyncSession, run_id: uuid.UUID, answers: list[dict
         raise RunOperationError("send exactly one answer for every question")
     await _add_version(db, run.id, ClarificationSet, {**current.content, "answers": answers})
     run.last_user_activity_at = utcnow()
+    run.auto_confirm_brief = confirm
     await emit(
         db,
         run.id,
@@ -295,17 +302,23 @@ async def confirm_brief(db: AsyncSession, run_id: uuid.UUID) -> Run:
         raise RunOperationError(f"run is {run.state}, not waiting for the brief")
     brief = await _latest_version(db, run.id, IdeaBrief.KIND)
     run.last_user_activity_at = utcnow()
+    await _confirm(db, run, brief, auto=False)
+    return run
+
+
+async def _confirm(db: AsyncSession, run: Run, brief: ArtifactVersion, *, auto: bool) -> None:
+    """AwaitingBrief → Researching. ``auto``: the user chose "Skip all" and confirmed in advance."""
+    how = " (you chose to skip the questions and use defaults)" if auto else ""
     await emit(
         db,
         run.id,
         "brief_confirmed",
         stage=RunState.AWAITING_BRIEF.value,
-        message=f"Idea brief v{brief.version} confirmed",
-        data={"version": brief.version},
+        message=f"Idea brief v{brief.version} confirmed{how}",
+        data={"version": brief.version, "auto": auto},
     )
     await _transition(db, run, RunState.RESEARCHING, user_action=True)
     await _enter(db, run, RunState.RESEARCHING)
-    return run
 
 
 async def pause(db: AsyncSession, run_id: uuid.UUID, reason: str, message: str = "") -> Run:

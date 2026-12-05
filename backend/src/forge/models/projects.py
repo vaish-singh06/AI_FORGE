@@ -9,12 +9,14 @@ from typing import Any
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     DateTime,
     Identity,
     Index,
     Integer,
     String,
     Text,
+    false,
     func,
     text,
 )
@@ -103,6 +105,10 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     last_user_activity_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     #: The size the user chose over the model's (D10); the question step re-runs with it.
     size_override: Mapped[str | None] = mapped_column(String(1))
+    #: "Skip all, use defaults": confirm the brief as soon as it is built (AC-M2.8).
+    auto_confirm_brief: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=false()
+    )
     #: Optimistic-lock counter, incremented on every state change.
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
 

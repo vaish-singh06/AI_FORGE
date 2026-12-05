@@ -28,7 +28,6 @@ import json
 import os
 import re
 import sys
-import uuid
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -48,11 +47,20 @@ from forge.pipeline.states import RunState  # noqa: E402
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
 
 
-def load_ideas(path: Path = ROOT / "eval" / "ideas.yaml") -> list[dict[str, Any]]:
+SPLITS = ("held-out", "dev", "all")
+
+
+def load_ideas(
+    path: Path = ROOT / "eval" / "ideas.yaml", split: str = "all"
+) -> list[dict[str, Any]]:
+    """The evaluation ideas. ``held-out`` (10) is the scored set: prompts are never tuned on it;
+    tuning rounds use ``dev`` (5)."""
     ideas = yaml.safe_load(path.read_text())
     if not isinstance(ideas, list):
         raise SystemExit(f"{path}: expected a list of ideas")
-    return ideas
+    if split not in SPLITS:
+        raise SystemExit(f"split must be one of {', '.join(SPLITS)}")
+    return ideas if split == "all" else [i for i in ideas if i.get("split") == split]
 
 
 def slug(text: str) -> str:
@@ -184,13 +192,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--stub", action="store_true", help="use stub agents (tooling check)")
     parser.add_argument("--out", type=Path, default=RUNS_DIR)
+    parser.add_argument(
+        "--split", choices=SPLITS, default="held-out", help="ideas to use (default: the 10 scored)"
+    )
     args = parser.parse_args(argv)
-    ideas = load_ideas()
+    ideas = load_ideas(split=args.split)
     label, results = asyncio.run(ask_all(ideas, stub=args.stub))
-    paths = write_outputs(label, ideas, results, args.out)
+    paths = write_outputs(f"{label}-{args.split}", ideas, results, args.out)
     for kind, path in paths.items():
         print(f"{kind}: {path}")
-    _ = uuid  # run ids are not needed: evaluation calls are not stored against a run
     return 0
 
 

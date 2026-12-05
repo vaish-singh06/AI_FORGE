@@ -33,7 +33,7 @@ erDiagram
 |---|---|---|
 | `users`, `sessions`, `login_attempts` | Accounts, server-side sessions, throttling | email unique case-insensitively; only token hashes stored |
 | `projects` | One idea owned by one user | ownership root for authorisation |
-| `runs` | One pipeline execution | `state` (CHECK, incl. M2 `AwaitingAnswers`/`Briefing`/`AwaitingBrief`), `resume_state`, `paused_reason` (`budget`/`user`/`error`/`idle`), `last_user_activity_at` (idle pause, M2), `cost_usd`/`cost_cap_usd` NUMERIC, `version` |
+| `runs` | One pipeline execution | `state` (CHECK, incl. M2 `AwaitingAnswers`/`Briefing`/`AwaitingBrief`), `resume_state`, `paused_reason` (`budget`/`user`/`error`/`idle`), `last_user_activity_at` (idle pause, M2), `size_override` (S/M/L, the user's size, M2), `auto_confirm_brief` ("Skip all" confirms the brief when built, M2), `cost_usd`/`cost_cap_usd` NUMERIC, `version` |
 | `run_inputs` | What the user gave for the idea (M2, ADR-013) | kind `text`/`link`/`file`, name, URL, media type, size, SHA-256, **extracted text only** (raw files are not kept), status `ready`/`refused`, error, truncated flag. Reached only through its run (FK cascade) |
 | `run_events` | Append-only log streamed over SSE | bigint identity id = total order, `Last-Event-ID` |
 | `jobs` | Worker queue | partial unique index: one queued/running job per run+stage |

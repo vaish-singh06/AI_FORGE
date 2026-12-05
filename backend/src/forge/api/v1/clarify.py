@@ -61,6 +61,9 @@ class SubmitIn(RequestModel):
     answers: Annotated[list[AnswerIn], Field(default_factory=list, max_length=15)]
     #: Unanswered questions take their defaults (AC-M2.8).
     skip_rest: bool = False
+    #: Accept the brief as soon as it is built: "Skip all, use defaults" in one click (AC-M2.8).
+    #: The brief can still be viewed and edited later (an edit makes a new version).
+    confirm: bool = False
 
 
 class SizeIn(RequestModel):
@@ -164,11 +167,16 @@ async def save_answers(
     operation_id="submitAnswers",
 )
 async def submit_answers(run_id: uuid.UUID, body: SubmitIn, db: DB, user: CurrentUser) -> RunOut:
-    """Finish answering. With ``skip_rest`` unanswered questions use their defaults."""
+    """Finish answering. With ``skip_rest`` unanswered questions use their defaults; with
+    ``confirm`` the brief is confirmed as soon as it is built and research starts."""
     await owned_run(db, run_id, user)
     try:
         run = await clarify.submit(
-            db, run_id, [a.model_dump() for a in body.answers], skip_rest=body.skip_rest
+            db,
+            run_id,
+            [a.model_dump() for a in body.answers],
+            skip_rest=body.skip_rest,
+            confirm=body.confirm,
         )
     except (service.RunOperationError, IllegalTransitionError) as exc:
         raise _conflict(exc) from exc

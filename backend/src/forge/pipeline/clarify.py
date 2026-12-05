@@ -94,9 +94,17 @@ async def save_answers(
 
 
 async def submit(
-    db: AsyncSession, run_id: uuid.UUID, answers: Sequence[dict[str, Any]], *, skip_rest: bool
+    db: AsyncSession,
+    run_id: uuid.UUID,
+    answers: Sequence[dict[str, Any]],
+    *,
+    skip_rest: bool,
+    confirm: bool = False,
 ) -> Run:
-    """Save any last answers, fill the rest with defaults if asked, then merge (Briefing)."""
+    """Save any last answers, fill the rest with defaults if asked, then merge (Briefing).
+
+    ``confirm``: accept the brief as soon as it is built ("Skip all, use defaults", AC-M2.8).
+    """
     version = await save_answers(db, run_id, answers) if answers else None
     if version is None:
         run = await lock_run(db, run_id)
@@ -111,7 +119,7 @@ async def submit(
         saved.get(q["id"]) or {"question_id": q["id"], "source": "default", "value": q["default"]}
         for q in version.content["questions"]
     ]
-    return await service.submit_answers(db, run_id, full)
+    return await service.submit_answers(db, run_id, full, confirm=confirm)
 
 
 async def override_size(db: AsyncSession, run_id: uuid.UUID, size: str) -> Run:

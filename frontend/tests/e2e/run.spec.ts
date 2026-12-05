@@ -38,10 +38,8 @@ test.describe("stub run through the UI", () => {
     // M2 intake: accept every default, then confirm the brief as it is.
     await expect(state).toHaveText("AwaitingAnswers", { timeout: 60_000 });
     await page.getByRole("link", { name: "Answer the questions" }).click();
+    // AC-M2.8: one click skips every question and confirms the brief; research starts.
     await page.getByRole("button", { name: "Skip all, use defaults" }).click();
-    await expect(state).toHaveText("AwaitingBrief", { timeout: 60_000 });
-    await page.getByRole("link", { name: "Review the brief" }).click();
-    await page.getByRole("button", { name: "Confirm brief" }).click();
     for (const gate of ["A", "B", "C"]) {
       // State changes arrive live over SSE: there is no reload anywhere in this test.
       await expect(state).toHaveText(`AwaitingGate${gate}`, { timeout: 60_000 });

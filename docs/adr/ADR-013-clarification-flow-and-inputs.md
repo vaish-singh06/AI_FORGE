@@ -49,6 +49,18 @@ skips them, and the user confirms or edits the brief before research starts. The
 7. **Idle pause.** `runs.last_user_activity_at` starts when a run begins waiting. After 30
    minutes without activity a sweeper pauses the run with reason `idle`. Resume returns to the same
    waiting state.
+8. **Size override** (D10, migration 0005). `runs.size_override` holds the size the user chose.
+   The run goes back to `Clarifying`; the draft brief is kept and only the questions are asked
+   again for the new size. A `size_changed` event records it.
+9. **One-click "Skip all"** (AC-M2.8, migration 0006). Submitting with `skip_rest` and `confirm`
+   fills every answer with its default and sets `runs.auto_confirm_brief`. When the merge step
+   finishes, the run passes `AwaitingBrief` and is confirmed at once (`brief_confirmed` with
+   `auto: true`), so research starts without a second click. The flag is cleared after use. The
+   brief stays viewable and editable; an edit makes a new version. "Skip the rest" (some
+   questions answered) still stops for review.
+10. **Brief versions.** The brief the model proposes is v1. Edits made before confirming create v2
+    (artifacts are never edited in place), so the confirmed version can be v2. The roadmap's
+    TC-M2.5 says "v1 is saved with the edits"; this is a recorded deviation.
 
 ## Consequences
 - The one transition table still drives the service, the worker and the stepper. Skipping

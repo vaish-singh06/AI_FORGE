@@ -173,11 +173,12 @@ export function ClarifyPage() {
     setDraft((d) => ({ ...d, [a.question_id]: a }));
     setDirty(true);
   };
-  const submit = (skipRest: boolean) => {
+  const submit = (skipRest: boolean, confirm = false) => {
     if (timer.current) clearTimeout(timer.current);
     setDirty(false);
-    m.submit.mutate({ answers: sendable(draft), skip_rest: skipRest });
+    m.submit.mutate({ answers: sendable(draft), skip_rest: skipRest, confirm });
   };
+  const skipAll = answered === 0;
 
   return (
     <>
@@ -257,14 +258,20 @@ export function ClarifyPage() {
         <button
           type="button"
           disabled={busy}
+          aria-describedby="skip-help"
           onClick={() => {
-            submit(true);
+            submit(true, skipAll);
           }}
           className="rounded border border-neutral-600 px-3 py-2"
         >
-          {answered === 0 ? "Skip all, use defaults" : "Skip the rest, use defaults"}
+          {skipAll ? "Skip all, use defaults" : "Skip the rest, use defaults"}
         </button>
       </div>
+      <p id="skip-help" className="mt-2 text-sm text-neutral-700">
+        {skipAll
+          ? "Skipping all confirms the brief built from the defaults and starts research in one step. You can still open and edit the brief later."
+          : "You will review the brief before research starts."}
+      </p>
     </>
   );
 }

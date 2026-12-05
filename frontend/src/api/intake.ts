@@ -101,7 +101,7 @@ export function useClarifyMutations(runId: string) {
       onSuccess: (data) => qc.setQueryData(["clarification", runId], data),
     }),
     submit: useMutation({
-      mutationFn: (v: { answers: AnswerIn[]; skip_rest: boolean }) =>
+      mutationFn: (v: { answers: AnswerIn[]; skip_rest: boolean; confirm: boolean }) =>
         unwrap(api.POST("/api/v1/runs/{run_id}/answers/submit", { ...path(runId), body: v })),
       onSuccess: setRun,
     }),
