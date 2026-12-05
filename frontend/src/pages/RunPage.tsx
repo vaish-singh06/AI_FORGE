@@ -36,6 +36,12 @@ export function RunPage() {
             {r.failed_reason}
           </p>
         )}
+        <p className="mt-1 text-sm">
+          Model:{" "}
+          <span data-testid="run-model">
+            {r.model ? `${r.model} (${r.provider})` : "test stubs"}
+          </span>
+        </p>
         <p className="mt-1 text-sm" aria-label="Cost">
           Cost: <span data-testid="run-cost">{formatUsd(r.cost_usd)}</span> of{" "}
           {formatUsd(r.cost_cap_usd)}

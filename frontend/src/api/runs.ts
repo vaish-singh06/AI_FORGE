@@ -8,6 +8,7 @@ export type Run = components["schemas"]["RunOut"];
 export type RunEvent = components["schemas"]["EventOut"];
 export type Artifact = components["schemas"]["ArtifactOut"];
 export type Gate = "A" | "B" | "C";
+export type RunChoice = components["schemas"]["RunCreate"];
 
 async function unwrap<T>(
   p: Promise<{ data?: T; error?: unknown; response: Response }>,
@@ -56,11 +57,12 @@ export async function fetchEventsAfter(runId: string, after: number): Promise<Ru
 export function useStartIdea() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { title: string; idea_text: string }) => {
+    mutationFn: async ({ run, ...body }: { title: string; idea_text: string; run?: RunChoice }) => {
       const project = await unwrap(api.POST("/api/v1/projects", { body }));
       return unwrap(
         api.POST("/api/v1/projects/{project_id}/runs", {
           params: { path: { project_id: project.id } },
+          body: run ?? {},
         }),
       );
     },

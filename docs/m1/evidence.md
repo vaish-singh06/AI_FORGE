@@ -48,3 +48,6 @@
 | AC-P10.5 | PASS | Custom URL to 10.x / 169.254.x / http-public refused; DNS to private → refused; user B gets 404 on A's credential and cannot start a run with it | 2026-12-05 | Claude |
 | AC-P10.6 | PASS | Ruff TID251: `anthropic`/`openai` banned outside `forge/gateway/providers/` | 2026-12-05 | Claude |
 | P10 suite | PASS | Backend 203 tests, 93% coverage; migration 0003 up/down/up clean | 2026-12-05 | Claude |
+| AC-P11.1 | PASS | Playwright `providers.spec.ts` (TC-M1.9) against the stack + mock OpenAI-compatible provider: bad key refused, good key → models listed, key field cleared and never shown, run started with chosen model + entered price, key deleted. 5/5 e2e pass | 2026-12-05 | Claude |
+| AC-P11.2 | PASS | Lighthouse a11y 100 on /settings/providers, /new, /runs/:id; Vitest 40 tests, 98% lines | 2026-12-05 | Claude |
+| Bug fix | DONE | Header stayed signed out after login until reload (`qc.clear()` detached its subscription). Regression test fails before the fix, passes after | 2026-12-05 | Claude |

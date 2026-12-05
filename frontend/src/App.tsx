@@ -7,6 +7,7 @@ import { usePageTitle } from "@/lib/usePageTitle";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NewIdeaPage } from "@/pages/NewIdeaPage";
+import { ProvidersPage } from "@/pages/ProvidersPage";
 import { RunPage } from "@/pages/RunPage";
 
 function Layout() {
@@ -23,6 +24,9 @@ function Layout() {
             <>
               <Link to="/new" className="text-sm underline">
                 New idea
+              </Link>
+              <Link to="/settings/providers" className="text-sm underline">
+                Model providers
               </Link>
               <span className="ml-auto text-sm text-neutral-700">{me.data.display_name}</span>
               <button
@@ -74,6 +78,7 @@ export function App() {
         <Route index element={guard(<DashboardPage />)} />
         <Route path="new" element={guard(<NewIdeaPage />)} />
         <Route path="runs/:runId" element={guard(<RunPage />)} />
+        <Route path="settings/providers" element={guard(<ProvidersPage />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

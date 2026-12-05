@@ -16,6 +16,10 @@ export function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: fetchMe, retry: false, staleTime: 60_000 });
 }
 
+function dropAllButMe(qc: ReturnType<typeof useQueryClient>) {
+  qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+}
+
 export function useLogin() {
   const qc = useQueryClient();
   return useMutation({
@@ -25,7 +29,9 @@ export function useLogin() {
       throw toApiError(response.status, error);
     },
     onSuccess: (user) => {
-      qc.clear();
+      // Drop the previous user's data but keep the "me" entry: clear() would detach the
+      // header's live subscription and leave the navigation signed out until a reload.
+      dropAllButMe(qc);
       qc.setQueryData(["me"], user);
     },
   });
@@ -39,7 +45,7 @@ export function useLogout() {
       if (!response.ok) throw toApiError(response.status, error);
     },
     onSettled: () => {
-      qc.clear();
+      dropAllButMe(qc);
       qc.setQueryData(["me"], null);
     },
   });

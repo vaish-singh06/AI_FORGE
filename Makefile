@@ -52,7 +52,8 @@ test-backend: ## Run backend tests with coverage
 test-frontend: ## Run frontend unit tests
 	cd frontend && pnpm test
 
-e2e: ## Run Playwright tests against the running stack (creates a throwaway user)
+e2e: ## Run Playwright tests against the running stack (starts the mock provider, throwaway user)
+	$(COMPOSE) --profile e2e up -d --wait mock-llm
 	eval "$$(./scripts/e2e-user.sh)" && cd frontend && pnpm e2e
 
 migrate: ## Apply database migrations

@@ -134,7 +134,7 @@ jobs:
       - name: Create throwaway .env
         run: ./scripts/ci-env.sh
       - name: Start the stack
-        run: GIT_SHA=${GITHUB_SHA::7} docker compose -f infra/docker-compose.yml --env-file .env up -d --build --wait
+        run: GIT_SHA=${GITHUB_SHA::7} docker compose -f infra/docker-compose.yml --env-file .env --profile e2e up -d --build --wait
       - name: Install Playwright
         working-directory: frontend
         run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium

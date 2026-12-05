@@ -58,7 +58,7 @@ services:
       RUN_COST_CAP_USD: ${RUN_COST_CAP_USD:-15}
       LLM_MODE: ${LLM_MODE:-stub}
       CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
-      CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama}
+      CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama,mock-llm}
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       db: { condition: service_healthy }
@@ -78,7 +78,7 @@ services:
       STUB_FAIL_STAGES: ${STUB_FAIL_STAGES:-}
       LLM_MODE: ${LLM_MODE:-stub}
       CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
-      CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama}
+      CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama,mock-llm}
     # The image's HTTP healthcheck is for the API; the worker serves no HTTP.
     healthcheck: { disable: true }
     stop_grace_period: 30s  # SIGTERM: finish the current call, then exit
@@ -100,6 +100,30 @@ services:
     tmpfs: ["/tmp"]
     restart: unless-stopped
 
+  # Fake OpenAI-compatible provider for end-to-end tests: `--profile e2e`. Not a model.
+  mock-llm:
+    profiles: ["e2e"]
+    image: forge-backend:local
+    command: ["python", "/mock/server.py"]
+    volumes: ["./mock-llm:/mock:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 5s
+      retries: 10
+    <<: *hardening
+    restart: "no"
+
+  # A real open model on your own machine, no vendor key: `--profile local-llm`, then
+  # `docker compose exec ollama ollama pull qwen2.5:0.5b`. Add it in FORGE as provider
+  # "Ollama (local)" with base URL http://ollama:11434/v1.
+  ollama:
+    profiles: ["local-llm"]
+    image: ollama/ollama:0.12.3
+    volumes: ["ollama:/root/.ollama"]
+    ports: ["127.0.0.1:11434:11434"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
   mailpit:
     profiles: ["extras"]
     image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
@@ -108,3 +132,4 @@ services:
 
 volumes:
   pgdata:
+  ollama:

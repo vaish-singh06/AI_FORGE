@@ -69,6 +69,8 @@ export function makeRun(over: Record<string, unknown> = {}) {
     failed_reason: null,
     cost_usd: "0.000000",
     cost_cap_usd: "15.000000",
+    provider: null,
+    model: null,
     created_at: "2026-12-05T10:00:00Z",
     started_at: "2026-12-05T10:00:00Z",
     finished_at: null,

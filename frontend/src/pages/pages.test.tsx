@@ -26,10 +26,15 @@ describe("LoginPage", () => {
       "GET /api/v1/projects": () => ({ json: [] }),
     });
     renderApp("/login?next=/");
+    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Model providers" })).not.toBeInTheDocument();
     fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "a@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret-passphrase" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Your projects" })).toBeInTheDocument();
+    // The header updates without a reload (regression: it stayed signed out).
+    expect(screen.getByRole("link", { name: "Model providers" })).toBeInTheDocument();
+    expect(screen.getByText("Alice")).toBeInTheDocument();
     const login = calls.find((c) => c.path === "/api/v1/auth/login");
     expect(login?.headers.get("X-CSRF-Token")).toBe("tok123");
     expect(login?.body).toEqual({ email: "a@example.com", password: "secret-passphrase" });
