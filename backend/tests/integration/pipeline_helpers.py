@@ -1,5 +1,6 @@
 """Helpers for pipeline integration tests: build a user/project/run and fake a worker."""
 
+from collections.abc import Awaitable, Callable
 from decimal import Decimal
 from typing import Any
 
@@ -48,3 +49,29 @@ async def state_of(factory: async_sessionmaker[AsyncSession], run: Run) -> str:
         fresh = await s.get(Run, run.id)
         assert fresh is not None
         return fresh.state
+
+
+async def default_answers(factory: async_sessionmaker[AsyncSession], run: Run) -> None:
+    """Act as the user at AwaitingAnswers: accept every question's default."""
+    async with factory() as s, s.begin():
+        question_set = await service._latest_version(s, run.id, "clarification_set")
+        answers = [
+            {"question_id": q["id"], "source": "default", "value": q["default"]}
+            for q in question_set.content["questions"]
+        ]
+        await service.submit_answers(s, run.id, answers)
+
+
+async def confirm(factory: async_sessionmaker[AsyncSession], run: Run) -> None:
+    async with factory() as s, s.begin():
+        await service.confirm_brief(s, run.id)
+
+
+async def through_intake(
+    factory: async_sessionmaker[AsyncSession], run: Run, step: Callable[[], Awaitable[Any]]
+) -> None:
+    """From a started run to Researching: Clarifying, answers, Briefing, confirm (M2)."""
+    await step()
+    await default_answers(factory, run)
+    await step()
+    await confirm(factory, run)

@@ -12,6 +12,7 @@ from tests.integration.pipeline_helpers import (
     new_run,
     run_current_stage,
     state_of,
+    through_intake,
 )
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
@@ -27,7 +28,8 @@ async def test_full_stub_path_to_delivered(session_factory: F) -> None:
     run = await new_run(session_factory)
     async with session_factory() as s, s.begin():
         await service.start_run(s, run.id)
-    for _ in range(3):
+    await through_intake(session_factory, run, lambda: run_current_stage(session_factory, run))
+    for _ in range(2):
         await run_current_stage(session_factory, run)
     assert await state_of(session_factory, run) == "AwaitingGateA"
     await _approve(session_factory, run.id, Gate.A)
@@ -39,19 +41,23 @@ async def test_full_stub_path_to_delivered(session_factory: F) -> None:
     await run_current_stage(session_factory, run)
     assert await state_of(session_factory, run) == "Delivered"
     async with session_factory() as s:
-        assert await s.scalar(select(func.count()).select_from(ArtifactVersion)) == 8
+        # 9 stages + the ClarificationSet version that holds the answers.
+        assert await s.scalar(select(func.count()).select_from(ArtifactVersion)) == 10
         assert await s.scalar(select(func.count()).select_from(GateDecision)) == 3
         types = (await s.scalars(select(RunEvent.type).order_by(RunEvent.id))).all()
     assert types[0] == "run_created"
     assert types[-1] == "delivered"
-    assert types.count("stage_completed") == 8
+    assert types.count("stage_completed") == 9
+    for event in ("questions_ready", "answers_saved", "brief_ready", "brief_confirmed"):
+        assert types.count(event) == 1
 
 
 async def test_gate_blocks_without_decision(session_factory: F) -> None:  # AC-P3.2
     run = await new_run(session_factory)
     async with session_factory() as s, s.begin():
         await service.start_run(s, run.id)
-    for _ in range(3):
+    await through_intake(session_factory, run, lambda: run_current_stage(session_factory, run))
+    for _ in range(2):
         await run_current_stage(session_factory, run)
     async with session_factory() as s, s.begin():
         locked = await service.lock_run(s, run.id)
@@ -80,14 +86,20 @@ async def test_gate_reject_reruns_previous_stage(session_factory: F) -> None:
     run = await new_run(session_factory)
     async with session_factory() as s, s.begin():
         await service.start_run(s, run.id)
-    for _ in range(3):
+    await through_intake(session_factory, run, lambda: run_current_stage(session_factory, run))
+    for _ in range(2):
         await run_current_stage(session_factory, run)
     async with session_factory() as s, s.begin():
         await service.decide_gate(s, run.id, Gate.A, "reject", "needs more competitors", None)
     assert await state_of(session_factory, run) == "Synthesising"
     assert await run_current_stage(session_factory, run) == RunState.SYNTHESISING
     async with session_factory() as s:
-        versions = await s.scalar(text("SELECT max(version) FROM artifact_versions"))
+        versions = await s.scalar(
+            text(
+                "SELECT max(v.version) FROM artifact_versions v JOIN artifacts a"
+                " ON a.id = v.artifact_id WHERE a.kind = 'research_dossier'"
+            )
+        )
     assert versions == 2  # dossier v1 and v2, both kept
 
 

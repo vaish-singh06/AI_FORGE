@@ -15,10 +15,13 @@ from forge.contracts.artifacts import (
     ServiceRunbook,
 )
 from forge.contracts.base import Contract
+from forge.contracts.brief import IdeaBrief
+from forge.contracts.clarification import ClarificationSet
 from forge.pipeline.states import WORK_STAGES, RunState
 
 STAGE_CONTRACTS: dict[RunState, type[Contract]] = {
-    RunState.CLARIFYING: IntakeBrief,
+    RunState.CLARIFYING: ClarificationSet,
+    RunState.BRIEFING: IdeaBrief,
     RunState.RESEARCHING: ResearchFindings,
     RunState.SYNTHESISING: ResearchDossier,
     RunState.DESIGNING: DesignOptions,
@@ -30,7 +33,12 @@ STAGE_CONTRACTS: dict[RunState, type[Contract]] = {
 if set(STAGE_CONTRACTS) != WORK_STAGES:
     raise RuntimeError("every work stage needs exactly one contract")
 
-CONTRACTS_BY_KIND: dict[str, type[Contract]] = {c.KIND: c for c in STAGE_CONTRACTS.values()}
+#: M1's placeholder stays readable so runs created before M2 still validate.
+LEGACY_CONTRACTS: tuple[type[Contract], ...] = (IntakeBrief,)
+
+CONTRACTS_BY_KIND: dict[str, type[Contract]] = {
+    c.KIND: c for c in (*STAGE_CONTRACTS.values(), *LEGACY_CONTRACTS)
+}
 
 
 class UnknownArtifactKindError(KeyError):

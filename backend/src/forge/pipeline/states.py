@@ -12,6 +12,9 @@ from enum import StrEnum
 class RunState(StrEnum):
     DRAFT = "Draft"
     CLARIFYING = "Clarifying"
+    AWAITING_ANSWERS = "AwaitingAnswers"
+    BRIEFING = "Briefing"
+    AWAITING_BRIEF = "AwaitingBrief"
     RESEARCHING = "Researching"
     SYNTHESISING = "Synthesising"
     AWAITING_GATE_A = "AwaitingGateA"
@@ -38,6 +41,9 @@ class Gate(StrEnum):
 #: (if any) that follows the stage.
 STAGE_ORDER: tuple[RunState, ...] = (
     RunState.CLARIFYING,
+    RunState.AWAITING_ANSWERS,
+    RunState.BRIEFING,
+    RunState.AWAITING_BRIEF,
     RunState.RESEARCHING,
     RunState.SYNTHESISING,
     RunState.AWAITING_GATE_A,
@@ -54,6 +60,7 @@ STAGE_ORDER: tuple[RunState, ...] = (
 WORK_STAGES: frozenset[RunState] = frozenset(
     {
         RunState.CLARIFYING,
+        RunState.BRIEFING,
         RunState.RESEARCHING,
         RunState.SYNTHESISING,
         RunState.DESIGNING,
@@ -69,6 +76,12 @@ GATE_STATES: dict[RunState, Gate] = {
     RunState.AWAITING_GATE_B: Gate.B,
     RunState.AWAITING_GATE_C: Gate.C,
 }
+
+#: States where the run waits for the user's own input (M2, ADR-013). Like gates, the run
+#: leaves them only through a dedicated user action (submit answers, confirm the brief).
+USER_INPUT_STATES: frozenset[RunState] = frozenset(
+    {RunState.AWAITING_ANSWERS, RunState.AWAITING_BRIEF}
+)
 
 #: Where a rejected gate sends the run back to (the stage that produced the gated artifact).
 GATE_REJECT_TARGET: dict[Gate, RunState] = {
@@ -100,6 +113,8 @@ def _build_transitions() -> dict[RunState, frozenset[RunState]]:
         table[state].add(RunState.FAILED)
     for gate_state, gate in GATE_STATES.items():
         table[gate_state].add(GATE_REJECT_TARGET[gate])
+    # Changing the proposed size re-runs only the question step (D10).
+    table[RunState.AWAITING_ANSWERS].add(RunState.CLARIFYING)
     # Resume goes back to the state the run was paused in; retry goes back to the
     # stage that failed. Both are validated against the remembered state by the service.
     table[RunState.PAUSED] = set(ACTIVE_STATES) | {RunState.CANCELLED}

@@ -1,6 +1,9 @@
 /** Pipeline stages in order (mirrors backend forge/pipeline/states.py STAGE_ORDER). */
 export const STAGES = [
   { state: "Clarifying", label: "Clarify" },
+  { state: "AwaitingAnswers", label: "Your answers", input: true },
+  { state: "Briefing", label: "Brief" },
+  { state: "AwaitingBrief", label: "Confirm brief", input: true },
   { state: "Researching", label: "Research" },
   { state: "Synthesising", label: "Synthesise" },
   { state: "AwaitingGateA", label: "Gate A", gate: "A" },
@@ -35,8 +38,16 @@ export function gateFor(state: string): "A" | "B" | "C" | null {
   return stage && "gate" in stage ? stage.gate : null;
 }
 
+/** True while the run waits for the user's own input (answers or brief confirmation). */
+export function waitsForUser(state: string): boolean {
+  const stage = STAGES.find((s) => s.state === state);
+  return stage !== undefined && "input" in stage;
+}
+
 const ARTIFACT_LABELS = new Map<string, string>([
   ["intake_brief", "Intake brief"],
+  ["clarification_set", "Clarifying questions"],
+  ["idea_brief", "Idea brief"],
   ["research_findings", "Research findings"],
   ["research_dossier", "Research dossier"],
   ["design_options", "Design options"],

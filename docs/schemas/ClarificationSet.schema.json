@@ -1,0 +1,458 @@
+{
+  "$defs": {
+    "AnswerRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "pattern": "^Q-\\d{1,2}$",
+          "title": "Question Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "choice",
+            "text",
+            "default"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "source",
+        "value"
+      ],
+      "title": "AnswerRecord",
+      "type": "object"
+    },
+    "Constraints": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Budget"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline"
+        },
+        "other": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 0,
+          "title": "Other",
+          "type": "array"
+        },
+        "platforms": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 0,
+          "title": "Platforms",
+          "type": "array"
+        },
+        "preferred_stack": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 0,
+          "title": "Preferred Stack",
+          "type": "array"
+        },
+        "team_skills": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 0,
+          "title": "Team Skills",
+          "type": "array"
+        }
+      },
+      "title": "Constraints",
+      "type": "object"
+    },
+    "Feature": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Description",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could",
+            "wont"
+          ],
+          "title": "Priority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "priority"
+      ],
+      "title": "Feature",
+      "type": "object"
+    },
+    "IdeaBrief": {
+      "additionalProperties": false,
+      "properties": {
+        "assumptions": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 40,
+          "minItems": 0,
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "core_features": {
+          "items": {
+            "$ref": "#/$defs/Feature"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Core Features",
+          "type": "array"
+        },
+        "jobs_to_be_done": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "minItems": 0,
+          "title": "Jobs To Be Done",
+          "type": "array"
+        },
+        "non_goals": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "minItems": 0,
+          "title": "Non Goals",
+          "type": "array"
+        },
+        "one_liner": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "One Liner",
+          "type": "string"
+        },
+        "open_questions": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 40,
+          "minItems": 0,
+          "title": "Open Questions",
+          "type": "array"
+        },
+        "problem": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Problem",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/Provenance"
+          },
+          "maxItems": 200,
+          "minItems": 0,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "size": {
+          "enum": [
+            "S",
+            "M",
+            "L"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "size_reason": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Size Reason",
+          "type": "string"
+        },
+        "source_material": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 0,
+          "title": "Source Material",
+          "type": "array"
+        },
+        "success_metrics": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 0,
+          "title": "Success Metrics",
+          "type": "array"
+        },
+        "target_users": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Target Users",
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "one_liner",
+        "problem",
+        "size",
+        "size_reason"
+      ],
+      "title": "IdeaBrief",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Where a brief value came from (D9). ``stated`` values carry a quote from the input.",
+      "properties": {
+        "field": {
+          "maxLength": 80,
+          "pattern": "^[a-z_]+(\\[\\d{1,3}\\])?(\\.[a-z_]+)?$",
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "stated",
+            "answered",
+            "default",
+            "assumed"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "question_id": {
+          "anyOf": [
+            {
+              "pattern": "^Q-\\d{1,2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question Id"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        }
+      },
+      "required": [
+        "field",
+        "kind"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_free_text": {
+          "default": true,
+          "title": "Allow Free Text",
+          "type": "boolean"
+        },
+        "decision": {
+          "maxLength": 300,
+          "minLength": 5,
+          "title": "Decision",
+          "type": "string"
+        },
+        "default": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Default",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^Q-\\d{1,2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "suggestions": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Suggestions",
+          "type": "array"
+        },
+        "text": {
+          "maxLength": 500,
+          "minLength": 5,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "decision",
+        "suggestions",
+        "default"
+      ],
+      "title": "Question",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/ClarificationSet.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "answers": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AnswerRecord"
+      },
+      "maxItems": 15,
+      "title": "Answers",
+      "type": "array"
+    },
+    "draft": {
+      "$ref": "#/$defs/IdeaBrief"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "maxItems": 15,
+      "minItems": 1,
+      "title": "Questions",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "size": {
+      "enum": [
+        "S",
+        "M",
+        "L"
+      ],
+      "title": "Size",
+      "type": "string"
+    },
+    "size_reason": {
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Size Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "draft",
+    "size",
+    "size_reason",
+    "questions"
+  ],
+  "title": "ClarificationSet",
+  "type": "object"
+}

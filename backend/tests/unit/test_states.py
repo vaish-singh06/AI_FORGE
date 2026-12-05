@@ -8,6 +8,7 @@ from forge.pipeline.states import (
     GATE_STATES,
     STAGE_ORDER,
     TRANSITIONS,
+    USER_INPUT_STATES,
     WORK_STAGES,
     IllegalTransitionError,
     RunState,
@@ -70,3 +71,47 @@ def test_gate_reject_goes_back_one_stage() -> None:
 def test_table_is_small_and_explicit() -> None:
     # Guard against accidental "everything to everything" edits.
     assert sum(len(t) for t in TRANSITIONS.values()) < 120
+
+
+# ---- M2 P0 (AC-P0.2): clarification states ------------------------------------------------
+def test_m2_clarification_path_is_in_order() -> None:
+    assert STAGE_ORDER[:5] == (
+        S.CLARIFYING,
+        S.AWAITING_ANSWERS,
+        S.BRIEFING,
+        S.AWAITING_BRIEF,
+        S.RESEARCHING,
+    )
+    assert S.BRIEFING in WORK_STAGES
+    assert {S.AWAITING_ANSWERS, S.AWAITING_BRIEF} == USER_INPUT_STATES
+    assert not USER_INPUT_STATES & WORK_STAGES
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "allowed"),
+    [
+        (S.CLARIFYING, S.AWAITING_ANSWERS, True),
+        (S.AWAITING_ANSWERS, S.BRIEFING, True),
+        (S.AWAITING_ANSWERS, S.CLARIFYING, True),  # D10: changing the size re-asks
+        (S.BRIEFING, S.AWAITING_BRIEF, True),
+        (S.AWAITING_BRIEF, S.RESEARCHING, True),
+        (S.CLARIFYING, S.RESEARCHING, False),  # research before the brief is confirmed
+        (S.AWAITING_ANSWERS, S.RESEARCHING, False),
+        (S.BRIEFING, S.RESEARCHING, False),
+        (S.CLARIFYING, S.BRIEFING, False),  # merge without answers
+        (S.AWAITING_ANSWERS, S.AWAITING_BRIEF, False),
+        (S.AWAITING_BRIEF, S.CLARIFYING, False),
+        (S.AWAITING_ANSWERS, S.FAILED, False),  # waiting states do no work
+        (S.AWAITING_BRIEF, S.FAILED, False),
+        (S.BRIEFING, S.FAILED, True),
+        (S.DRAFT, S.AWAITING_ANSWERS, False),
+    ],
+)
+def test_m2_transitions(a: RunState, b: RunState, allowed: bool) -> None:
+    assert can_transition(a, b) is allowed
+
+
+@pytest.mark.parametrize("state", [S.AWAITING_ANSWERS, S.BRIEFING, S.AWAITING_BRIEF])
+def test_m2_states_pause_cancel_and_resume(state: RunState) -> None:
+    assert {S.PAUSED, S.CANCELLED} <= TRANSITIONS[state]
+    assert state in TRANSITIONS[S.PAUSED]

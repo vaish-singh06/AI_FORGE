@@ -28,6 +28,7 @@ from forge.pipeline.states import RunState
 RUN_STATES = [s.value for s in RunState]
 WORK_STAGE_VALUES = [
     "Clarifying",
+    "Briefing",
     "Researching",
     "Synthesising",
     "Designing",
@@ -52,6 +53,12 @@ EVENT_TYPES = [
     "retrying",
     "error",
     "delivered",
+    "input_added",
+    "questions_ready",
+    "answers_saved",
+    "brief_ready",
+    "brief_edited",
+    "brief_confirmed",
 ]
 
 
@@ -68,7 +75,7 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __table_args__ = (
         one_of("state", RUN_STATES),
         one_of("resume_state", RUN_STATES, name="resume_state_valid"),
-        one_of("paused_reason", ["budget", "user", "error"], name="paused_reason_valid"),
+        one_of("paused_reason", ["budget", "user", "error", "idle"], name="paused_reason_valid"),
         Index("ix_runs_project_created", "project_id", "created_at"),
     )
 
@@ -90,6 +97,8 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     model: Mapped[str | None] = mapped_column(String(120))
     price_input_per_mtok: Mapped[Decimal | None] = mapped_column(Money)
     price_output_per_mtok: Mapped[Decimal | None] = mapped_column(Money)
+    #: Last time the user acted on this run (answers, brief edits); drives the idle pause (M2).
+    last_user_activity_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     #: Optimistic-lock counter, incremented on every state change.
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
 

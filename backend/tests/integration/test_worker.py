@@ -16,7 +16,7 @@ from forge.pipeline import service
 from forge.pipeline.states import Gate
 from forge.worker import jobs
 from forge.worker.loop import Worker
-from tests.integration.pipeline_helpers import new_run, state_of
+from tests.integration.pipeline_helpers import new_run, state_of, through_intake
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
 F = async_sessionmaker[AsyncSession]
@@ -51,6 +51,7 @@ async def _started(f: F, **kw: Any) -> Run:
 async def test_worker_runs_stub_pipeline_to_delivered(session_factory: F, fast: Any) -> None:
     run = await _started(session_factory)
     worker = Worker(session_factory, fast())
+    await through_intake(session_factory, run, worker.run_once)
     for gate in (Gate.A, Gate.B, Gate.C):
         await _drain(worker)
         async with session_factory() as s, s.begin():
@@ -58,11 +59,11 @@ async def test_worker_runs_stub_pipeline_to_delivered(session_factory: F, fast: 
     await _drain(worker)
     assert await state_of(session_factory, run) == "Delivered"
     async with session_factory() as s:
-        assert await s.scalar(select(func.count()).select_from(Artifact)) == 8
+        assert await s.scalar(select(func.count()).select_from(Artifact)) == 9
         started = await s.scalar(
             select(func.count()).select_from(RunEvent).where(RunEvent.type == "stage_started")
         )
-    assert started == 8
+    assert started == 9
 
 
 async def test_two_workers_never_claim_the_same_job(session_factory: F) -> None:  # AC-P4.1
@@ -85,7 +86,7 @@ async def test_crash_mid_stage_resumes_without_duplicates(session_factory: F, fa
     # AC-P4.2 / AC-M1.2
     run = await _started(session_factory)
     worker = Worker(session_factory, fast(), worker_id="A")
-    assert await worker.run_once()  # Clarifying done
+    await through_intake(session_factory, run, worker.run_once)
     # Worker A claims Researching and "dies" (no completion, no heartbeat).
     async with session_factory() as s, s.begin():
         dead = await jobs.claim_next(s, "A")
@@ -110,7 +111,12 @@ async def test_crash_mid_stage_resumes_without_duplicates(session_factory: F, fa
             select(func.count()).select_from(RunEvent).where(RunEvent.type == "resumed")
         )
         attempts = await s.scalar(select(Job.attempts).where(Job.id == dead.id))
-    assert dict(per_kind) == {"intake_brief": 1, "research_findings": 1, "research_dossier": 1}
+    assert dict(per_kind) == {
+        "clarification_set": 2,  # questions, then the same set with the answers
+        "idea_brief": 1,
+        "research_findings": 1,
+        "research_dossier": 1,
+    }
     assert resumed == 1
     assert attempts == 2
 
@@ -131,7 +137,9 @@ async def test_failing_stage_retried_then_failed_then_retry(session_factory: F, 
     assert "forced failure" in (fresh.failed_reason or "")
     async with session_factory() as s, s.begin():
         await service.retry(s, run.id)
-    await _drain(Worker(session_factory, fast()))
+    fixed = Worker(session_factory, fast())
+    await through_intake(session_factory, run, fixed.run_once)
+    await _drain(fixed)
     assert await state_of(session_factory, run) == "AwaitingGateA"
 
 
@@ -160,7 +168,7 @@ async def test_paused_run_job_is_not_executed(session_factory: F, fast: Any) -> 
     async with session_factory() as s, s.begin():
         await service.resume(s, run.id)
     assert await Worker(session_factory, fast()).run_once()
-    assert await state_of(session_factory, run) == "Researching"
+    assert await state_of(session_factory, run) == "AwaitingAnswers"
 
 
 async def test_run_forever_stops_on_signal(session_factory: F, fast: Any, tmp_path: Any) -> None:

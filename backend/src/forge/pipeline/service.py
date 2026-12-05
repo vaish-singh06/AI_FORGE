@@ -17,6 +17,9 @@ from typing import Any
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from forge.contracts.base import Contract
+from forge.contracts.brief import IdeaBrief
+from forge.contracts.clarification import ClarificationSet
 from forge.contracts.registry import STAGE_CONTRACTS
 from forge.models import Artifact, ArtifactVersion, GateDecision, Job, Project, Run, User
 from forge.pipeline.events import emit
@@ -24,6 +27,7 @@ from forge.pipeline.states import (
     ACTIVE_STATES,
     GATE_REJECT_TARGET,
     GATE_STATES,
+    USER_INPUT_STATES,
     WORK_STAGES,
     Gate,
     RunState,
@@ -40,6 +44,10 @@ class RunOperationError(Exception):
 
 class GateDecisionRequiredError(RunOperationError):
     pass
+
+
+class UserActionRequiredError(RunOperationError):
+    """Leaving AwaitingAnswers or AwaitingBrief needs the user's own action (ADR-013)."""
 
 
 class StaleStageError(RunOperationError):
@@ -63,14 +71,30 @@ async def _transition(
     target: RunState,
     *,
     decision: GateDecision | None = None,
+    user_action: bool = False,
 ) -> None:
     current = RunState(run.state)
     assert_transition(current, target)
-    leaving_gate = current in GATE_STATES and target not in {RunState.PAUSED, RunState.CANCELLED}
-    if leaving_gate and (decision is None or decision.gate != GATE_STATES[current].value):
+    moving_on = target not in _ALWAYS_ALLOWED
+    if (
+        moving_on
+        and current in GATE_STATES
+        and (decision is None or decision.gate != GATE_STATES[current].value)
+    ):
         raise GateDecisionRequiredError(f"{current} needs a gate decision before moving on")
+    if moving_on and current in USER_INPUT_STATES and not user_action:
+        raise UserActionRequiredError(f"{current} waits for the user before moving on")
     run.state = target.value
     run.version += 1
+
+
+#: Moves a waiting run may always make, whoever asks.
+_ALWAYS_ALLOWED = frozenset({RunState.PAUSED, RunState.CANCELLED, RunState.FAILED})
+
+_WAITING_EVENTS = {
+    RunState.AWAITING_ANSWERS: ("questions_ready", "Questions are ready for you"),
+    RunState.AWAITING_BRIEF: ("brief_ready", "The idea brief is ready to review"),
+}
 
 
 async def _enqueue(db: AsyncSession, run: Run, stage: RunState) -> Job:
@@ -100,6 +124,11 @@ async def _enter(db: AsyncSession, run: Run, state: RunState) -> None:
             stage=state.value,
             message=f"Waiting for Gate {GATE_STATES[state]}",
         )
+    elif state in USER_INPUT_STATES:
+        # The idle timer (D11) starts when the run begins waiting for the user.
+        run.last_user_activity_at = utcnow()
+        event, message = _WAITING_EVENTS[state]
+        await emit(db, run.id, event, stage=state.value, message=message)
     elif state is RunState.DELIVERED:
         run.finished_at = utcnow()
         await emit(db, run.id, "delivered", message="Run delivered")
@@ -137,27 +166,7 @@ async def complete_stage(
         raise StaleStageError(f"run is {run.state}, not {stage}; output discarded")
 
     contract = STAGE_CONTRACTS[stage]
-    parsed = contract.model_validate(content)  # raises before anything is written
-    data = parsed.model_dump(mode="json")
-
-    artifact = await db.scalar(
-        select(Artifact)
-        .where(Artifact.run_id == run.id, Artifact.kind == contract.KIND)
-        .with_for_update()
-    )
-    if artifact is None:
-        artifact = Artifact(run_id=run.id, kind=contract.KIND, latest_version=0)
-        db.add(artifact)
-        await db.flush()
-    artifact.latest_version += 1
-    version = ArtifactVersion(
-        artifact_id=artifact.id,
-        version=artifact.latest_version,
-        schema_version=data["schema_version"],
-        content=data,
-        content_sha256=_content_hash(data),
-    )
-    db.add(version)
+    version = await _add_version(db, run.id, contract, content)  # validates before writing
 
     job.status = "succeeded"
     job.locked_at = None
@@ -167,7 +176,7 @@ async def complete_stage(
         "stage_completed",
         stage=stage.value,
         message=f"{stage.value} finished",
-        data={"artifact": contract.KIND, "version": artifact.latest_version},
+        data={"artifact": contract.KIND, "version": version.version},
     )
     target = next_state(stage)
     await _transition(db, run, target)
@@ -203,6 +212,99 @@ async def decide_gate(
     )
     await _transition(db, run, target, decision=row)
     await _enter(db, run, target)
+    return run
+
+
+async def _latest_version(db: AsyncSession, run_id: uuid.UUID, kind: str) -> ArtifactVersion:
+    artifact = await db.scalar(
+        select(Artifact).where(Artifact.run_id == run_id, Artifact.kind == kind).with_for_update()
+    )
+    if artifact is None:
+        raise RunOperationError(f"run has no {kind} yet")
+    version = await db.scalar(
+        select(ArtifactVersion).where(
+            ArtifactVersion.artifact_id == artifact.id,
+            ArtifactVersion.version == artifact.latest_version,
+        )
+    )
+    if version is None:  # pragma: no cover - latest_version always points at a row
+        raise RunOperationError(f"{kind} v{artifact.latest_version} is missing")
+    return version
+
+
+async def _add_version(
+    db: AsyncSession, run_id: uuid.UUID, contract: type[Contract], content: dict[str, Any]
+) -> ArtifactVersion:
+    """Validate ``content`` and save it as the next version of the run's artifact."""
+    data = contract.model_validate(content).model_dump(mode="json")
+    artifact = await db.scalar(
+        select(Artifact)
+        .where(Artifact.run_id == run_id, Artifact.kind == contract.KIND)
+        .with_for_update()
+    )
+    if artifact is None:
+        artifact = Artifact(run_id=run_id, kind=contract.KIND, latest_version=0)
+        db.add(artifact)
+        await db.flush()
+    artifact.latest_version += 1
+    version = ArtifactVersion(
+        artifact_id=artifact.id,
+        version=artifact.latest_version,
+        schema_version=data["schema_version"],
+        content=data,
+        content_sha256=_content_hash(data),
+    )
+    db.add(version)
+    await db.flush()
+    return version
+
+
+async def submit_answers(db: AsyncSession, run_id: uuid.UUID, answers: list[dict[str, Any]]) -> Run:
+    """Save the user's answers as a new ClarificationSet version, then merge (Briefing).
+
+    Every question needs exactly one answer; unanswered ones must be sent with source
+    ``default`` so the brief can show which values the user did not choose.
+    """
+    run = await lock_run(db, run_id)
+    if run.state != RunState.AWAITING_ANSWERS.value:
+        raise RunOperationError(f"run is {run.state}, not waiting for answers")
+    current = await _latest_version(db, run.id, ClarificationSet.KIND)
+    question_ids = [q["id"] for q in current.content["questions"]]
+    given = [a["question_id"] for a in answers]
+    if sorted(given) != sorted(question_ids):
+        raise RunOperationError("send exactly one answer for every question")
+    await _add_version(db, run.id, ClarificationSet, {**current.content, "answers": answers})
+    run.last_user_activity_at = utcnow()
+    await emit(
+        db,
+        run.id,
+        "answers_saved",
+        stage=RunState.AWAITING_ANSWERS.value,
+        message=f"{len(answers)} answers saved",
+        data={"defaults": sum(a["source"] == "default" for a in answers)},
+    )
+    await _transition(db, run, RunState.BRIEFING, user_action=True)
+    await _enter(db, run, RunState.BRIEFING)
+    return run
+
+
+async def confirm_brief(db: AsyncSession, run_id: uuid.UUID) -> Run:
+    """The user accepts the latest IdeaBrief version; research starts from it."""
+    run = await lock_run(db, run_id)
+    if run.state != RunState.AWAITING_BRIEF.value:
+        raise RunOperationError(f"run is {run.state}, not waiting for the brief")
+    brief = await _latest_version(db, run.id, IdeaBrief.KIND)
+    run.last_user_activity_at = utcnow()
+    await emit(
+        db,
+        run.id,
+        "brief_confirmed",
+        stage=RunState.AWAITING_BRIEF.value,
+        message=f"Idea brief v{brief.version} confirmed",
+        data={"version": brief.version},
+    )
+    await _transition(db, run, RunState.RESEARCHING, user_action=True)
+    await _enter(db, run, RunState.RESEARCHING)
     return run
 
 

@@ -10,6 +10,7 @@ import {
   isCancellable,
   stageIndex,
   stageStatuses,
+  waitsForUser,
 } from "@/lib/stages";
 import { safeNext } from "@/pages/LoginPage";
 
@@ -25,24 +26,31 @@ const ev = (id: number) => ({
 describe("stages", () => {
   it("marks earlier stages done and the current one current", () => {
     const s = stageStatuses("Designing");
-    expect(s.slice(0, 4)).toEqual(["done", "done", "done", "done"]);
-    expect(s[4]).toBe("current");
+    expect(s.slice(0, 7)).toEqual(Array(7).fill("done"));
+    expect(s[7]).toBe("current");
     expect(s.at(-1)).toBe("todo");
   });
 
   it("uses the resume state for paused and failed runs", () => {
-    expect(stageIndex("Paused", "Planning")).toBe(7);
+    expect(stageIndex("Paused", "Planning")).toBe(10);
+    expect(stageIndex("Paused", "AwaitingAnswers")).toBe(1);
     expect(stageIndex("Failed", "Clarifying")).toBe(0);
   });
 
   it("marks everything done when delivered", () => {
     expect(stageStatuses("Delivered").every((x) => x === "done")).toBe(true);
-    expect(STAGES).toHaveLength(12);
+    expect(STAGES).toHaveLength(15);
   });
 
   it("knows gates, cancellability, labels and money", () => {
     expect(gateFor("AwaitingGateB")).toBe("B");
     expect(gateFor("Planning")).toBeNull();
+    expect(gateFor("AwaitingAnswers")).toBeNull();
+    expect(waitsForUser("AwaitingAnswers")).toBe(true);
+    expect(waitsForUser("AwaitingBrief")).toBe(true);
+    expect(waitsForUser("Briefing")).toBe(false);
+    expect(waitsForUser("AwaitingGateA")).toBe(false);
+    expect(artifactLabel("idea_brief")).toBe("Idea brief");
     expect(isCancellable("Paused")).toBe(true);
     expect(isCancellable("Delivered")).toBe(false);
     expect(artifactLabel("implementation_plan")).toBe("Implementation plan");

@@ -1,6 +1,7 @@
 """M1 P6: projects/runs API, ownership, SSE."""
 
 import json
+import uuid
 from collections.abc import Callable
 from typing import Any
 
@@ -9,8 +10,10 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from forge.core.config import Settings
+from forge.models import Run
 from forge.worker.loop import Worker
 from tests.integration.conftest import csrf_headers, login
+from tests.integration.pipeline_helpers import through_intake
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
 F = async_sessionmaker[AsyncSession]
@@ -42,6 +45,15 @@ async def test_full_run_through_the_api(
 ) -> None:
     await _signed_in(api, make_user, "a@example.com")
     project_id, run_id = await _project_and_run(api)
+    # The answer and confirm endpoints arrive in M2 P3; until then the service acts as the user.
+    async with session_factory() as s:
+        run_row = await s.get(Run, uuid.UUID(run_id))
+    assert run_row is not None
+
+    async def one_stage() -> None:
+        await _drain(session_factory, db_settings)
+
+    await through_intake(session_factory, run_row, one_stage)
     for gate in ("A", "B", "C"):
         await _drain(session_factory, db_settings)
         state = (await api.get(f"/api/v1/runs/{run_id}")).json()["state"]
@@ -55,7 +67,7 @@ async def test_full_run_through_the_api(
     await _drain(session_factory, db_settings)
     run = (await api.get(f"/api/v1/runs/{run_id}")).json()
     assert run["state"] == "Delivered"
-    assert len(run["artifacts"]) == 8
+    assert len(run["artifacts"]) == 9
     plan = (await api.get(f"/api/v1/runs/{run_id}/artifacts/implementation_plan")).json()
     assert plan["schema_version"] == "0.1"
     assert plan["content"]["title"] == "Plan for Hostel bill split"

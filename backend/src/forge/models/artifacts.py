@@ -14,7 +14,9 @@ from forge.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from forge.models._types import fk, one_of
 
 ARTIFACT_KINDS = [
-    "intake_brief",
+    "intake_brief",  # M1 placeholder; kept so older runs stay valid
+    "clarification_set",
+    "idea_brief",
     "research_findings",
     "research_dossier",
     "design_options",

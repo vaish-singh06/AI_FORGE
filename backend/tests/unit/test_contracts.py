@@ -14,7 +14,31 @@ from forge.contracts.registry import (
 )
 from forge.contracts.schemas import DEFAULT_DIR, export_schemas
 
+BRIEF = {
+    "title": "Hostel bills",
+    "one_liner": "Split mess bills",
+    "problem": "Roommates argue about who paid.",
+    "target_users": ["hostel students"],
+    "core_features": [{"name": "Add a bill", "priority": "must"}],
+    "size": "S",
+    "size_reason": "One small app",
+}
+QUESTION = {
+    "id": "Q-1",
+    "text": "Do roommates pay online?",
+    "decision": "whether to integrate UPI",
+    "suggestions": ["Yes", "No"],
+    "default": "Yes",
+}
+
 MINIMAL = {
+    "idea_brief": BRIEF,
+    "clarification_set": {
+        "draft": BRIEF,
+        "size": "S",
+        "size_reason": "small",
+        "questions": [QUESTION],
+    },
     "intake_brief": {"problem": "p", "target_users": ["students"], "goals": ["g"]},
     "research_findings": {"findings": []},
     "research_dossier": {"summary": "s", "already_exists": False, "recommendation": "proceed"},
@@ -46,7 +70,8 @@ def test_every_kind_has_a_minimal_example() -> None:
 @pytest.mark.parametrize("kind", sorted(MINIMAL))
 def test_minimal_content_validates_and_has_version(kind: str) -> None:
     parsed = validate_artifact(kind, MINIMAL[kind])
-    assert parsed.schema_version == "0.1"  # type: ignore[attr-defined]
+    expected = "1.0" if kind in {"idea_brief", "clarification_set"} else "0.1"
+    assert parsed.schema_version == expected  # type: ignore[attr-defined]
 
 
 @pytest.mark.parametrize("kind", sorted(MINIMAL))
@@ -80,8 +105,8 @@ def test_committed_schemas_are_up_to_date(tmp_path: Path) -> None:  # AC-P2.2 / 
     fresh = {p.name: p.read_text() for p in export_schemas(tmp_path)}
     committed = {p.name: p.read_text() for p in DEFAULT_DIR.glob("*.schema.json")}
     assert fresh == committed, "run: make schemas"
-    assert len(fresh) == len(STAGE_CONTRACTS)
+    assert len(fresh) == len(CONTRACTS_BY_KIND) == len(STAGE_CONTRACTS) + 1  # + legacy
     for text in fresh.values():
         schema = json.loads(text)
-        assert schema["properties"]["schema_version"]["const"] == "0.1"
+        assert schema["properties"]["schema_version"]["const"] in {"0.1", "1.0"}
         assert schema["additionalProperties"] is False

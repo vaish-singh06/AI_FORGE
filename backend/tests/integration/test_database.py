@@ -125,3 +125,41 @@ async def test_ready_ok_with_real_database(
         resp = await client.get("/api/v1/health/ready")
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok", "database": "ok"}
+
+
+async def _exec(url: str, *sql: str) -> list[Any]:
+    conn = await asyncpg.connect(_plain(url))
+    try:
+        out = []
+        for statement in sql:
+            out.append(await conn.fetch(statement))
+        return out
+    finally:
+        await conn.close()
+
+
+def test_0004_downgrade_with_m2_rows(migrated: str) -> None:  # AC-P0.3 (M2)
+    """Downgrading past 0004 removes M2-only rows instead of failing on the old CHECKs."""
+    cfg = alembic_config(migrated)
+    asyncio.run(
+        _exec(
+            migrated,
+            "INSERT INTO users (email, display_name, password_hash)"
+            " VALUES ('mig@example.com', 'M', 'x')",
+            "INSERT INTO projects (owner_id, title, idea_text)"
+            " SELECT id, 'T', 'idea' FROM users WHERE email = 'mig@example.com'",
+            "INSERT INTO runs (project_id, state, cost_cap_usd)"
+            " SELECT id, 'AwaitingAnswers', 1 FROM projects WHERE title = 'T'",
+            "INSERT INTO run_inputs (run_id, kind, text) SELECT id, 'text', 'idea' FROM runs"
+            " WHERE state = 'AwaitingAnswers'",
+        )
+    )
+    try:
+        command.downgrade(cfg, "0003_provider_credentials")
+        (runs,) = asyncio.run(_exec(migrated, "SELECT count(*) AS n FROM runs"))
+        assert runs[0]["n"] == 0
+        command.upgrade(cfg, "head")
+        assert asyncio.run(_current_revision(migrated)) == _head()
+    finally:
+        command.upgrade(cfg, "head")
+        asyncio.run(_exec(migrated, "DELETE FROM users WHERE email = 'mig@example.com'"))

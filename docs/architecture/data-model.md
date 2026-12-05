@@ -1,4 +1,4 @@
-# Data model (M1, migration `0002_core_schema`)
+# Data model (M1 `0002_core_schema`; M1 `0003_provider_credentials`; M2 `0004_intake`)
 
 Trimmed from the blueprint's §10 to what M1–M10 need. Decisions in [ADR-009](../adr/ADR-009-data-model.md).
 
@@ -8,6 +8,7 @@ erDiagram
   users ||--o{ projects : owns
   projects ||--o{ runs : has
   runs ||--o{ run_events : logs
+  runs ||--o{ run_inputs : "idea text, links, files"
   runs ||--o{ jobs : schedules
   runs ||--o{ artifacts : produces
   artifacts ||--o{ artifact_versions : "immutable versions"
@@ -32,7 +33,8 @@ erDiagram
 |---|---|---|
 | `users`, `sessions`, `login_attempts` | Accounts, server-side sessions, throttling | email unique case-insensitively; only token hashes stored |
 | `projects` | One idea owned by one user | ownership root for authorisation |
-| `runs` | One pipeline execution | `state` (CHECK), `resume_state`, `paused_reason`, `cost_usd`/`cost_cap_usd` NUMERIC, `version` |
+| `runs` | One pipeline execution | `state` (CHECK, incl. M2 `AwaitingAnswers`/`Briefing`/`AwaitingBrief`), `resume_state`, `paused_reason` (`budget`/`user`/`error`/`idle`), `last_user_activity_at` (idle pause, M2), `cost_usd`/`cost_cap_usd` NUMERIC, `version` |
+| `run_inputs` | What the user gave for the idea (M2, ADR-013) | kind `text`/`link`/`file`, name, URL, media type, size, SHA-256, **extracted text only** (raw files are not kept), status `ready`/`refused`, error, truncated flag. Reached only through its run (FK cascade) |
 | `run_events` | Append-only log streamed over SSE | bigint identity id = total order, `Last-Event-ID` |
 | `jobs` | Worker queue | partial unique index: one queued/running job per run+stage |
 | `artifacts` → `artifact_versions` | Stage outputs | versions immutable JSONB + `schema_version` + SHA-256 |

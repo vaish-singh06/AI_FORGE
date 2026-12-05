@@ -14,17 +14,41 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _stub_brief(title: str) -> dict[str, Any]:
+    return {
+        "title": title,
+        "one_liner": f"(stub) {title}",
+        "problem": f"(stub) Problem statement for: {title}",
+        "target_users": ["(stub) primary users"],
+        "core_features": [{"name": "(stub) core feature", "priority": "must"}],
+        "assumptions": ["(stub) no AI ran; every value is assumed"],
+        "size": "S",
+        "size_reason": "(stub) a small idea",
+        "provenance": [{"field": "problem", "kind": "assumed"}],
+    }
+
+
 def stub_content(stage: RunState, title: str) -> dict[str, Any]:
     t = title[:120] or "Untitled"
     match stage:
         case RunState.CLARIFYING:
             return {
-                "problem": f"(stub) Problem statement for: {t}",
-                "target_users": ["(stub) primary users"],
-                "goals": ["(stub) the main goal"],
-                "constraints": ["(stub) student budget"],
-                "questions": [{"question": "(stub) Who pays for this?", "answer": None}],
+                "draft": _stub_brief(t),
+                "size": "S",
+                "size_reason": "(stub) a small idea",
+                "questions": [
+                    {
+                        "id": f"Q-{i}",
+                        "text": f"(stub) Question {i} about {t[:60]}?",
+                        "decision": f"(stub) design decision {i}",
+                        "suggestions": ["Yes", "No"],
+                        "default": "Yes",
+                    }
+                    for i in range(1, 4)
+                ],
             }
+        case RunState.BRIEFING:
+            return _stub_brief(t)
         case RunState.RESEARCHING:
             return {
                 "findings": [
