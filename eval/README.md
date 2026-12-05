@@ -23,3 +23,18 @@ uv run eval/scripts/run_baseline.py               # idea-01, idea-03, idea-05; c
 
 Check current prices at <https://www.anthropic.com/pricing> first; pass
 `--input-usd-per-mtok` / `--output-usd-per-mtok` if they differ from the defaults (5 / 25).
+
+## M3: extraction quality (AC-P6.2)
+
+The 30 fixture pages live in `backend/tests/fixtures/pages/` (rebuild with
+`python eval/m3/build_pages.py`; synthetic pages modelled on real page types, see its docstring).
+The automatic checks run in the backend suite (`tests/unit/test_extraction_fixtures.py`). For the
+human judgement:
+
+1. `uv run --project backend python eval/m3/extraction.py sheet` writes
+   `eval/m3/runs/<date>-extraction.html` (page as a reader sees it | text FORGE extracted) and an
+   empty `<date>-extraction-ratings.csv`.
+2. Two people, independently, write `y`/`n` per page in their column (rule in the script's
+   docstring).
+3. `uv run --project backend python eval/m3/extraction.py score eval/m3/runs/<date>-extraction-ratings.csv`
+   prints the share both call clean (target ≥ 90%) and their agreement.

@@ -6,10 +6,13 @@ strictly."""
 from __future__ import annotations
 
 import asyncio
+import re
 from dataclasses import dataclass
 from datetime import date
 
+import lxml.html  # type: ignore[import-untyped]
 import trafilatura
+from lxml import etree
 
 from forge.intake.pdf import PdfError, extract_pdf_text
 from forge.intake.text import TextInputError, decode_text
@@ -92,23 +95,74 @@ def _classify_empty(page: str) -> str:
     return "too_short"
 
 
+_HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.IGNORECASE)
+_COPYRIGHT_LINE = re.compile(r"^(©|\(c\)|copyright\b)", re.IGNORECASE)
+_DROP_TAGS = ("noscript", "template", "script", "style", "iframe", "object", "embed")
+
+
+def _visible_html(page: str) -> str:
+    """The page without content a reader cannot see (M3 P6, AC-P6.3): ``hidden`` elements,
+    ``aria-hidden="true"``, inline ``display:none`` / ``visibility:hidden``, ``<noscript>``,
+    ``<template>``, scripts, styles and frames. Hidden text is a common way to smuggle
+    instructions to a model; it must not reach a snapshot. Falls back to the raw page if it
+    cannot be parsed."""
+    try:
+        root = lxml.html.document_fromstring(page)
+    except (etree.ParserError, ValueError):
+        return page
+    doomed = [el for el in root.iter(*_DROP_TAGS)]
+    for el in root.iter():
+        if not isinstance(el.tag, str):
+            continue
+        if (
+            el.get("hidden") is not None
+            or (el.get("aria-hidden") or "").lower() == "true"
+            or _HIDDEN_STYLE.search(el.get("style") or "")
+        ):
+            doomed.append(el)
+    for el in doomed:
+        if el.getparent() is not None:
+            el.drop_tree()
+    out: str = lxml.html.tostring(root, encoding="unicode")
+    return out
+
+
+def _drop_copyright_lines(text: str) -> str:
+    """Remove short paragraphs that are only a copyright notice (footer boilerplate)."""
+    kept = [
+        p for p in text.split("\n\n")
+        if not (len(p) <= 160 and _COPYRIGHT_LINE.match(p.strip().lstrip("*_ ")))
+    ]  # fmt: skip
+    return "\n\n".join(kept)
+
+
+def _trafilatura_text(page: str, *, comments: bool) -> str:
+    return (
+        trafilatura.extract(
+            page,
+            output_format="markdown",  # keeps headings and lists (roadmap)
+            include_comments=comments,
+            include_tables=True,
+            include_links=False,
+            include_images=False,
+            include_formatting=True,
+            fast=True,
+        )
+        or ""
+    )
+
+
 def _research_html(body: bytes) -> PageText:
     page = body.decode("utf-8", errors="replace")
-    text = trafilatura.extract(
-        page,
-        output_format="markdown",  # keeps headings and lists (roadmap)
-        include_comments=False,
-        include_tables=True,
-        include_links=False,
-        include_images=False,
-        include_formatting=True,
-        fast=True,
-    )
+    visible = _visible_html(page)
+    clean = normalise(_drop_copyright_lines(_trafilatura_text(visible, comments=False)))
+    if len(clean) < MIN_TEXT_CHARS:
+        # Forums and Q&A: the replies are the content, and extractors file them as comments.
+        clean = normalise(_drop_copyright_lines(_trafilatura_text(visible, comments=True)))
     meta = trafilatura.extract_metadata(page)
     title = ((meta.title if meta and meta.title else "") or "")[:500]
     author = (meta.author[:300] if meta and meta.author else None) or None
-    published, source = publish_date(page)
-    clean = normalise(text or "")
+    published, source = publish_date(page)  # dates and metadata from the full page (JSON-LD)
     if len(clean) < MIN_TEXT_CHARS:
         return PageText("", title, author, published, source, "trafilatura", _classify_empty(page))
     return PageText(clean, title, author, published, source, "trafilatura")
