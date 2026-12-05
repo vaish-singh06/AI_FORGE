@@ -66,6 +66,13 @@ EVENT_TYPES = [
     "source_added",
     "fetch_refused",
     "budget_exhausted",
+    "research_planned",
+    "scout_started",
+    "scout_progress",
+    "scout_done",
+    "budget_reached",
+    "claims_checked",
+    "contradictions_found",
 ]
 
 

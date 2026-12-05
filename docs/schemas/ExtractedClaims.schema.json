@@ -1,0 +1,110 @@
+{
+  "$defs": {
+    "ExtractedClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact",
+            "statistic",
+            "pricing",
+            "opinion",
+            "comparison"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "mission": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "title": "Mission",
+          "type": "string"
+        },
+        "paragraphs": {
+          "items": {
+            "maximum": 99999,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Paragraphs",
+          "type": "array"
+        },
+        "quote": {
+          "maxLength": 400,
+          "minLength": 20,
+          "title": "Quote",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^S\\d{1,2}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 600,
+          "minLength": 10,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mission",
+        "statement",
+        "kind",
+        "source",
+        "paragraphs",
+        "quote"
+      ],
+      "title": "ExtractedClaim",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/ExtractedClaims.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/ExtractedClaim"
+      },
+      "maxItems": 40,
+      "title": "Claims",
+      "type": "array"
+    },
+    "followup_queries": {
+      "default": [],
+      "items": {
+        "maxLength": 200,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Followup Queries",
+      "type": "array"
+    },
+    "unanswered": {
+      "default": [],
+      "items": {
+        "maximum": 10,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "maxItems": 10,
+      "title": "Unanswered",
+      "type": "array"
+    }
+  },
+  "required": [
+    "claims"
+  ],
+  "title": "ExtractedClaims",
+  "type": "object"
+}

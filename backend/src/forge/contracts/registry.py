@@ -11,12 +11,12 @@ from forge.contracts.artifacts import (
     ImplementationPlan,
     IntakeBrief,
     ResearchDossier,
-    ResearchFindings,
     ServiceRunbook,
 )
 from forge.contracts.base import Contract
 from forge.contracts.brief import IdeaBrief
 from forge.contracts.clarification import ClarificationSet
+from forge.contracts.research import ResearchFindings
 from forge.pipeline.states import WORK_STAGES, RunState
 
 STAGE_CONTRACTS: dict[RunState, type[Contract]] = {

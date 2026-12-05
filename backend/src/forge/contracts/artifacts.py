@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field
 
 from forge.contracts.base import Contract, Identifier, LongText, ShortText
 
@@ -29,24 +29,7 @@ class IntakeBrief(Contract):
     questions: Annotated[list[ClarifyingQuestion], Field(max_length=20)] = []
 
 
-# ---- Researching ------------------------------------------------------------------------
-class SourceRef(_Part):
-    url: HttpUrl
-    title: ShortText | None = None
-    cited_text: Annotated[str, Field(max_length=5000)] | None = None
-
-
-class Finding(_Part):
-    id: Identifier
-    topic: ShortText
-    claim: LongText
-    sources: Annotated[list[SourceRef], Field(max_length=20)] = []
-
-
-class ResearchFindings(Contract):
-    KIND: ClassVar[str] = "research_findings"
-    schema_version: Literal["0.1"] = "0.1"
-    findings: Annotated[list[Finding], Field(max_length=500)]
+# ---- Researching: ResearchFindings v1.0 lives in forge.contracts.research (M4) ----------
 
 
 # ---- Synthesising -----------------------------------------------------------------------

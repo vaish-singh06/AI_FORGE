@@ -22,6 +22,7 @@ erDiagram
   claims ||--o{ claim_sources : "quoted span"
   snapshots ||--o{ claim_sources : contains
   runs ||--o{ contradictions : finds
+  runs ||--o{ research_missions : "scouts (M4)"
   runs ||--o{ plans : plans
   plans ||--o{ phases : "ordered"
   phases ||--o{ acceptance_criteria : "testable"
@@ -43,7 +44,8 @@ erDiagram
 | `sources` | One fetch of a public page: a **shared cache**, not owned by a run (M3) | URL, `normalised_url`, final URL, `fetched_at`, status `ok`/`unavailable` + reason, title, author, `published_at` + `date_source` (or `unknown`), extractor, tier `T1`–`T4` + matching rule, snapshot. Reused for 7 days. Never holds uploads or M2 inputs |
 | `run_sources` | A run uses a source (M3) | unique `(run_id, normalised_url)`: one fetch per URL per run; `cached` flag. A user reaches sources and snapshots only through their own runs |
 | `search_calls` | Search cost ledger (M3) | user, run (optional), provider, **query hash only**, result count, latency, cost, ok, fallback reason |
-| `claims`, `claim_sources`, `contradictions` | Evidence store (M4–M5) | `claim_sources.snapshot_id` (SHA) + `paragraph` + cited text |
+| `claims`, `claim_sources`, `contradictions` | Evidence store (M4, ADR-015) | claim: mission, kind, status, confidence, best tier, stale/undated/contradicted flags, `merged_into`, idempotency key; source: `snapshot_id` (SHA) + `paragraphs[]` + quote + match offsets/score; contradiction: ordered pair, reason, rule or model |
+| `research_missions` | One row per scout (M4) | plan (questions, queries), budget and spend (USD, pages, tokens), status, last committed round (resume checkpoint) |
 | `plans`, `phases`, `acceptance_criteria`, `service_requirements`, `exports` | Plan structure and export (M8–M10) | |
 | `llm_calls` | Every gateway call | provider, model, tokens, cost, latency, stop reason, mode, outcome |
 | `provider_credentials` | A user's own provider key (ADR-012) | `kind` (`model`/`search`/`extract`, M3), provider, label, base URL, AES-GCM key ciphertext, last-4 hint, status, model list. `runs` snapshot `provider`, `model` and prices |

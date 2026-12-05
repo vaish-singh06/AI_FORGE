@@ -1,0 +1,43 @@
+{
+  "$defs": {
+    "PairVerdict": {
+      "additionalProperties": false,
+      "properties": {
+        "pair": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Pair",
+          "type": "integer"
+        },
+        "same": {
+          "title": "Same",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pair",
+        "same"
+      ],
+      "title": "PairVerdict",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/DedupVerdicts.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "verdicts": {
+      "items": {
+        "$ref": "#/$defs/PairVerdict"
+      },
+      "maxItems": 100,
+      "title": "Verdicts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "verdicts"
+  ],
+  "title": "DedupVerdicts",
+  "type": "object"
+}

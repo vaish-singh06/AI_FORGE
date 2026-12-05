@@ -12,6 +12,7 @@ from forge.contracts.registry import (
     UnknownArtifactKindError,
     validate_artifact,
 )
+from forge.contracts.research import RESEARCH_DATA_CONTRACTS
 from forge.contracts.schemas import DEFAULT_DIR, export_schemas
 
 BRIEF = {
@@ -40,7 +41,7 @@ MINIMAL = {
         "questions": [QUESTION],
     },
     "intake_brief": {"problem": "p", "target_users": ["students"], "goals": ["g"]},
-    "research_findings": {"findings": []},
+    "research_findings": {"size": "S", "scouts": [], "totals": {}, "claim_ids": []},
     "research_dossier": {"summary": "s", "already_exists": False, "recommendation": "proceed"},
     "design_options": {
         "options": [{"id": "OPT-1", "name": "n", "summary": "s"}],
@@ -70,7 +71,7 @@ def test_every_kind_has_a_minimal_example() -> None:
 @pytest.mark.parametrize("kind", sorted(MINIMAL))
 def test_minimal_content_validates_and_has_version(kind: str) -> None:
     parsed = validate_artifact(kind, MINIMAL[kind])
-    expected = "1.0" if kind in {"idea_brief", "clarification_set"} else "0.1"
+    expected = "1.0" if kind in {"idea_brief", "clarification_set", "research_findings"} else "0.1"
     assert parsed.schema_version == expected  # type: ignore[attr-defined]
 
 
@@ -106,8 +107,12 @@ def test_committed_schemas_are_up_to_date(tmp_path: Path) -> None:  # AC-P2.2 / 
     committed = {p.name: p.read_text() for p in DEFAULT_DIR.glob("*.schema.json")}
     assert fresh == committed, "run: make schemas"
     assert len(CONTRACTS_BY_KIND) == len(STAGE_CONTRACTS) + 1  # + legacy
-    assert len(fresh) == len(CONTRACTS_BY_KIND) + 3  # + M3 SearchResult, Snapshot, Paragraph
-    for text in fresh.values():
+    # + M3 SearchResult, Snapshot, Paragraph; + M4 model-output and API contracts (unversioned:
+    # they are never stored as artifacts).
+    assert len(fresh) == len(CONTRACTS_BY_KIND) + 3 + len(RESEARCH_DATA_CONTRACTS)
+    unversioned = {f"{c.__name__}.schema.json" for c in RESEARCH_DATA_CONTRACTS}
+    for name, text in fresh.items():
         schema = json.loads(text)
-        assert schema["properties"]["schema_version"]["const"] in {"0.1", "1.0"}
         assert schema["additionalProperties"] is False
+        if name not in unversioned:
+            assert schema["properties"]["schema_version"]["const"] in {"0.1", "1.0"}

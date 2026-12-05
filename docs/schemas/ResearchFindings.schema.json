@@ -1,86 +1,158 @@
 {
   "$defs": {
-    "Finding": {
+    "FindingsTotals": {
       "additionalProperties": false,
       "properties": {
-        "claim": {
-          "maxLength": 20000,
-          "minLength": 1,
-          "title": "Claim",
-          "type": "string"
+        "claims": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Claims",
+          "type": "integer"
         },
-        "id": {
-          "maxLength": 20,
-          "pattern": "^[A-Z][A-Z0-9]*-\\d{1,4}$",
-          "title": "Id",
-          "type": "string"
+        "contradicted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Contradicted",
+          "type": "integer"
+        },
+        "contradictions": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Contradictions",
+          "type": "integer"
+        },
+        "merged": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Merged",
+          "type": "integer"
         },
         "sources": {
-          "default": [],
-          "items": {
-            "$ref": "#/$defs/SourceRef"
-          },
-          "maxItems": 20,
+          "default": 0,
+          "minimum": 0,
           "title": "Sources",
-          "type": "array"
+          "type": "integer"
         },
-        "topic": {
-          "maxLength": 300,
-          "minLength": 1,
-          "title": "Topic",
-          "type": "string"
+        "stale": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stale",
+          "type": "integer"
+        },
+        "unverified": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Unverified",
+          "type": "integer"
+        },
+        "verified": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Verified",
+          "type": "integer"
         }
       },
-      "required": [
-        "id",
-        "topic",
-        "claim"
-      ],
-      "title": "Finding",
+      "title": "FindingsTotals",
       "type": "object"
     },
-    "SourceRef": {
+    "MissionSummary": {
       "additionalProperties": false,
       "properties": {
-        "cited_text": {
-          "anyOf": [
-            {
-              "maxLength": 5000,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Cited Text"
+        "claims": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Claims",
+          "type": "integer"
         },
-        "title": {
-          "anyOf": [
-            {
-              "maxLength": 300,
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Title"
+        "missions": {
+          "items": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Missions",
+          "type": "array"
         },
-        "url": {
-          "format": "uri",
-          "maxLength": 2083,
-          "minLength": 1,
-          "title": "Url",
+        "rounds": {
+          "default": 0,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Rounds",
+          "type": "integer"
+        },
+        "scout": {
+          "enum": [
+            "A",
+            "A1",
+            "A2",
+            "B",
+            "C",
+            "C1",
+            "C2",
+            "D",
+            "E",
+            "F",
+            "EF"
+          ],
+          "title": "Scout",
           "type": "string"
+        },
+        "sources_read": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Sources Read",
+          "type": "integer"
+        },
+        "spent_usd": {
+          "default": "0",
+          "maxLength": 20,
+          "pattern": "^\\d+(\\.\\d+)?$",
+          "title": "Spent Usd",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "done",
+            "budget_reached",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unanswered": {
+          "default": [],
+          "items": {
+            "maxLength": 300,
+            "minLength": 5,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Unanswered",
+          "type": "array"
+        },
+        "verified": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Verified",
+          "type": "integer"
         }
       },
       "required": [
-        "url"
+        "scout",
+        "missions",
+        "status"
       ],
-      "title": "SourceRef",
+      "title": "MissionSummary",
       "type": "object"
     }
   },
@@ -88,23 +160,60 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
-    "findings": {
+    "claim_ids": {
       "items": {
-        "$ref": "#/$defs/Finding"
+        "maxLength": 36,
+        "type": "string"
       },
-      "maxItems": 500,
-      "title": "Findings",
+      "maxItems": 2000,
+      "title": "Claim Ids",
       "type": "array"
     },
+    "note": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Note"
+    },
     "schema_version": {
-      "const": "0.1",
-      "default": "0.1",
+      "const": "1.0",
+      "default": "1.0",
       "title": "Schema Version",
       "type": "string"
+    },
+    "scouts": {
+      "items": {
+        "$ref": "#/$defs/MissionSummary"
+      },
+      "maxItems": 8,
+      "title": "Scouts",
+      "type": "array"
+    },
+    "size": {
+      "enum": [
+        "S",
+        "M",
+        "L"
+      ],
+      "title": "Size",
+      "type": "string"
+    },
+    "totals": {
+      "$ref": "#/$defs/FindingsTotals"
     }
   },
   "required": [
-    "findings"
+    "size",
+    "scouts",
+    "totals",
+    "claim_ids"
   ],
   "title": "ResearchFindings",
   "type": "object"

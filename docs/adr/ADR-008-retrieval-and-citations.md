@@ -5,6 +5,8 @@
 
 > **Amended by ADR-014 (M3):** citations are verified in FORGE's code against stored paragraphs,
 > so any model works (ADR-012). Claude's citations API is an optional optimisation.
+> **Amended by ADR-015 (M4):** the citation strategy (verbatim quotes checked in code, fuzzy
+> threshold, unverified claims kept but not cited) is decided there.
 
 ## Context
 FORGE must bind each claim to the exact source text that supports it, and evaluation runs

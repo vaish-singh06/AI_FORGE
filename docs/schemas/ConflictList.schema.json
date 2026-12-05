@@ -1,0 +1,52 @@
+{
+  "$defs": {
+    "ConflictPair": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "maximum": 200,
+          "minimum": 1,
+          "title": "A",
+          "type": "integer"
+        },
+        "b": {
+          "maximum": 200,
+          "minimum": 1,
+          "title": "B",
+          "type": "integer"
+        },
+        "reason": {
+          "maxLength": 300,
+          "minLength": 3,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "reason"
+      ],
+      "title": "ConflictPair",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/ConflictList.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "conflicts": {
+      "items": {
+        "$ref": "#/$defs/ConflictPair"
+      },
+      "maxItems": 50,
+      "title": "Conflicts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "conflicts"
+  ],
+  "title": "ConflictList",
+  "type": "object"
+}

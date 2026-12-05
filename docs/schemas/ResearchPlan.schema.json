@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "MissionPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "mission": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "title": "Mission",
+          "type": "string"
+        },
+        "queries": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 3,
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 3,
+          "title": "Queries",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 5,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 2,
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mission",
+        "questions",
+        "queries"
+      ],
+      "title": "MissionPlan",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/ResearchPlan.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What the planner returns. Size rules are checked by :func:`plan_errors`, so the repair\ncall can name every problem at once.",
+  "properties": {
+    "missions": {
+      "items": {
+        "$ref": "#/$defs/MissionPlan"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Missions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "missions"
+  ],
+  "title": "ResearchPlan",
+  "type": "object"
+}

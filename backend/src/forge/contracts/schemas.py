@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from forge.contracts.registry import CONTRACTS_BY_KIND
+from forge.contracts.research import RESEARCH_DATA_CONTRACTS
 from forge.contracts.retrieval import DATA_CONTRACTS
 
 DEFAULT_DIR = Path(__file__).resolve().parents[4] / "docs" / "schemas"
@@ -14,7 +15,7 @@ DEFAULT_DIR = Path(__file__).resolve().parents[4] / "docs" / "schemas"
 def export_schemas(target: Path = DEFAULT_DIR) -> list[Path]:
     target.mkdir(parents=True, exist_ok=True)
     written = []
-    for contract in (*CONTRACTS_BY_KIND.values(), *DATA_CONTRACTS):
+    for contract in (*CONTRACTS_BY_KIND.values(), *DATA_CONTRACTS, *RESEARCH_DATA_CONTRACTS):
         schema = contract.model_json_schema(mode="validation")
         schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
         schema["$id"] = f"https://forge.local/schemas/{contract.__name__}.schema.json"

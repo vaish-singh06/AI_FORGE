@@ -1,0 +1,250 @@
+{
+  "$defs": {
+    "ClaimSourceOut": {
+      "additionalProperties": false,
+      "properties": {
+        "cited_text": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Cited Text",
+          "type": "string"
+        },
+        "end_char": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Char"
+        },
+        "match_score": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Match Score",
+          "type": "integer"
+        },
+        "paragraphs": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Paragraphs",
+          "type": "array"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "start_char": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Char"
+        },
+        "tier": {
+          "default": "T4",
+          "enum": [
+            "T1",
+            "T2",
+            "T3",
+            "T4"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "maxLength": 2048,
+          "title": "Url",
+          "type": "string"
+        },
+        "verified": {
+          "default": false,
+          "title": "Verified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "paragraphs",
+        "cited_text"
+      ],
+      "title": "ClaimSourceOut",
+      "type": "object"
+    }
+  },
+  "$id": "https://forge.local/schemas/ClaimOut.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "best_tier": {
+      "enum": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "title": "Best Tier",
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "contradicted": {
+      "default": false,
+      "title": "Contradicted",
+      "type": "boolean"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "fact",
+        "statistic",
+        "pricing",
+        "opinion",
+        "comparison"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "merged_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Merged Count",
+      "type": "integer"
+    },
+    "mission": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "title": "Mission",
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/ClaimSourceOut"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "stale": {
+      "default": false,
+      "title": "Stale",
+      "type": "boolean"
+    },
+    "statement": {
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Statement",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "verified",
+        "unverified",
+        "contradicted",
+        "stale"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "undated": {
+      "default": false,
+      "title": "Undated",
+      "type": "boolean"
+    },
+    "unverified_reason": {
+      "anyOf": [
+        {
+          "enum": [
+            "quote_not_found",
+            "paragraph_missing",
+            "snapshot_not_in_run",
+            "quote_too_short",
+            "quote_too_long"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unverified Reason"
+    }
+  },
+  "required": [
+    "id",
+    "mission",
+    "statement",
+    "kind",
+    "status",
+    "confidence",
+    "best_tier",
+    "sources"
+  ],
+  "title": "ClaimOut",
+  "type": "object"
+}

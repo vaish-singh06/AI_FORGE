@@ -11,3 +11,13 @@ One file per agent: `<agent>.md` with YAML front matter.
 Prompts never name a model. The model is the user's choice for each run (ADR-012), so write prompts that work on any capable model.
 
 Prompt changes need their evaluation effect noted in the PR (Definition of Done).
+
+## M4 research prompts (ADR-015)
+
+| File | Agent | Output |
+|---|---|---|
+| `research_planner.md` | planner | `ResearchPlan`: per mission 3–6 queries, 2–5 questions |
+| `scout.md` | every scout | `ExtractedClaims`: claims with source key, paragraphs, verbatim quote |
+| `dedup_judge.md` | deduplication (borderline pairs) | `DedupVerdicts` |
+| `contradictions.md` | contradiction pass per mission | `ConflictList` |
+| `missions/A.md` … `missions/F.md` | — | FORGE's own mission text, sent after the documents in the scout's message (not system prompts, so the system prompt and brief stay a shared cacheable prefix, D14) |

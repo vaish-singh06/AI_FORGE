@@ -20,16 +20,13 @@ def _sha(text: str) -> str:
 def stub_content(stage: RunState, title: str) -> dict[str, Any]:
     t = title[:120] or "Untitled"
     match stage:
-        case RunState.RESEARCHING:
+        case RunState.RESEARCHING:  # only used when research is bypassed (unit tests)
             return {
-                "findings": [
-                    {
-                        "id": "F-1",
-                        "topic": "market",
-                        "claim": "(stub) No real research was done in M1.",
-                        "sources": [{"url": "https://example.com/", "title": "Example"}],
-                    }
-                ]
+                "size": "S",
+                "scouts": [],
+                "totals": {},
+                "claim_ids": [],
+                "note": "(stub) no research was run",
             }
         case RunState.SYNTHESISING:
             return {
