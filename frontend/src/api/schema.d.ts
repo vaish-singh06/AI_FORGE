@@ -381,6 +381,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Claims
+         * @description Claims grouped by mission (A-F), then oldest first. Merged duplicates are not listed:
+         *     their sources are on the claim they were merged into.
+         */
+        get: operations["listClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/claims/{claim_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Claim */
+        get: operations["getClaim"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/clarification": {
         parameters: {
             query?: never;
@@ -390,6 +428,26 @@ export interface paths {
         };
         /** Get Clarification */
         get: operations["getClarification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/contradictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Contradictions
+         * @description Both claims of every contradiction, with their sources (TC-M4.4).
+         */
+        get: operations["listContradictions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -525,6 +583,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Missions */
+        get: operations["listResearchMissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/pause": {
         parameters: {
             query?: never;
@@ -540,6 +615,28 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Research Settings */
+        get: operations["getResearchSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Research Settings
+         * @description Owner-only: each mission's share of the research budget (D15, TC-M4.6). Locked once
+         *     research has started, so budgets never change under running scouts.
+         */
+        patch: operations["updateResearchSettings"];
         trace?: never;
     };
     "/api/v1/runs/{run_id}/resume": {
@@ -909,6 +1006,116 @@ export interface components {
             /** Used Tokens */
             used_tokens: number;
         };
+        /** ClaimOut */
+        ClaimOut: {
+            /**
+             * Best Tier
+             * @enum {string}
+             */
+            best_tier: "T1" | "T2" | "T3" | "T4";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "high" | "medium" | "low";
+            /**
+             * Contradicted
+             * @default false
+             */
+            contradicted: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fact" | "statistic" | "pricing" | "opinion" | "comparison";
+            /**
+             * Merged Count
+             * @default 0
+             */
+            merged_count: number;
+            /**
+             * Mission
+             * @enum {string}
+             */
+            mission: "A" | "B" | "C" | "D" | "E" | "F";
+            /** Published At */
+            published_at?: string | null;
+            /** Sources */
+            sources: components["schemas"]["ClaimSourceOut"][];
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+            /** Statement */
+            statement: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "unverified" | "contradicted" | "stale";
+            /**
+             * Undated
+             * @default false
+             */
+            undated: boolean;
+            /** Unverified Reason */
+            unverified_reason?: ("quote_not_found" | "paragraph_missing" | "snapshot_not_in_run" | "quote_too_short" | "quote_too_long") | null;
+        };
+        /** ClaimPage */
+        ClaimPage: {
+            /** Items */
+            items: components["schemas"]["ClaimOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** ClaimSourceOut */
+        ClaimSourceOut: {
+            /** Cited Text */
+            cited_text: string;
+            /** End Char */
+            end_char?: number | null;
+            /**
+             * Match Score
+             * @default 0
+             */
+            match_score: number;
+            /** Paragraphs */
+            paragraphs: number[];
+            /** Published At */
+            published_at?: string | null;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Start Char */
+            start_char?: number | null;
+            /**
+             * Tier
+             * @default T4
+             * @enum {string}
+             */
+            tier: "T1" | "T2" | "T3" | "T4";
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+            /**
+             * Verified
+             * @default false
+             */
+            verified: boolean;
+        };
         /** ClarificationOut */
         ClarificationOut: {
             /** Answered */
@@ -943,6 +1150,24 @@ export interface components {
             preferred_stack?: string[];
             /** Team Skills */
             team_skills?: string[];
+        };
+        /** ContradictionOut */
+        ContradictionOut: {
+            a: components["schemas"]["ClaimOut"];
+            b: components["schemas"]["ClaimOut"];
+            /** Detected By */
+            detected_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mission */
+            mission: string | null;
+            /** Reason */
+            reason: string;
+            /** Status */
+            status: string;
         };
         /** CredentialCreate */
         CredentialCreate: {
@@ -1181,6 +1406,35 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MissionOut */
+        MissionOut: {
+            /** Budget Pages */
+            budget_pages: number;
+            /** Budget Usd */
+            budget_usd: string;
+            /** Claims */
+            claims: number;
+            /** Dropped Claims */
+            dropped_claims: number;
+            /** Missions */
+            missions: string[];
+            /** Pages Used */
+            pages_used: number;
+            /** Questions */
+            questions: string[];
+            /** Rounds */
+            rounds: number;
+            /** Scout */
+            scout: string;
+            /** Sources Read */
+            sources_read: number;
+            /** Spent Usd */
+            spent_usd: string;
+            /** Status */
+            status: string;
+            /** Unanswered */
+            unanswered: string[];
+        };
         /** ModelOut */
         ModelOut: {
             /** Id */
@@ -1286,6 +1540,22 @@ export interface components {
             database: string;
             /** Status */
             status: string;
+        };
+        /** ResearchSettingsIn */
+        ResearchSettingsIn: {
+            /** Budget Shares */
+            budget_shares: {
+                [key: string]: number;
+            };
+        };
+        /** ResearchSettingsOut */
+        ResearchSettingsOut: {
+            /** Budget Shares */
+            budget_shares: {
+                [key: string]: number;
+            };
+            /** Locked */
+            locked: boolean;
         };
         /** ResumeIn */
         ResumeIn: {
@@ -2464,6 +2734,88 @@ export interface operations {
             };
         };
     };
+    listClaims: {
+        parameters: {
+            query?: {
+                mission?: ("A" | "B" | "C" | "D" | "E" | "F") | null;
+                status?: ("verified" | "unverified" | "contradicted" | "stale") | null;
+                tier?: ("T1" | "T2" | "T3" | "T4") | null;
+                kind?: ("fact" | "statistic" | "pricing" | "opinion" | "comparison") | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                claim_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getClarification: {
         parameters: {
             query?: never;
@@ -2504,6 +2856,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listContradictions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContradictionOut"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -2841,6 +3231,44 @@ export interface operations {
             };
         };
     };
+    listResearchMissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionOut"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     pauseRun: {
         parameters: {
             query?: never;
@@ -2883,6 +3311,91 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    getResearchSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchSettingsOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateResearchSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchSettingsOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -271,6 +271,278 @@
         "title": "BudgetOut",
         "type": "object"
       },
+      "ClaimOut": {
+        "additionalProperties": false,
+        "properties": {
+          "best_tier": {
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ],
+            "title": "Best Tier",
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "contradicted": {
+            "default": false,
+            "title": "Contradicted",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "fact",
+              "statistic",
+              "pricing",
+              "opinion",
+              "comparison"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "merged_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Merged Count",
+            "type": "integer"
+          },
+          "mission": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "title": "Mission",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimSourceOut"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "stale": {
+            "default": false,
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "statement": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "unverified",
+              "contradicted",
+              "stale"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "undated": {
+            "default": false,
+            "title": "Undated",
+            "type": "boolean"
+          },
+          "unverified_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quote_not_found",
+                  "paragraph_missing",
+                  "snapshot_not_in_run",
+                  "quote_too_short",
+                  "quote_too_long"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unverified Reason"
+          }
+        },
+        "required": [
+          "id",
+          "mission",
+          "statement",
+          "kind",
+          "status",
+          "confidence",
+          "best_tier",
+          "sources"
+        ],
+        "title": "ClaimOut",
+        "type": "object"
+      },
+      "ClaimPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "ClaimPage",
+        "type": "object"
+      },
+      "ClaimSourceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cited_text": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Cited Text",
+            "type": "string"
+          },
+          "end_char": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Char"
+          },
+          "match_score": {
+            "default": 0,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Match Score",
+            "type": "integer"
+          },
+          "paragraphs": {
+            "items": {
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Paragraphs",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "snapshot_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "start_char": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Char"
+          },
+          "tier": {
+            "default": "T4",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "default": "",
+            "maxLength": 2048,
+            "title": "Url",
+            "type": "string"
+          },
+          "verified": {
+            "default": false,
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "paragraphs",
+          "cited_text"
+        ],
+        "title": "ClaimSourceOut",
+        "type": "object"
+      },
       "ClarificationOut": {
         "properties": {
           "answered": {
@@ -402,6 +674,55 @@
           }
         },
         "title": "Constraints",
+        "type": "object"
+      },
+      "ContradictionOut": {
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/ClaimOut"
+          },
+          "b": {
+            "$ref": "#/components/schemas/ClaimOut"
+          },
+          "detected_by": {
+            "title": "Detected By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mission"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mission",
+          "reason",
+          "detected_by",
+          "status",
+          "a",
+          "b"
+        ],
+        "title": "ContradictionOut",
         "type": "object"
       },
       "CredentialCreate": {
@@ -1093,6 +1414,88 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "MissionOut": {
+        "properties": {
+          "budget_pages": {
+            "title": "Budget Pages",
+            "type": "integer"
+          },
+          "budget_usd": {
+            "title": "Budget Usd",
+            "type": "string"
+          },
+          "claims": {
+            "title": "Claims",
+            "type": "integer"
+          },
+          "dropped_claims": {
+            "title": "Dropped Claims",
+            "type": "integer"
+          },
+          "missions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missions",
+            "type": "array"
+          },
+          "pages_used": {
+            "title": "Pages Used",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "rounds": {
+            "title": "Rounds",
+            "type": "integer"
+          },
+          "scout": {
+            "title": "Scout",
+            "type": "string"
+          },
+          "sources_read": {
+            "title": "Sources Read",
+            "type": "integer"
+          },
+          "spent_usd": {
+            "title": "Spent Usd",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unanswered": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unanswered",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scout",
+          "missions",
+          "status",
+          "rounds",
+          "budget_usd",
+          "spent_usd",
+          "budget_pages",
+          "pages_used",
+          "sources_read",
+          "claims",
+          "dropped_claims",
+          "questions",
+          "unanswered"
+        ],
+        "title": "MissionOut",
+        "type": "object"
+      },
       "ModelOut": {
         "properties": {
           "id": {
@@ -1397,6 +1800,57 @@
           "database"
         ],
         "title": "ReadyStatus",
+        "type": "object"
+      },
+      "ResearchSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_shares": {
+            "additionalProperties": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "maxProperties": 6,
+            "propertyNames": {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ]
+            },
+            "title": "Budget Shares",
+            "type": "object"
+          }
+        },
+        "required": [
+          "budget_shares"
+        ],
+        "title": "ResearchSettingsIn",
+        "type": "object"
+      },
+      "ResearchSettingsOut": {
+        "properties": {
+          "budget_shares": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Budget Shares",
+            "type": "object"
+          },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "budget_shares",
+          "locked"
+        ],
+        "title": "ResearchSettingsOut",
         "type": "object"
       },
       "ResumeIn": {
@@ -3304,6 +3758,217 @@
         ]
       }
     },
+    "/api/v1/runs/{run_id}/claims": {
+      "get": {
+        "description": "Claims grouped by mission (A-F), then oldest first. Merged duplicates are not listed:\ntheir sources are on the claim they were merged into.",
+        "operationId": "listClaims",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mission",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D",
+                    "E",
+                    "F"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mission"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "verified",
+                    "unverified",
+                    "contradicted",
+                    "stale"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tier",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "T1",
+                    "T2",
+                    "T3",
+                    "T4"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tier"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "fact",
+                    "statistic",
+                    "pricing",
+                    "opinion",
+                    "comparison"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "List Claims",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/claims/{claim_id}": {
+      "get": {
+        "operationId": "getClaim",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Claim",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
     "/api/v1/runs/{run_id}/clarification": {
       "get": {
         "operationId": "getClarification",
@@ -3343,6 +4008,57 @@
         "summary": "Get Clarification",
         "tags": [
           "clarify"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/contradictions": {
+      "get": {
+        "description": "Both claims of every contradiction, with their sources (TC-M4.4).",
+        "operationId": "listContradictions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContradictionOut"
+                  },
+                  "title": "Response Listcontradictions",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Contradictions",
+        "tags": [
+          "evidence"
         ]
       }
     },
@@ -3780,6 +4496,56 @@
         ]
       }
     },
+    "/api/v1/runs/{run_id}/missions": {
+      "get": {
+        "operationId": "listResearchMissions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MissionOut"
+                  },
+                  "title": "Response Listresearchmissions",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Missions",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
     "/api/v1/runs/{run_id}/pause": {
       "post": {
         "operationId": "pauseRun",
@@ -3826,6 +4592,103 @@
         "summary": "Pause Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/research": {
+      "get": {
+        "operationId": "getResearchSettings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Research Settings",
+        "tags": [
+          "evidence"
+        ]
+      },
+      "patch": {
+        "description": "Owner-only: each mission's share of the research budget (D15, TC-M4.6). Locked once\nresearch has started, so budgets never change under running scouts.",
+        "operationId": "updateResearchSettings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Update Research Settings",
+        "tags": [
+          "evidence"
         ]
       }
     },

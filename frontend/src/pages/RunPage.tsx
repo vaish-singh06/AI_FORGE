@@ -80,6 +80,13 @@ export function RunPage() {
           Sources and search console
         </Link>
       </p>
+      {r.artifacts.some((a) => a.kind === "research_findings") && (
+        <p>
+          <Link to={`/runs/${r.id}/evidence`} className="underline">
+            Evidence: claims, quotes and contradictions
+          </Link>
+        </p>
+      )}
       {gate && <GatePanel runId={r.id} gate={gate} />}
       <RunActions run={r} />
       <section aria-labelledby="artifacts-heading">

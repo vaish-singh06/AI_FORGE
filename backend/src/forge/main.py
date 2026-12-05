@@ -12,7 +12,18 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from forge.api.v1 import auth, clarify, health, inputs, projects, providers, runs, search, sources
+from forge.api.v1 import (
+    auth,
+    clarify,
+    evidence,
+    health,
+    inputs,
+    projects,
+    providers,
+    runs,
+    search,
+    sources,
+)
 from forge.core.config import Settings, get_settings
 from forge.core.errors import register_error_handlers
 from forge.core.logging import configure_logging, get_logger
@@ -43,6 +54,7 @@ def build_router() -> APIRouter:
     router.include_router(providers.router)
     router.include_router(search.router)
     router.include_router(sources.router)
+    router.include_router(evidence.router)
     return router
 
 
