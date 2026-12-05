@@ -123,6 +123,8 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         Boolean, nullable=False, server_default=false()
     )
     #: Pages this run may fetch from the web (M3, ADR-014 D5); cache hits do not count.
+    #: Mission letter → share of the run's remaining cap for research (D15). None = defaults.
+    research_budget_shares: Mapped[dict[str, float] | None] = mapped_column(JSONB)
     fetch_budget: Mapped[int] = mapped_column(Integer, nullable=False, server_default="150")
     fetches_used: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     #: The owner allowed JavaScript-only pages to be sent to their third-party renderer (D6).

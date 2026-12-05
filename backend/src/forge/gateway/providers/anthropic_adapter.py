@@ -57,15 +57,17 @@ class AnthropicAdapter:
     def build_body(self, request: LLMRequest) -> dict[str, Any]:
         msgs = [dict(m) for m in request.messages]
         if request.documents:
-            blocks: list[dict[str, Any]] = [
-                {
+            blocks: list[dict[str, Any]] = []
+            for d in request.documents:
+                block: dict[str, Any] = {
                     "type": "document",
                     "source": {"type": "text", "media_type": "text/plain", "data": d.text},
                     "title": d.title[:500],
                     "citations": {"enabled": d.citations},
                 }
-                for d in request.documents
-            ]
+                if d.cache:
+                    block["cache_control"] = {"type": "ephemeral"}
+                blocks.append(block)
             first = msgs[0]
             content = first["content"]
             text = [{"type": "text", "text": content}] if isinstance(content, str) else content
@@ -76,6 +78,11 @@ class AnthropicAdapter:
             "system": request.system,
             "messages": msgs,
         }
+        if any(d.cache for d in request.documents):
+            # M4 D14: the system prompt and the cached document blocks form a shared prefix.
+            body["system"] = [
+                {"type": "text", "text": request.system, "cache_control": {"type": "ephemeral"}}
+            ]
         uses_citations = any(d.citations for d in request.documents)
         if _MODERN.match(request.model):
             body["thinking"] = {"type": "adaptive"}
@@ -85,7 +92,11 @@ class AnthropicAdapter:
                 output_config["format"] = {"type": "json_schema", "schema": request.json_schema}
             body["output_config"] = output_config
         elif request.json_schema is not None:
-            body["system"] = request.system + schema_instruction(request.json_schema)
+            extra = schema_instruction(request.json_schema)
+            if isinstance(body["system"], list):
+                body["system"][0]["text"] += extra
+            else:
+                body["system"] = request.system + extra
         return body
 
     async def complete(self, conn: Connection, request: LLMRequest) -> ProviderResponse:

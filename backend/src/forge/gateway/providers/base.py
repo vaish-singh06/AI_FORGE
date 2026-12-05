@@ -18,6 +18,9 @@ class Document:
     title: str
     text: str
     citations: bool = False
+    #: Part of a prefix shared by many calls (M4 D14): adapters that support explicit prompt
+    #: caching mark the system prompt and this block cacheable. Never changes the output.
+    cache: bool = False
 
 
 @dataclass(frozen=True)

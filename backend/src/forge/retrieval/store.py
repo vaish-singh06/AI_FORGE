@@ -286,8 +286,13 @@ class RunRetriever:
         *,
         tier_for: TierFn = _default_tiers,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
+        commit_each: bool = False,
     ) -> None:
         self.db = db
+        #: Commit after every database step (M4): the run row's lock from the budget update is
+        #: then held for one statement, not for the whole page fetch, so parallel scouts and
+        #: the gateway's cost updates never wait on it.
+        self.commit_each = commit_each
         self.run_id = run_id
         self.pages = pages
         self.tier_for = tier_for
@@ -302,6 +307,7 @@ class RunRetriever:
         except BadURLError as exc:
             async with self._db_lock:
                 await self._refused_event(url, "bad_url")
+                await self._step_done()
             return SourceOutcome(url, "refused", "bad_url", str(exc))
         lock = self._url_locks.setdefault(key, asyncio.Lock())
         async with lock:  # the same page asked for twice at once → fetched once
@@ -317,18 +323,30 @@ class RunRetriever:
                 return linked
             cached = await self._recent(key)
             if cached is not None:
-                return await self._link(url, key, cached, cached=True)
+                reused = await self._link(url, key, cached, cached=True)
+                await self._step_done()
+                return reused
             if not await self._take_budget():
-                return await self._budget_refusal(url)
+                refusal = await self._budget_refusal(url)
+                await self._step_done()
+                return refusal
+            await self._step_done()
         outcome = await self.pages.fetch(url)
         async with self._db_lock:
             if outcome.status == "refused":
                 await self._give_back_budget()
                 await self._refused_event(url, outcome.reason or "refused")
+                await self._step_done()
                 return SourceOutcome(url, "refused", outcome.reason, outcome.message)
             self.http_fetches += 1
             source = await self._store(url, key, outcome)
-            return await self._link(url, key, source, cached=False)
+            linked_new = await self._link(url, key, source, cached=False)
+            await self._step_done()
+            return linked_new
+
+    async def _step_done(self) -> None:
+        if self.commit_each:
+            await self.db.commit()
 
     # -- database steps (called with _db_lock held) --
     async def _linked(self, url: str, key: str) -> SourceOutcome | None:

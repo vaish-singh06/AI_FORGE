@@ -11,3 +11,45 @@ One section per phase. Each AC lists the test or command that proves it and the 
 | AC-P0.3 | `test_app_role_rights_on_m4_tables` (read/write on the four tables; `ALTER` and `DROP` refused); every M4 table has `run_id … ON DELETE CASCADE` (claims, missions, contradictions) or cascades through `claims` (claim sources); every new prompt carries the untrusted-data rule and the prompt canary checked by `leak_errors` | pass |
 
 Full suite after P0: 635 passed, 5 skipped.
+
+## P1–P5 — Planner, scouts, checks, deduplication, contradictions, stage (2026-12-06)
+
+Tests: `tests/unit/test_research_units.py` (18), `tests/integration/test_research.py` (12).
+The fake model (`tests/integration/research_helpers.py::FakeGateway`) runs the live-mode code
+path on the in-process mock web: no network, no paid model.
+
+| AC | Evidence | Result |
+|---|---|---|
+| AC-P1.1 | `test_planner_repair_and_failure`: an off-plan plan is repaired once (repair message names "not researched"); a second failure raises `AgentOutputError` | pass |
+| AC-P1.2 | `test_valid_plans_for_each_size`, contract validators (3–6 queries, 2–5 questions); queries mentioning the domain are checked on real models in P7 | pass (stub) |
+| AC-P1.3 | `test_assign_scouts_by_size` (S: A, C, D · M: A, B, C, D, EF · L: A1, A2, B, C1, C2, D, E, F; halves split queries 3/3), `test_scout_table_matches_the_roadmap`, `test_at_most_four_calls_at_once` (8 mission rows at L) | pass |
+| AC-P1.4 | `test_planner_repair_and_failure`: the brief reaches the planner as a document; an injected extra mission is refused by the validator and never runs | pass |
+| AC-P2.1 | `test_scouts_with_a_model`: ≤ 2 rounds (round 2 reached through follow-ups), pages ≤ each scout's share | pass |
+| AC-P2.2 | `test_scouts_with_a_model` (every source has snapshot, paragraphs, quote), `test_triage_drops_unknown_sources_wrong_missions_and_injections` (S9, wrong mission dropped and counted) | pass |
+| AC-P2.3 | `test_rank_prefers_good_tiers_and_t4_only_as_fallback` | pass |
+| AC-P2.4 | `test_mission_budget_reached_others_finish` (TC-M4.6: D share 0 → `budget_reached` event and status; A and C done); `test_scout_budget_stops`, `test_split_budgets_normalises_and_overrides`. Run cap: unchanged M1 gateway check (`test_gateway.py`) | pass |
+| AC-P2.5 | `test_at_most_four_calls_at_once` (size L, slow fake model: max in flight = 4), `test_call_limiter_caps_concurrency` | pass |
+| AC-P2.6 | `test_anthropic_marks_the_shared_prefix_cacheable` (system + brief block `cache_control`), `test_scouts_with_a_model` (brief prefix byte-identical in every scout call; cache hit rate > 0), `research_done` log line carries `cache_hit_rate` | pass |
+| AC-P2.7 | `test_scouts_with_a_model` (page text only in documents; a fake model that obeys the injection: canary in no claim, follow-up, artifact or event), `test_info_logs_hold_no_page_text_or_quotes` | pass |
+| AC-P2.8 | `test_scouts_with_a_model`: `scout_progress` for all five scouts, round summaries "N sources read, M claims" | pass |
+| AC-P3.1 | `test_exact_and_normalised_quotes_verify_with_offsets` (exact, whitespace, line-wrapped, curly quotes/dashes; offsets point at the quote) | pass |
+| AC-P3.2 | `test_fake_and_misplaced_quotes_are_unverified` (planted fake, other snapshot, non-neighbour paragraph, short, long, missing paragraph; a fuzzy match that changes a number) | pass |
+| AC-P3.3 | `test_property_spans_verify_and_mangled_spans_do_not` (150 random snapshots) | pass |
+| AC-P3.4 | `test_stub_size_m_end_to_end`: unverified claims kept with reason; `ResearchFindings.totals.verified` excludes them | pass |
+| AC-P3.5 | `test_stale_rules` (13-month pricing stale, 11-month statistic not, exactly 12 not, 37-month opinion stale, undated never stale) | pass |
+| AC-P3.6 | `test_confidence_rules` | pass |
+| AC-P3.7 | `test_cascade_and_other_runs_snapshot` (pages only through the run's own links); the checker is pure code over stored text (no I/O in `checker.py`) | pass |
+| AC-P4.1 | `test_numbers_and_duplicates`, `test_borderline_pairs_merge_only_when_the_judge_agrees` (Splitwise 50M pair merges after the judge agrees; sources combined, no duplicate source row) | pass |
+| AC-P4.2 | same test: judge "no" keeps both; one batched call; merging again changes nothing | pass |
+| AC-P4.3 | `test_rule_conflicts` and `test_stub_size_m_end_to_end` (₹499 vs ₹599 found by the rule pass, both kept and flagged) | pass |
+| AC-P4.4 | `test_judge_and_model_contradictions` (model adds the TallyNest pair; the price pair stays one `rule` row; ordered pairs) | pass |
+| AC-P4.5 | same test: claims reach the judge only as documents; both calls go through the limiter and run cap | pass |
+| AC-P5.1 | `test_stub_size_m_end_to_end` (5 scouts, every mission, ≥ 40 claims, valid v1.0 artifact); `test_worker_runs_stub_pipeline_to_delivered` (through the worker) | pass (stub) |
+| AC-P5.2 | `test_stub_size_m_end_to_end`: an unverified, a stale, an undated, a merged and the planted contradiction | pass |
+| AC-P5.3 | `test_resume_after_crash_without_duplicates`: crash after A and B; restart reruns only C, D, EF; idempotency keys unique; totals and statements equal an uninterrupted run | pass |
+| AC-P5.4 | canary absent from claims, artifact, events and INFO logs (tests above); cancel: unchanged worker cancel watch (`test_cancel_stops_worker_and_writes_nothing`) | pass |
+
+Deviation from the plan (recorded in ADR-015): the mock web is **in-process**
+(`research/mockweb.py`, hosts under the reserved `.forge.test`) instead of pages on the mock
+server, so stub runs need no network and no search key. Checker addition: a fuzzy match must
+keep every number of the quote (found while testing: a one-word change scored ≥ 90).

@@ -35,6 +35,8 @@ class AgentContext:
     inputs: tuple[InputDoc, ...] = ()
     #: The size the user chose (D10). With it, Clarifying keeps the draft and re-asks only.
     size_override: str | None = None
+    #: Session factory for agents that read and write their own tables (M4 research).
+    db: Any = None
 
 
 class Agent(Protocol):

@@ -2,7 +2,7 @@
 
 Rebuilds the M1 placeholders ``claims``, ``claim_sources`` and ``contradictions`` (never written
 outside tests before M4) into the ADR-015 shape, adds ``research_missions`` (one row per scout:
-plan, budget, spend, checkpoint) and seven event types. Placeholder ``research_findings`` 0.1
+plan, budget, spend, checkpoint), ``runs.research_budget_shares`` and seven event types. Placeholder ``research_findings`` 0.1
 artifacts become v1.0 with a note, so old runs still validate.
 
 Revision ID: 0008_research
@@ -243,6 +243,8 @@ def upgrade() -> None:
     op.create_index(op.f("ix_contradictions_claim_a_id"), "contradictions", ["claim_a_id"])
     op.create_index(op.f("ix_contradictions_claim_b_id"), "contradictions", ["claim_b_id"])
 
+    #: Per-scout budget shares chosen by the user before research starts (D15, TC-M4.6).
+    op.add_column("runs", sa.Column("research_budget_shares", pg.JSONB(), nullable=True))
     _events(", " + _in(_NEW))
     op.execute(
         sa.text(
@@ -262,6 +264,7 @@ def downgrade() -> None:
             "FROM artifacts a WHERE a.id = v.artifact_id AND a.kind = 'research_findings'"
         ).bindparams(c='{"schema_version": "0.1", "findings": []}')
     )
+    op.drop_column("runs", "research_budget_shares")
     op.drop_table("contradictions")
     op.drop_table("claim_sources")
     op.drop_table("claims")

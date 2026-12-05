@@ -25,6 +25,7 @@ from forge.models import Artifact, ArtifactVersion, Job, Project, Run, RunInput
 from forge.pipeline import clarify, service
 from forge.pipeline.events import emit
 from forge.pipeline.states import RunState
+from forge.research.stage import ResearchSetupError
 from forge.retrieval.store import purge_unlinked
 from forge.retrieval.tiers import load_tiers
 from forge.worker import jobs
@@ -34,7 +35,7 @@ HEARTBEAT_EVERY_S = 10.0
 PURGE_EVERY_S = 3600.0
 log = get_logger("forge.worker")
 
-NOT_RETRYABLE = (BudgetExceededError, ReplayMissingError)
+NOT_RETRYABLE = (BudgetExceededError, ReplayMissingError, ResearchSetupError)
 
 
 class StageAbandonedError(Exception):
@@ -224,6 +225,7 @@ class Worker:
             gateway=self.gateway,
             inputs=inputs,
             size_override=run.size_override,
+            db=self.sf,
         )
 
     def _backoff(self, attempt: int) -> float:
