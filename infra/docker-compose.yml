@@ -118,7 +118,7 @@ services:
   # "Ollama (local)" with base URL http://ollama:11434/v1.
   ollama:
     profiles: ["local-llm"]
-    image: ollama/ollama:0.12.3
+    image: ollama/ollama:0.12.3@sha256:c622a7adec67cf5bd7fe1802b7e26aa583a955a54e91d132889301f50c3e0bd0
     volumes: ["ollama:/root/.ollama"]
     ports: ["127.0.0.1:11434:11434"]
     security_opt: ["no-new-privileges:true"]

@@ -1,0 +1,16 @@
+{
+  "request_hash": "9c61b35e60bb7256da37c651ab532d181984d4212161103911aebed3b5f12704",
+  "prompt_version": "0.1.0",
+  "recorded_at": "2026-12-05T00:41:34+00:00",
+  "response": {
+    "text": "A hostel mess bill typically includes cleaning and maintenance tasks within the hostel premises, including facilities such as bathrooms and kitchens.",
+    "stop_reason": "end",
+    "model": "qwen2.5:0.5b",
+    "usage": {
+      "input_tokens": 40,
+      "output_tokens": 24,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

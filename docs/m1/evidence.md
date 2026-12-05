@@ -52,3 +52,5 @@
 | AC-P11.2 | PASS | Lighthouse a11y 100 on /settings/providers, /new, /runs/:id; Vitest 40 tests, 98% lines | 2026-12-05 | Claude |
 | Bug fix | DONE | Header stayed signed out after login until reload (`qc.clear()` detached its subscription). Regression test fails before the fix, passes after | 2026-12-05 | Claude |
 | Audit | PASS | pip-audit found 7 CVEs in cryptography 46.0.7 (pinned in P10); upgraded to 51.0.1 → 0 known vulnerabilities; pnpm audit, bandit, licences, gitleaks (26 commits) clean; 203 tests pass | 2026-12-05 | Claude |
+| AC-P8.1 | PASS | Real call through the gateway to a local open model (Ollama 0.12.3, qwen2.5:0.5b, `openai_compatible` adapter): `llm_calls` row provider/model/prompt version/tokens 40-24/cost 0/latency 3283 ms/stop `end`/attempts 1. No vendor key (ADR-012) | 2026-12-05 | Claude |
+| AC-P8.2 | PASS | TC-M1.4 (cap refuses before any request) and TC-M1.5 (record → replay with sockets blocked, identical) pass live; see `measurements.md` | 2026-12-05 | Claude |
