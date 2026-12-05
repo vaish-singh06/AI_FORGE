@@ -188,7 +188,7 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
   (`cached`, `run_sources.cached`); the rate is reported once M4 runs real research. Open: two
   raters (AC-M3.2), real Tavily/Brave/Jina keys.
 
-### M4 — Research agents and evidence store (W8–W11) · ACs: 10 · Status: plan drafted (2026-12-05)
+### M4 — Research agents and evidence store (W8–W11) · ACs: 10 · Status: **built, exit review done** (`docs/m4/exit-review.md`); real-model measurements (AC-M4.1/3/10 live, G2 raters) open
 - **Audit**: planner, scout agents, claim store, quoted-span citations, parallel agents within
   budget.
 - **Specific checks**:
@@ -301,7 +301,8 @@ milestone gets a full plan when it starts; these are the minimum checks.
 | M1 | ✅ | ✅ | ✅ | ✅ | ✅ | pending team review |
 | M2 | ✅ | P0–P6 ✅ | logged; real-model TCs fail (model) | ✅ updated | ✅ (open items listed) | waits for raters + review |
 | M3 | ✅ | P0–P7 ✅ (AC-P6.2 external) | TC-M3.1–7 logged (mock + 2 real pages); real keys open | ✅ T15–T19, T13 closed | ✅ (open items listed) | waits for raters + review |
-| M4–M14 | — | — | — | — | — | — |
+| M4 | ✅ | P0–P6 ✅; P7 tools ready (external) | TC-M4.1–4 logged on stubs + e2e; TC-M4.5–8 need a real model | ✅ T20–T24 | ✅ (open items listed) | waits for measurements, raters + review |
+| M5–M14 | — | — | — | — | — | — |
 | F1–F10 | — | — | — | — | — | — |
 
 Update this table at every phase check and exit review.
@@ -325,3 +326,8 @@ Each is a recorded decision, not a hidden change. New deviations are added here 
 | D-9 | M3 citations via one vendor's API (ADR-008) | Quotes verified in code against stored paragraphs, any model | ADR-008 amended by ADR-014 |
 | D-10 | M3 plan: snapshots deleted with the run | Run links deleted with the run; the shared public page text after 7 days unused | M3 exit review (D17) |
 | D-11 | M3 plan: renderer "Jina Reader or Firecrawl" | Jina Reader only | M3 exit review |
+| D-13 | M4 plan D21: mock web pages served by the mock server | In-process mock web (`research/mockweb.py`), so stub runs need no network or search key | M4 exit review |
+| D-14 | M4 plan AC-P3.7: a claim citing a foreign snapshot is `unverified: snapshot_not_in_run` | Scouts cite pages by short key (S1…); a key the call did not receive is **dropped and counted** (`dropped_claims`), and pages load only through the run's links. The reason value stays in the contract for later use | M4 exit review |
+| D-15 | M4 plan D5: planner returns a `target_sources` per mission | Target pages per scout is a fixed table by size (S 5, M 6, L 8) in `contracts/research.py` | M4 exit review |
+| D-16 | M4 plan D7: fuzzy match ≥ 90 is verified | Also requires the numbers in the quote to equal the numbers in the matched text (found in testing: one changed price scored ≥ 90) | M4 exit review |
+| D-17 | M4 plan P6: reuse the M3 snapshot panel | The evidence viewer has its own quote panel (cited paragraphs ± 1, highlighted); the M3 panel is unchanged | M4 exit review |

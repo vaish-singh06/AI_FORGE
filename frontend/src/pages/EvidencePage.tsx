@@ -211,9 +211,9 @@ function ClaimsTab({
       {claims.data?.total === 0 && <p>No claims match. Research may not have run yet.</p>}
       {groups.map((m) => (
         <section key={m} aria-labelledby={`mission-${m}`}>
-          <h3 id={`mission-${m}`} className="text-lg font-semibold">
+          <h2 id={`mission-${m}`} className="text-lg font-semibold">
             Mission {m}: {MISSION_NAMES.get(m)}
-          </h3>
+          </h2>
           <ul className="mt-2 space-y-2">
             {items
               .filter((c) => c.mission === m)

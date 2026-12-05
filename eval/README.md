@@ -38,3 +38,9 @@ human judgement:
    docstring).
 3. `uv run --project backend python eval/m3/extraction.py score eval/m3/runs/<date>-extraction-ratings.csv`
    prints the share both call clean (target ≥ 90%) and their agreement.
+
+## M4 (research agents)
+
+`eval/m4/research.py` measures the research stage on the five dev ideas (needs a capable model
+key and a search key; spends real money within the run cap). `eval/m4/claims_sample.py` draws the
+G2 sample and scores two raters (`eval/m4/rate.md`). Results go to `eval/m4/runs/`.

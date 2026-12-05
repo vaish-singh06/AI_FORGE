@@ -98,7 +98,20 @@ def test_neighbouring_paragraph_counts() -> None:
 
 def test_property_spans_verify_and_mangled_spans_do_not() -> None:  # AC-P3.3
     rng = random.Random(4)  # noqa: S311 - test data, not security
-    words = "plan group bill share rent hostel split money app user pay month".split()
+    words = [
+        "plan",
+        "group",
+        "bill",
+        "share",
+        "rent",
+        "hostel",
+        "split",
+        "money",
+        "app",
+        "user",
+        "pay",
+        "month",
+    ]
     for _ in range(150):
         paras = [
             " ".join(rng.choice(words) for _ in range(rng.randint(25, 60))) + "."

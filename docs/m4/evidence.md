@@ -53,3 +53,38 @@ Deviation from the plan (recorded in ADR-015): the mock web is **in-process**
 (`research/mockweb.py`, hosts under the reserved `.forge.test`) instead of pages on the mock
 server, so stub runs need no network and no search key. Checker addition: a fuzzy match must
 keep every number of the quote (found while testing: a one-word change scored ≥ 90).
+
+## P6 — Evidence viewer (2026-12-06)
+
+Tests: `backend/tests/integration/test_api_evidence.py` (4), `frontend/src/pages/evidence.test.tsx`
+(7), `frontend/tests/e2e/research.spec.ts`.
+
+| AC | Evidence | Result |
+|---|---|---|
+| AC-P6.1 | Playwright `research.spec.ts` on the stub run (TC-M4.1, 3, 4): the live log shows "scouts planned", "Scout A started", "N sources read, M claims"; claims grouped by mission; the unverified filter lists red cards with "Not verified: …"; the contradictions tab shows ₹499 and ₹599 side by side with two "View quote" buttons; the scouts tab lists three scouts. API: `test_claims_filters_detail_contradictions_missions` | pass |
+| AC-P6.2 | e2e + Vitest: "View quote" opens the panel, the checked quote is a `<mark>` at the stored offsets, the panel heading takes focus; API test: `snapshot.text[start_char:end_char]` is the quote; an unverified quote is shown but not marked | pass |
+| AC-P6.3 | Lighthouse accessibility **100** on the evidence page (signed in, 27 claims; first run scored 98 for heading order, fixed by making mission headings `h2`). Keyboard: every control is a native button/select; tabs have `role=tab` with `aria-selected`; status is words, not colour alone | pass (claims tab); other tabs scanned by hand |
+| AC-P6.4 | `evidence.test.tsx` (`<img onerror>` in a claim and a quote stays literal, no `<img>`, no `<mark>` for an unverified quote), `test_other_user_and_signed_out` (all five evidence routes 401 signed out, 404 for another user, claim not reachable through another run's URL, PATCH 404), `test_filters_are_allow_listed_and_paged` (unknown status/tier/kind/mission, limit 101, offset −1 → 422) | pass |
+
+Also: research budget shares (`GET/PATCH /runs/{id}/research`, D15/TC-M4.6): editable until research
+starts, then 409 (`test_research_settings_before_and_after_start`).
+
+Note: the first full Playwright run after rebuilding the stack failed once in `sources.spec.ts`
+(M3, unrelated code); it passed alone and in two further full runs (9/9). Cause not found; likely
+the first request after the image rebuild. Logged in the test log.
+
+## P7 — Measurements on 5 dev ideas and the G2 sample (tools ready; external)
+
+| AC | Evidence | Result |
+|---|---|---|
+| AC-P7.1 | `eval/m4/research.py` runs the five dev ideas through the API and writes `eval/m4/runs/<date>-<model>.{md,json}` (claims per mission, verified %, stale %, contradictions, cost, time). Summary logic tested in `test_eval_m4.py`. Real run needs a capable model key and a search key | **external** |
+| AC-P7.2 | same tool: median cost and wall time for size M against US$3 and 15 min; cache hit rate from the worker's `research_done` line | **external** |
+| AC-P7.3 | `eval/m4/claims_sample.py sample/score` + `eval/m4/rate.md`; scoring (share supported, agreement, kappa) tested in `test_eval_m4.py` | **external (two raters)** |
+| AC-P7.4 | gitleaks clean over 59 commits; no recorded fixtures exist yet; INFO logs checked in `test_info_logs_hold_no_page_text_or_quotes` | pass for what exists |
+
+## P8 — Exit
+
+See `exit-review.md`, `test-log.md`, `retro.md`. Final numbers: backend 672 passed, 5 skipped, 95%
+coverage (`research/` 93–100% per module, `api/v1/evidence.py` 100%); frontend 68 passed; Playwright
+9/9; Lighthouse accessibility 100; `make audit` clean (pip-audit, pnpm audit, bandit, licences,
+gitleaks).
