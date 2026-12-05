@@ -104,6 +104,12 @@ services:
   mock-llm:
     profiles: ["e2e"]
     image: forge-backend:local
+    # Same image as the backend, built by its service: never try to pull it from a registry
+    # (a clean CI runner has no local copy until the build step runs).
+    pull_policy: never
+    depends_on:
+      backend:
+        condition: service_started
     command: ["python", "/mock/server.py"]
     volumes: ["./mock-llm:/mock:ro"]
     healthcheck:

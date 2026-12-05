@@ -83,7 +83,7 @@ jobs:
       - name: Trivy (fail on fixable HIGH/CRITICAL)
         run: |
           trivy() { docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v "$PWD:/src:ro" "$TRIVY_IMAGE" "$@"; }
-          opts="--exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress"
+          opts="--exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --secret-config /src/infra/trivy-secret.yaml"
           trivy image $opts forge-backend:scan
           trivy image $opts forge-frontend:scan
           trivy fs $opts --scanners vuln,misconfig /src
