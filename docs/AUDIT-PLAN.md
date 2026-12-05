@@ -188,7 +188,7 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
   (`cached`, `run_sources.cached`); the rate is reported once M4 runs real research. Open: two
   raters (AC-M3.2), real Tavily/Brave/Jina keys.
 
-### M4 — Research agents and evidence store (W8–W11) · ACs: 10 · Status: planned
+### M4 — Research agents and evidence store (W8–W11) · ACs: 10 · Status: plan drafted (2026-12-05)
 - **Audit**: planner, scout agents, claim store, quoted-span citations, parallel agents within
   budget.
 - **Specific checks**:
@@ -198,6 +198,17 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
   - parallel agents respect the budget cap and resume after a crash without duplicate claims;
   - cost per research run recorded against the cap.
 - **Evidence**: `docs/m4/*`, claim-sample rating sheet.
+- **Plan**: `docs/implementation/M4-research-agents-plan.md` (P0–P8, ADR-015). How each check is
+  met:
+  - quote check → AC-P2.2 (100% of claims carry snapshot, paragraphs, quote) and AC-P3.1–P3.3.
+    **Planned deviation D-12:** "word for word" is read as *after normalisation* (whitespace,
+    curly quotes, dashes) with a fuzzy fallback ≥ 90 inside the cited paragraphs, as the roadmap
+    checker specifies; anything below is kept but marked unverified, never cited by M5;
+  - G2 → AC-P7.3 [external] (`eval/m4/claims_sample.py`, `eval/m4/rate.md`);
+  - canaries → AC-P1.4, AC-P2.7, AC-P4.5, AC-P5.4 (canary page in the mock web);
+  - budget and resume → AC-P2.4, AC-P2.5 (≤ 4 concurrent calls), AC-P5.3 (kill and restart, no
+    duplicate claims);
+  - cost per run → `research_missions` spend + `llm_calls`, AC-P7.2 (median < US$3, < 15 min).
 
 ### M5 — Synthesis, research dossier and Gate A (W11–W12) · ACs: 8 · Status: planned
 - **Audit**: dossier written only from verified claims, gap check, recommendation, Gate A
