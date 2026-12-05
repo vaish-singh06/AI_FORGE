@@ -50,6 +50,7 @@ from forge.pipeline.events import emit
 from forge.retrieval.extract import PageText
 from forge.retrieval.pages import PageOutcome
 from forge.retrieval.text import normalise, sha256_text, word_count
+from forge.retrieval.tiers import load_tiers
 
 log = get_logger("forge.retrieval.store")
 
@@ -214,8 +215,8 @@ class SourceOutcome:
 TierFn = Callable[[str], tuple[str, str]]
 
 
-def _no_tier(_url: str) -> tuple[str, str]:
-    return "T4", ""
+def _default_tiers(url: str) -> tuple[str, str]:
+    return load_tiers().classify(url)
 
 
 class RunRetriever:
@@ -228,7 +229,7 @@ class RunRetriever:
         run_id: uuid.UUID,
         pages: PageSource,
         *,
-        tier_for: TierFn = _no_tier,
+        tier_for: TierFn = _default_tiers,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self.db = db

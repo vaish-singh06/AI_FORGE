@@ -112,6 +112,8 @@ class Settings(BaseSettings):
     search_timeout_s: float = Field(default=10.0, gt=0, le=30)
     #: Pages a new run may fetch from the web (cache hits do not count).
     fetch_budget_default: int = Field(default=150, ge=0, le=1000)
+    #: Source tiers (P4). Read-only config, validated at start-up; no API changes it.
+    source_tiers_file: Path = BACKEND_DIR / "config" / "source_tiers.yaml"
 
     @field_validator(
         "cors_allowed_origins",

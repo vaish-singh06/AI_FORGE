@@ -26,6 +26,7 @@ from forge.pipeline import clarify, service
 from forge.pipeline.events import emit
 from forge.pipeline.states import RunState
 from forge.retrieval.store import purge_unlinked
+from forge.retrieval.tiers import load_tiers
 from forge.worker import jobs
 from forge.worker.jobs import ClaimedJob
 
@@ -57,6 +58,7 @@ class Worker:
         self.settings = settings
         self.worker_id = worker_id or default_worker_id()
         self.gateway = gateway
+        self.tiers = load_tiers(settings.source_tiers_file)  # fail fast, like the API
         self._stop = asyncio.Event()
 
     def stop(self) -> None:

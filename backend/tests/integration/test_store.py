@@ -418,3 +418,23 @@ async def test_socket_guard_catches_real_network(no_sockets: list[Any]) -> None:
         async with httpx.AsyncClient() as client:
             await client.get("https://93.184.216.34/", timeout=2)
     assert no_sockets, "guard did not see the connection attempt"
+
+
+async def test_tier_and_rule_are_stored_with_each_source(session_factory: F) -> None:  # AC-P4.1
+    run = await new_run(session_factory)
+    async with session_factory() as s, s.begin():
+        r = RunRetriever(s, run.id, live(Site()))
+        await r.get_many(
+            [
+                "https://docs.python.org/3/",
+                "https://github.com/a/b/issues/1",
+                "https://docs.python.org.evil.example/",
+            ]
+        )
+    async with session_factory() as s:
+        got = {x.url: (x.tier, x.tier_rule) for x in await s.scalars(select(Source))}
+    assert got == {
+        "https://docs.python.org/3/": ("T1", "exact:docs.python.org"),
+        "https://github.com/a/b/issues/1": ("T3", "path:github.com/*/*/issues"),
+        "https://docs.python.org.evil.example/": ("T4", "default"),
+    }

@@ -19,6 +19,7 @@ from forge.api.deps import DB
 from forge.api.schemas import ResponseModel
 from forge.auth.deps import NOT_FOUND, CurrentUser, owned_run
 from forge.models.evidence import RunSource, Snapshot, SnapshotParagraph, Source
+from forge.retrieval.tiers import is_evidence
 
 router = APIRouter(prefix="/runs", tags=["sources"])
 SnapshotId = Annotated[str, Path(pattern=r"^[0-9a-f]{64}$")]
@@ -40,6 +41,8 @@ class SourceOut(ResponseModel):
     snapshot_id: str | None
     word_count: int | None
     cached: bool
+    #: Counts as evidence for M4: usable text and not T4 (ADR-014 D14).
+    evidence: bool
 
 
 class ParagraphOut(ResponseModel):
@@ -87,6 +90,7 @@ async def _sources(
             snapshot_id=source.snapshot_id,
             word_count=words,
             cached=cached,
+            evidence=is_evidence(source.tier, source.status),
         )
         for source, cached, words in rows
     ]

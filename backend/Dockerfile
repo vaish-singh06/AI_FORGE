@@ -31,7 +31,8 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     APP_ENV=production \
-    GIT_SHA=${GIT_SHA}
+    GIT_SHA=${GIT_SHA} \
+    SOURCE_TIERS_FILE=/app/config/source_tiers.yaml
 
 # Apply OS security fixes released after the base image was built.
 RUN apt-get update \
@@ -45,6 +46,8 @@ WORKDIR /app
 COPY --from=builder --chown=root:root /opt/venv /opt/venv
 COPY --chown=root:root alembic.ini ./
 COPY --chown=root:root migrations ./migrations
+# Read-only configuration (owned by root, not writable by the app user).
+COPY --chown=root:root config ./config
 
 USER 10001:10001
 EXPOSE 8000

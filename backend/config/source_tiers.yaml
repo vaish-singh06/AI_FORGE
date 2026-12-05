@@ -1,0 +1,261 @@
+# Source tiers (ADR-014 D14). Read-only configuration: loaded and validated at start-up; there is
+# no API to change it. Edit by pull request.
+#
+# How a page gets its tier (first match wins; the matching rule is stored as `tier_rule`):
+#   1. paths:  a host plus a path prefix ("*" matches one path segment)
+#   2. exact:  the host itself ("www." is ignored). Subdomains do NOT inherit: list them.
+#   3. suffix: the host ends with the suffix at a label boundary ("*.gov" matches "nasa.gov"
+#              and "data.nasa.gov", never "notgov" or "gov.evil.com")
+#   4. otherwise T4 (unknown). T4 is excluded from evidence by default.
+#
+# T1  official docs, standards, government, vendor pricing, peer-reviewed research
+# T2  established tech media, engineering blogs, package registries, active code hosts
+# T3  forums, Q&A, personal blogs, user-generated platforms
+# T4  content farms, SEO listicles, unknown
+
+version: 1
+
+exact:
+  T1:
+    # standards and specifications
+    - w3.org
+    - whatwg.org
+    - ietf.org
+    - datatracker.ietf.org
+    - rfc-editor.org
+    - iso.org
+    - ecma-international.org
+    - unicode.org
+    - owasp.org
+    - nist.gov
+    - csrc.nist.gov
+    - schema.org
+    - json-schema.org
+    - spec.openapis.org
+    - semver.org
+    - oauth.net
+    - openid.net
+    # language and framework documentation
+    - docs.python.org
+    - peps.python.org
+    - developer.mozilla.org
+    - nodejs.org
+    - typescriptlang.org
+    - react.dev
+    - vuejs.org
+    - angular.dev
+    - svelte.dev
+    - nextjs.org
+    - vitejs.dev
+    - fastapi.tiangolo.com
+    - docs.djangoproject.com
+    - flask.palletsprojects.com
+    - docs.sqlalchemy.org
+    - docs.pydantic.dev
+    - postgresql.org
+    - dev.mysql.com
+    - sqlite.org
+    - redis.io
+    - mongodb.com
+    - docs.docker.com
+    - kubernetes.io
+    - go.dev
+    - doc.rust-lang.org
+    - rust-lang.org
+    - kotlinlang.org
+    - docs.oracle.com
+    - learn.microsoft.com
+    - developer.apple.com
+    - developer.android.com
+    - docs.github.com
+    - docs.gitlab.com
+    - git-scm.com
+    - tailwindcss.com
+    - playwright.dev
+    - vitest.dev
+    - pytest.org
+    - docs.pytest.org
+    - nginx.org
+    - httpd.apache.org
+    - letsencrypt.org
+    # cloud and vendor documentation
+    - docs.aws.amazon.com
+    - aws.amazon.com
+    - cloud.google.com
+    - azure.microsoft.com
+    - developers.cloudflare.com
+    - docs.stripe.com
+    - stripe.com
+    - docs.anthropic.com
+    - platform.openai.com
+    - ai.google.dev
+    - docs.mistral.ai
+    - docs.tavily.com
+    - api-dashboard.search.brave.com
+    - supabase.com
+    - firebase.google.com
+    - vercel.com
+    - netlify.com
+    - heroku.com
+    - digitalocean.com
+    - twilio.com
+    - razorpay.com
+    - paypal.com
+    # research and statistics
+    - arxiv.org
+    - acm.org
+    - dl.acm.org
+    - ieeexplore.ieee.org
+    - nature.com
+    - science.org
+    - pubmed.ncbi.nlm.nih.gov
+    - ncbi.nlm.nih.gov
+    - scholar.archive.org
+    - semanticscholar.org
+    - usenix.org
+    - data.worldbank.org
+    - worldbank.org
+    - oecd.org
+    - imf.org
+    - un.org
+    - who.int
+    - europa.eu
+    - eur-lex.europa.eu
+    - gdpr.eu
+    - rbi.org.in
+    - meity.gov.in
+    - india.gov.in
+  T2:
+    # code hosts and package registries
+    - github.com
+    - gitlab.com
+    - codeberg.org
+    - pypi.org
+    - npmjs.com
+    - crates.io
+    - pkg.go.dev
+    - rubygems.org
+    - packagist.org
+    - hub.docker.com
+    # established tech media
+    - arstechnica.com
+    - theverge.com
+    - wired.com
+    - techcrunch.com
+    - zdnet.com
+    - theregister.com
+    - infoq.com
+    - lwn.net
+    - thenewstack.io
+    - venturebeat.com
+    - technologyreview.com
+    - spectrum.ieee.org
+    - bloomberg.com
+    - reuters.com
+    - ft.com
+    - economist.com
+    - wsj.com
+    - nytimes.com
+    - theguardian.com
+    - bbc.com
+    - bbc.co.uk
+    - economictimes.indiatimes.com
+    - livemint.com
+    - thehindu.com
+    - inc42.com
+    - yourstory.com
+    # engineering blogs and industry research
+    - martinfowler.com
+    - stackoverflow.blog
+    - github.blog
+    - engineering.fb.com
+    - netflixtechblog.com
+    - blog.cloudflare.com
+    - research.google
+    - ai.meta.com
+    - openai.com
+    - anthropic.com
+    - huggingface.co
+    - thoughtworks.com
+    - stackshare.io
+    - survey.stackoverflow.co
+    - gartner.com
+    - forrester.com
+    - statista.com
+    - crunchbase.com
+    - producthunt.com
+    - g2.com
+    - capterra.com
+    - wikipedia.org
+    - en.wikipedia.org
+  T3:
+    - stackoverflow.com
+    - superuser.com
+    - serverfault.com
+    - news.ycombinator.com
+    - reddit.com
+    - old.reddit.com
+    - lobste.rs
+    - dev.to
+    - hashnode.com
+    - medium.com
+    - substack.com
+    - quora.com
+    - discourse.org
+    - indiehackers.com
+    - twitter.com
+    - x.com
+    - linkedin.com
+    - youtube.com
+    - stackexchange.com
+  T4:
+    # known content farms and SEO list sites (excluded from evidence by default)
+    - ezinearticles.com
+    - hubpages.com
+    - answers.com
+    - ehow.com
+
+suffix:
+  T1:
+    - "*.gov"
+    - "*.gov.in"
+    - "*.gov.uk"
+    - "*.nic.in"
+    - "*.edu"
+    - "*.ac.in"
+    - "*.ac.uk"
+    - "*.mil"
+    - "*.int"
+  T2:
+    - "*.readthedocs.io"
+    - "*.python.org"
+    - "*.apache.org"
+    - "*.mozilla.org"
+    - "*.wikipedia.org"
+  T3:
+    - "*.stackexchange.com"
+    - "*.medium.com"
+    - "*.substack.com"
+    - "*.blogspot.com"
+    - "*.wordpress.com"
+    - "*.github.io"
+    - "*.hashnode.dev"
+    - "*.reddit.com"
+
+paths:
+  # Vendor pricing pages are primary sources for prices (roadmap: "vendor pricing" = T1).
+  - {host: github.com, path: /pricing, tier: T1}
+  - {host: gitlab.com, path: /pricing, tier: T1}
+  - {host: stripe.com, path: /pricing, tier: T1}
+  - {host: vercel.com, path: /pricing, tier: T1}
+  - {host: netlify.com, path: /pricing, tier: T1}
+  - {host: supabase.com, path: /pricing, tier: T1}
+  - {host: openai.com, path: /api/pricing, tier: T1}
+  - {host: anthropic.com, path: /pricing, tier: T1}
+  - {host: github.com, path: /*/*/issues, tier: T3}
+  - {host: github.com, path: /*/*/discussions, tier: T3}
+  - {host: github.com, path: /orgs/*/discussions, tier: T3}
+  - {host: aws.amazon.com, path: /blogs, tier: T2}
+  - {host: aws.amazon.com, path: /pricing, tier: T1}
+  - {host: cloud.google.com, path: /blog, tier: T2}
+  - {host: medium.com, path: /netflix-techblog, tier: T2}

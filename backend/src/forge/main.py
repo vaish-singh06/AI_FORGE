@@ -25,6 +25,7 @@ from forge.core.middleware import (
 from forge.db.session import create_engine, create_session_factory
 from forge.gateway.providers import make_adapters
 from forge.intake.inputs import UPLOAD_BODY_MAX_BYTES
+from forge.retrieval.tiers import load_tiers
 
 API_PREFIX = "/api/v1"
 UPLOAD_PATH = re.compile(rf"{API_PREFIX}/runs/[0-9a-fA-F-]{{36}}/inputs/files")
@@ -49,11 +50,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, json_logs=settings.app_env != "local")
     log = get_logger("forge.app")
+    tiers = load_tiers(settings.source_tiers_file)  # invalid file → start-up stops (AC-P4.2)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.engine = create_engine(settings)
         app.state.session_factory = create_session_factory(app.state.engine)
+        app.state.tiers = tiers
         log.info("startup", env=settings.app_env.value, version=settings.app_version)
         try:
             yield
