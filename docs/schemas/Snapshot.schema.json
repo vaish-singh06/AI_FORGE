@@ -1,0 +1,148 @@
+{
+  "$id": "https://forge.local/schemas/Snapshot.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A fetched page as M4 sees it. ``id`` is the SHA-256 of ``text`` (AC-M3.4).",
+  "properties": {
+    "author": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Author"
+    },
+    "date_source": {
+      "default": "unknown",
+      "enum": [
+        "json_ld",
+        "meta",
+        "time_tag",
+        "htmldate",
+        "unknown"
+      ],
+      "title": "Date Source",
+      "type": "string"
+    },
+    "extractor": {
+      "maxLength": 30,
+      "minLength": 1,
+      "title": "Extractor",
+      "type": "string"
+    },
+    "fetched_at": {
+      "format": "date-time",
+      "title": "Fetched At",
+      "type": "string"
+    },
+    "final_url": {
+      "anyOf": [
+        {
+          "maxLength": 2048,
+          "minLength": 8,
+          "pattern": "^https?://",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Final Url"
+    },
+    "http_status": {
+      "anyOf": [
+        {
+          "maximum": 599,
+          "minimum": 100,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Http Status"
+    },
+    "id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "text": {
+      "maxLength": 2000000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "tier": {
+      "enum": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "title": "Tier",
+      "type": "string"
+    },
+    "tier_rule": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Tier Rule",
+      "type": "string"
+    },
+    "title": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Title",
+      "type": "string"
+    },
+    "url": {
+      "maxLength": 2048,
+      "minLength": 8,
+      "pattern": "^https?://",
+      "title": "Url",
+      "type": "string"
+    },
+    "word_count": {
+      "minimum": 0,
+      "title": "Word Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "url",
+    "fetched_at",
+    "text",
+    "word_count",
+    "tier",
+    "extractor"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}

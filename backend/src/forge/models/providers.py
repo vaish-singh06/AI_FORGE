@@ -13,16 +13,21 @@ from sqlalchemy.orm import Mapped, mapped_column
 from forge.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from forge.models._types import fk, one_of
 
+#: What a credential is for: a model provider (ADR-012), a search API or a page renderer (M3).
+CREDENTIAL_KINDS = ["model", "search", "extract"]
+
 
 class ProviderCredential(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "provider_credentials"
     __table_args__ = (
         UniqueConstraint("user_id", "label", name="uq_provider_credentials_user_label"),
         one_of("status", ["valid", "invalid"], name="status_valid"),
+        one_of("kind", CREDENTIAL_KINDS, name="kind_valid"),
     )
 
     user_id: Mapped[uuid.UUID] = fk("users.id")
     provider: Mapped[str] = mapped_column(String(30), nullable=False)
+    kind: Mapped[str] = mapped_column(String(10), nullable=False, server_default="model")
     label: Mapped[str] = mapped_column(String(80), nullable=False)
     base_url: Mapped[str | None] = mapped_column(String(300))
     #: AES-256-GCM ciphertext bound to (user_id, provider). NULL for keyless local providers.

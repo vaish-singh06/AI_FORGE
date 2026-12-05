@@ -80,15 +80,17 @@ frontend/src/pages/  SourcesPage (snapshot list, text view, search console)
 eval/m3/          extraction.py (runs the 30 pages, writes a rating sheet), rate.md
 ```
 
-**Migration 0007:** `sources` gets `normalised_url`, `final_url`, `author`, `published_at`,
-`date_source`, `tier` (CHECK T1–T4; old values mapped `primary→T1`, `secondary→T2`,
-`community→T3`, `unknown→T4`), `tier_rule`, `status` (`ok` · `unavailable` · `refused`),
-`reason`. `snapshots` gets text-hash primary key semantics (`content_sha256` unique, the ID used in
-citations), `word_count`, `extractor`, `title`; new `run_snapshots` link table (run, snapshot,
-source, cached flag) so a snapshot can serve several runs; new `snapshot_paragraphs`;
-`search_calls`; `provider_credentials.kind`; `runs.fetch_budget` (default 150) and
-`runs.fetches_used`. New event types `search_done`, `fetch_refused`, `budget_exhausted`, with a
-downgrade test on a database holding M3 rows.
+**Migration 0007 (as built in P0):** the M1 placeholders `sources`, `snapshots`, `claim_sources`
+(never written) are rebuilt. `snapshots` is keyed by the text's SHA-256 (CHECK hex-64) with
+`snapshot_paragraphs`; `sources` becomes a **shared cache of public fetches** (no `run_id`):
+normalised URL, final URL, status `ok`/`unavailable` + reason, title, author, `published_at` +
+`date_source`, extractor, tier `T1`–`T4` + `tier_rule`, snapshot; `run_sources` links a run to a
+source (unique per run and normalised URL, `cached` flag); `claim_sources` points at a snapshot SHA
+and paragraph; `search_calls` (query stored as a hash only); `runs.fetch_budget` (150, 0–1000) and
+`fetches_used`; `provider_credentials.kind`; events `source_added`, `fetch_refused`,
+`budget_exhausted`. Sources and snapshots no run links to are purged after the 7-day window (P3),
+so a deleted run's pages are gone within a week. A downgrade test runs on a database holding M3
+rows, and a new test proves the ORM models and the migrations agree.
 
 ## 4. Phases
 

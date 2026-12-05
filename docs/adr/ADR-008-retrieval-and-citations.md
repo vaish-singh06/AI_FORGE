@@ -3,6 +3,9 @@
 - **Status:** Proposed (roadmap decision D3; evidence from the M0 citation spike)
 - **Date:** 2026-12-05
 
+> **Amended by ADR-014 (M3):** citations are verified in FORGE's code against stored paragraphs,
+> so any model works (ADR-012). Claude's citations API is an optional optimisation.
+
 ## Context
 FORGE must bind each claim to the exact source text that supports it, and evaluation runs
 must be repeatable.

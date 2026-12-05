@@ -18,6 +18,7 @@ EXPECTED_TABLES = {
     "artifacts", "artifact_versions", "sources", "snapshots", "claims", "claim_sources",
     "contradictions", "gate_decisions", "plans", "phases", "acceptance_criteria",
     "service_requirements", "exports", "llm_calls", "provider_credentials", "run_inputs",
+    "snapshot_paragraphs", "run_sources", "search_calls",
 }  # fmt: skip
 
 

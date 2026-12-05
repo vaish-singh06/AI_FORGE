@@ -1,7 +1,16 @@
 """ORM models. Importing this package registers every table on ``Base.metadata``."""
 
 from forge.models.artifacts import Artifact, ArtifactVersion
-from forge.models.evidence import Claim, ClaimSource, Contradiction, Snapshot, Source
+from forge.models.evidence import (
+    Claim,
+    ClaimSource,
+    Contradiction,
+    RunSource,
+    SearchCall,
+    Snapshot,
+    SnapshotParagraph,
+    Source,
+)
 from forge.models.gates import GateDecision
 from forge.models.inputs import RunInput
 from forge.models.llm import LLMCall
@@ -29,9 +38,12 @@ __all__ = [
     "Run",
     "RunEvent",
     "RunInput",
+    "RunSource",
+    "SearchCall",
     "ServiceRequirement",
     "Session",
     "Snapshot",
+    "SnapshotParagraph",
     "Source",
     "User",
 ]

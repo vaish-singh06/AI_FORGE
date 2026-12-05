@@ -33,15 +33,19 @@ erDiagram
 |---|---|---|
 | `users`, `sessions`, `login_attempts` | Accounts, server-side sessions, throttling | email unique case-insensitively; only token hashes stored |
 | `projects` | One idea owned by one user | ownership root for authorisation |
-| `runs` | One pipeline execution | `state` (CHECK, incl. M2 `AwaitingAnswers`/`Briefing`/`AwaitingBrief`), `resume_state`, `paused_reason` (`budget`/`user`/`error`/`idle`), `last_user_activity_at` (idle pause, M2), `size_override` (S/M/L, the user's size, M2), `auto_confirm_brief` ("Skip all" confirms the brief when built, M2), `cost_usd`/`cost_cap_usd` NUMERIC, `version` |
+| `runs` | One pipeline execution | `state` (CHECK, incl. M2 `AwaitingAnswers`/`Briefing`/`AwaitingBrief`), `resume_state`, `paused_reason` (`budget`/`user`/`error`/`idle`), `last_user_activity_at` (idle pause, M2), `size_override` (S/M/L, the user's size, M2), `auto_confirm_brief` ("Skip all" confirms the brief when built, M2), `fetch_budget` (default 150, 0–1000) / `fetches_used` (M3), `cost_usd`/`cost_cap_usd` NUMERIC, `version` |
 | `run_inputs` | What the user gave for the idea (M2, ADR-013) | kind `text`/`link`/`file`, name, URL, media type, size, SHA-256, **extracted text only** (raw files are not kept), status `ready`/`refused`, error, truncated flag. Reached only through its run (FK cascade) |
 | `run_events` | Append-only log streamed over SSE | bigint identity id = total order, `Last-Event-ID` |
 | `jobs` | Worker queue | partial unique index: one queued/running job per run+stage |
 | `artifacts` → `artifact_versions` | Stage outputs | versions immutable JSONB + `schema_version` + SHA-256 |
 | `gate_decisions` | Human approvals | leaving a gate state requires a row |
-| `sources`, `snapshots`, `claims`, `claim_sources`, `contradictions` | Evidence store (M3–M5) | citations point into stored snapshot text |
+| `snapshots` → `snapshot_paragraphs` | Clean page text (M3, ADR-014) | `id` = SHA-256 of `text` (CHECK hex-64), `word_count`; paragraphs `(snapshot_id, n)` with char offsets: what citations point to (`<sha>#p7`) |
+| `sources` | One fetch of a public page: a **shared cache**, not owned by a run (M3) | URL, `normalised_url`, final URL, `fetched_at`, status `ok`/`unavailable` + reason, title, author, `published_at` + `date_source` (or `unknown`), extractor, tier `T1`–`T4` + matching rule, snapshot. Reused for 7 days. Never holds uploads or M2 inputs |
+| `run_sources` | A run uses a source (M3) | unique `(run_id, normalised_url)`: one fetch per URL per run; `cached` flag. A user reaches sources and snapshots only through their own runs |
+| `search_calls` | Search cost ledger (M3) | user, run (optional), provider, **query hash only**, result count, latency, cost, ok, fallback reason |
+| `claims`, `claim_sources`, `contradictions` | Evidence store (M4–M5) | `claim_sources.snapshot_id` (SHA) + `paragraph` + cited text |
 | `plans`, `phases`, `acceptance_criteria`, `service_requirements`, `exports` | Plan structure and export (M8–M10) | |
 | `llm_calls` | Every gateway call | provider, model, tokens, cost, latency, stop reason, mode, outcome |
-| `provider_credentials` | A user's own provider key (ADR-012) | provider, label, base URL, AES-GCM key ciphertext, last-4 hint, status, model list. `runs` snapshot `provider`, `model` and prices |
+| `provider_credentials` | A user's own provider key (ADR-012) | `kind` (`model`/`search`/`extract`, M3), provider, label, base URL, AES-GCM key ciphertext, last-4 hint, status, model list. `runs` snapshot `provider`, `model` and prices |
 
 Deleting a project cascades to everything under it (M11 delete-project feature).

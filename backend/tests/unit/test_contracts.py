@@ -105,7 +105,8 @@ def test_committed_schemas_are_up_to_date(tmp_path: Path) -> None:  # AC-P2.2 / 
     fresh = {p.name: p.read_text() for p in export_schemas(tmp_path)}
     committed = {p.name: p.read_text() for p in DEFAULT_DIR.glob("*.schema.json")}
     assert fresh == committed, "run: make schemas"
-    assert len(fresh) == len(CONTRACTS_BY_KIND) == len(STAGE_CONTRACTS) + 1  # + legacy
+    assert len(CONTRACTS_BY_KIND) == len(STAGE_CONTRACTS) + 1  # + legacy
+    assert len(fresh) == len(CONTRACTS_BY_KIND) + 3  # + M3 SearchResult, Snapshot, Paragraph
     for text in fresh.values():
         schema = json.loads(text)
         assert schema["properties"]["schema_version"]["const"] in {"0.1", "1.0"}

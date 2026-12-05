@@ -1,0 +1,64 @@
+{
+  "$id": "https://forge.local/schemas/SearchResult.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "maxLength": 30,
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At"
+    },
+    "rank": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Rank",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "snippet": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Snippet",
+      "type": "string"
+    },
+    "title": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Title",
+      "type": "string"
+    },
+    "url": {
+      "maxLength": 2048,
+      "minLength": 8,
+      "pattern": "^https?://",
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url",
+    "provider",
+    "rank"
+  ],
+  "title": "SearchResult",
+  "type": "object"
+}

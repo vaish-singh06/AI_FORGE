@@ -192,3 +192,104 @@ def test_0005_downgrade_with_size_override(migrated: str) -> None:  # M2 P3
     finally:
         command.upgrade(cfg, "head")
         asyncio.run(_exec(migrated, "DELETE FROM users WHERE email = 'size@example.com'"))
+
+
+def test_0007_downgrade_with_m3_rows(migrated: str) -> None:  # AC-P0.2 (M3)
+    """0007 down with snapshots, sources, links, search calls and M3 events, then up again."""
+    cfg = alembic_config(migrated)
+    asyncio.run(
+        _exec(
+            migrated,
+            "INSERT INTO users (email, display_name, password_hash)"
+            " VALUES ('ret@example.com', 'R', 'x')",
+            "INSERT INTO projects (owner_id, title, idea_text)"
+            " SELECT id, 'RT', 'idea' FROM users WHERE email = 'ret@example.com'",
+            "INSERT INTO runs (project_id, state, cost_cap_usd, fetch_budget, fetches_used)"
+            " SELECT id, 'Researching', 1, 3, 1 FROM projects WHERE title = 'RT'",
+            "INSERT INTO snapshots (id, text, word_count)"
+            " VALUES (repeat('a', 64), 'hello world', 2)",
+            "INSERT INTO snapshot_paragraphs (snapshot_id, n, text, char_start, char_end)"
+            " VALUES (repeat('a', 64), 1, 'hello world', 0, 11)",
+            "INSERT INTO sources (url, normalised_url, fetched_at, status, tier, snapshot_id)"
+            " VALUES ('https://a.example/', 'https://a.example/', now(), 'ok', 'T2',"
+            " repeat('a', 64))",
+            "INSERT INTO run_sources (run_id, source_id, normalised_url)"
+            " SELECT r.id, s.id, s.normalised_url FROM runs r, sources s"
+            " WHERE r.fetch_budget = 3",
+            "INSERT INTO search_calls (user_id, provider, query_sha256, ok)"
+            " SELECT id, 'mock', repeat('a', 64), true FROM users WHERE email = 'ret@example.com'",
+            "INSERT INTO provider_credentials (user_id, provider, kind, label)"
+            " SELECT id, 'tavily', 'search', 'S' FROM users WHERE email = 'ret@example.com'",
+            "INSERT INTO run_events (run_id, type, message)"
+            " SELECT id, 'budget_exhausted', 'x' FROM runs WHERE fetch_budget = 3",
+        )
+    )
+    try:
+        command.downgrade(cfg, "0006_auto_confirm_brief")
+        (events, creds) = asyncio.run(
+            _exec(
+                migrated,
+                "SELECT count(*) AS n FROM run_events WHERE type = 'budget_exhausted'",
+                "SELECT count(*) AS n FROM provider_credentials WHERE provider = 'tavily'",
+            )
+        )
+        assert events[0]["n"] == 0 and creds[0]["n"] == 0
+        command.upgrade(cfg, "head")
+        assert asyncio.run(_current_revision(migrated)) == _head()
+    finally:
+        command.upgrade(cfg, "head")
+        asyncio.run(
+            _exec(
+                migrated,
+                "DELETE FROM users WHERE email = 'ret@example.com'",
+                "DELETE FROM sources",
+                "DELETE FROM snapshots",
+            )
+        )
+
+
+def test_models_match_migrations(migrated: str) -> None:  # M3 P0: no drift between ORM and DB
+    """Alembic's autogenerate finds nothing to change: the models and migrations agree."""
+    from alembic.autogenerate import compare_metadata
+    from alembic.migration import MigrationContext
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    import forge.models  # noqa: F401  registers every table
+    from forge.db.base import Base
+
+    def _diff(conn: Any) -> list[Any]:
+        ctx = MigrationContext.configure(conn, opts={"compare_type": True})
+        return list(compare_metadata(ctx, Base.metadata))
+
+    async def _run() -> list[Any]:
+        url = migrated.split("://", 1)[1]
+        engine = create_async_engine(f"postgresql+asyncpg://{url}")
+        try:
+            async with engine.connect() as conn:
+                return await conn.run_sync(_diff)
+        finally:
+            await engine.dispose()
+
+    diff = asyncio.run(_run())
+    assert diff == [], diff
+
+
+@pytest.mark.asyncio
+async def test_app_role_rights_on_m3_tables(migrated: str, app_db_url: str) -> None:  # AC-P0.3
+    """The app role can read and write the retrieval tables but not change or drop them."""
+    app = await asyncpg.connect(_plain(app_db_url))
+    try:
+        for table in ("snapshots", "snapshot_paragraphs", "sources", "run_sources", "search_calls"):
+            await app.fetchval(f"SELECT count(*) FROM {table}")  # noqa: S608 - fixed names
+            privs = await app.fetchval(
+                "SELECT has_table_privilege(current_user, $1, 'INSERT, UPDATE, DELETE')", table
+            )
+            assert privs is True, table
+        with pytest.raises(asyncpg.InsufficientPrivilegeError):
+            await app.execute("ALTER TABLE snapshots ADD COLUMN x int")
+        with pytest.raises(asyncpg.CheckViolationError):
+            await app.execute(
+                "INSERT INTO snapshots (id, text, word_count) VALUES ('nothex', 'x', 1)"
+            )
+    finally:
+        await app.close()

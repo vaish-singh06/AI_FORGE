@@ -10,6 +10,7 @@ from typing import Any
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     DateTime,
     Identity,
     Index,
@@ -62,6 +63,9 @@ EVENT_TYPES = [
     "brief_edited",
     "brief_confirmed",
     "size_changed",
+    "source_added",
+    "fetch_refused",
+    "budget_exhausted",
 ]
 
 
@@ -80,6 +84,8 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         one_of("resume_state", RUN_STATES, name="resume_state_valid"),
         one_of("paused_reason", ["budget", "user", "error", "idle"], name="paused_reason_valid"),
         one_of("size_override", ["S", "M", "L"], name="size_override_valid"),
+        CheckConstraint("fetch_budget BETWEEN 0 AND 1000", name="fetch_budget_range"),
+        CheckConstraint("fetches_used >= 0", name="fetches_used_nonnegative"),
         Index("ix_runs_project_created", "project_id", "created_at"),
     )
 
@@ -109,6 +115,9 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     auto_confirm_brief: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=false()
     )
+    #: Pages this run may fetch from the web (M3, ADR-014 D5); cache hits do not count.
+    fetch_budget: Mapped[int] = mapped_column(Integer, nullable=False, server_default="150")
+    fetches_used: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     #: Optimistic-lock counter, incremented on every state change.
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
 
