@@ -169,7 +169,7 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
 - **Evidence**: `docs/m2/evidence.md`, `eval/m2/runs/`, `test-log.md` and `retro.md` (to be written
   at exit).
 
-### M3 — Retrieval layer (W7–W8) · ACs: 8 · Status: **plan written** (`docs/implementation/M3-retrieval-layer-plan.md`, draft for review)
+### M3 — Retrieval layer (W7–W8) · ACs: 8 · Status: **built, exit review done** (`docs/m3/exit-review.md`); AC-M3.2 (two raters) and real-key runs open
 - **Audit**: search over ≥ 2 providers with fallback, page extraction, cache, stable source IDs,
   snapshot storage.
 - **Specific checks**:
@@ -180,6 +180,13 @@ Each section lists: what to audit, the ACs to check, specific checks beyond the 
   - provider keys follow the bring-your-own-key rules (encrypted, never logged);
   - extracted HTML can't run scripts in the UI (sanitised rendering).
 - **Evidence**: `docs/m3/*`; a cache-hit rate and fallback test log.
+- **Result (2026-12-05)**: SSRF/redirects via the M2 fetcher plus pinned transport for provider,
+  search and renderer calls (T13 closed); robots.txt (RFC 9309), ≤ 4 per host, search retries with
+  backoff, fetch budget; hash check on every stored snapshot (DB constraint + tests); fallback by
+  fault injection (503, 429, 401, timeout, empty, bad JSON) and live; keys encrypted, never logged
+  (INFO capture proven); snapshot text rendered as text only. Cache hits are visible per source
+  (`cached`, `run_sources.cached`); the rate is reported once M4 runs real research. Open: two
+  raters (AC-M3.2), real Tavily/Brave/Jina keys.
 
 ### M4 — Research agents and evidence store (W8–W11) · ACs: 10 · Status: planned
 - **Audit**: planner, scout agents, claim store, quoted-span citations, parallel agents within
@@ -282,7 +289,7 @@ milestone gets a full plan when it starts; these are the minimum checks.
 | M0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | M1 | ✅ | ✅ | ✅ | ✅ | ✅ | pending team review |
 | M2 | ✅ | P0–P6 ✅ | logged; real-model TCs fail (model) | ✅ updated | ✅ (open items listed) | waits for raters + review |
-| M3 | ✅ draft | — | — | — | — | — |
+| M3 | ✅ | P0–P7 ✅ (AC-P6.2 external) | TC-M3.1–7 logged (mock + 2 real pages); real keys open | ✅ T15–T19, T13 closed | ✅ (open items listed) | waits for raters + review |
 | M4–M14 | — | — | — | — | — | — |
 | F1–F10 | — | — | — | — | — | — |
 
@@ -302,3 +309,8 @@ Each is a recorded decision, not a hidden change. New deviations are added here 
 | D-4 | Stage order as listed in one roadmap section | The other section's order; the mismatch is known | Resolve in the next roadmap revision |
 | D-5 | Using a coding-agent subscription for automated runs (Part B) | Possible conflict with the provider's terms | Must be resolved before F1/F7 (legal check) |
 | D-6 | Roadmap citations | Not all verified yet | Check every one before the report (M14) |
+| D-7 | M3: "30 saved pages" for extraction | 30 synthetic pages modelled on real page types (generator committed); two real pages fetched live in TC-M3.3 | Avoids redistributing third-party pages; M3 exit review |
+| D-8 | M3 ADR "ADR-005 (retrieval design)" | ADR-014 (ADR-005 is API conventions here) | ADR-014 |
+| D-9 | M3 citations via one vendor's API (ADR-008) | Quotes verified in code against stored paragraphs, any model | ADR-008 amended by ADR-014 |
+| D-10 | M3 plan: snapshots deleted with the run | Run links deleted with the run; the shared public page text after 7 days unused | M3 exit review (D17) |
+| D-11 | M3 plan: renderer "Jina Reader or Firecrawl" | Jina Reader only | M3 exit review |

@@ -12,6 +12,7 @@ import pytest
 from forge.retrieval.extract import PageText
 from forge.retrieval.pages import PageOutcome
 from forge.retrieval.store import (
+    MAX_PARAGRAPH,
     BadURLError,
     Recording,
     ReplayPages,
@@ -49,11 +50,14 @@ def test_bad_urls_are_rejected(url: str) -> None:
 
 
 def _random_text(rng: random.Random) -> str:
-    words = ["invoice", "tool", "free", "café", "naïve", "表", "export", "tax", "-", "*"]
+    words = ["invoice", "tool", "free", "café", "naïve", "表", "export", "tax.", "-", "*", "end!"]
     paras = []
     for _ in range(rng.randint(1, 12)):
         lines = [
-            " ".join(rng.choice(words) for _ in range(rng.randint(1, 25)))
+            ("## Heading " if rng.random() < 0.15 else "")
+            + " ".join(
+                rng.choice(words) for _ in range(rng.randint(1, 25 if rng.random() < 0.8 else 400))
+            )
             for _ in range(rng.randint(1, 3))
         ]
         paras.append("\n".join(lines) + " " * rng.randint(0, 2))
@@ -72,8 +76,11 @@ def test_paragraphs_cover_text_exactly_property() -> None:  # AC-P3.4
         for a, b in itertools.pairwise(paras):
             assert a.char_end == b.char_start  # no gap, no overlap
         for p in paras:
-            assert text[p.char_start : p.char_end].rstrip("\n") == p.text and p.text.strip()
+            assert text[p.char_start : p.char_end].rstrip() == p.text and p.text.strip()
             assert "\n\n" not in p.text
+            assert len(p.text) <= MAX_PARAGRAPH
+            if p.text.startswith("#"):
+                assert "\n" not in p.text  # a heading is its own paragraph
 
 
 def test_snapshot_id_is_hash_of_stored_text_property() -> None:  # AC-P3.2 (unit half)
@@ -106,3 +113,24 @@ async def test_recording_round_trips_through_json(tmp_path: Path) -> None:
     assert (await replay.fetch("https://b.example/")).reason == "paywall"
     assert (await replay.fetch("https://c.example/")).reason == "not_recorded"
     assert loaded.search("ab" * 32) == [{"url": "https://a.example/", "rank": 1}]
+
+
+def test_long_block_splits_at_sentence_end_and_heading_stands_alone() -> None:  # D11
+    sentence = "Invoices should be numbered without gaps so auditors are happy. "
+    block = sentence * 40  # ~2,600 characters, one block
+    text = normalise(f"# Title\nIntro line under the title.\n\n{block}")
+    paras = split_paragraphs(text)
+    assert paras[0].text == "# Title"
+    assert paras[1].text == "Intro line under the title."
+    long_parts = paras[2:]
+    assert len(long_parts) >= 3
+    assert all(p.text.endswith("happy.") for p in long_parts)  # cut after a full sentence
+    assert all(len(p.text) <= MAX_PARAGRAPH for p in long_parts)
+    assert "".join(text[p.char_start : p.char_end] for p in paras) == text
+
+
+def test_block_without_sentence_end_or_spaces_still_splits() -> None:
+    text = "x" * 3000
+    paras = split_paragraphs(text)
+    assert [len(p.text) for p in paras] == [1200, 1200, 600]
+    assert "".join(text[p.char_start : p.char_end] for p in paras) == text

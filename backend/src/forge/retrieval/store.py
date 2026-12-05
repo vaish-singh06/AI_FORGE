@@ -24,7 +24,9 @@ retriever reads only the recording and never opens a socket.
 from __future__ import annotations
 
 import asyncio
+import itertools
 import json
+import re
 import uuid
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
@@ -104,24 +106,77 @@ class Para:
     char_end: int
 
 
-def split_paragraphs(text: str) -> list[Para]:
-    """Paragraphs p1, p2 … at blank lines. The ``[char_start, char_end)`` spans cover ``text``
-    with no gaps or overlaps (each blank-line separator belongs to the paragraph before it);
-    ``text`` of a paragraph is its span without the trailing newlines."""
-    out: list[Para] = []
+MAX_PARAGRAPH = 1200
+_MIN_SPLIT = 400
+_SENTENCE_END = re.compile(r"[.!?][)\"'\u201d\u2019]*\s+")
+
+
+def _blocks(text: str) -> list[tuple[int, int]]:
+    """Spans at blank lines; each separator belongs to the block before it."""
+    spans: list[tuple[int, int]] = []
     start = 0
     while start < len(text):
         sep = text.find("\n\n", start)
         end = len(text) if sep == -1 else sep + 2
         while end < len(text) and text[end] == "\n":
             end += 1
-        body = text[start:end].rstrip("\n")
-        if body:
-            out.append(Para(len(out) + 1, body, start, end))
-        elif out:  # only newlines: extend the previous span, keep coverage exact
-            last = out[-1]
-            out[-1] = Para(last.n, last.text, last.char_start, end)
+        spans.append((start, end))
         start = end
+    return spans
+
+
+def _heading_cuts(text: str, start: int, end: int) -> list[int]:
+    """Cut points so that every Markdown heading line is its own paragraph."""
+    cuts: list[int] = []
+    pos = start
+    while pos < end:
+        nl = text.find("\n", pos, end)
+        line_end = end if nl == -1 else nl + 1
+        if text.startswith("#", pos):
+            cuts.extend(c for c in (pos, line_end) if start < c < end)
+        pos = line_end
+    return sorted(set(cuts))
+
+
+def _length_cuts(text: str, start: int, end: int) -> list[int]:
+    """Cut points so no piece is longer than MAX_PARAGRAPH: after a sentence end between
+    _MIN_SPLIT and MAX_PARAGRAPH, else after the last space, else hard at MAX_PARAGRAPH."""
+    cuts: list[int] = []
+    pos = start
+    while end - pos > MAX_PARAGRAPH:
+        window = text[pos + _MIN_SPLIT : pos + MAX_PARAGRAPH]
+        ends = [m.end() for m in _SENTENCE_END.finditer(window)]
+        if ends:
+            cut = pos + _MIN_SPLIT + ends[-1]
+        else:
+            space = window.rfind(" ")
+            cut = pos + _MIN_SPLIT + space + 1 if space != -1 else pos + MAX_PARAGRAPH
+        cuts.append(cut)
+        pos = cut
+    return cuts
+
+
+def split_paragraphs(text: str) -> list[Para]:
+    """Paragraphs p1, p2 … (ADR-014 D11): at blank lines; every heading is its own paragraph;
+    a block longer than ~1,200 characters is split at a sentence end. The ``[char_start,
+    char_end)`` spans cover ``text`` with no gaps or overlaps (separators belong to the piece
+    before them); a paragraph's ``text`` is its span without trailing whitespace."""
+    out: list[Para] = []
+    pending: int | None = None  # start of leading whitespace not yet given to a paragraph
+    for b_start, b_end in _blocks(text):
+        points = [b_start, *_heading_cuts(text, b_start, b_end), b_end]
+        for a, b in itertools.pairwise(points):
+            inner = [a, *_length_cuts(text, a, b), b]
+            for c, d in itertools.pairwise(inner):
+                body = text[c:d].rstrip()
+                if body.strip():
+                    out.append(Para(len(out) + 1, body, c if pending is None else pending, d))
+                    pending = None
+                elif out:  # whitespace only: extend the previous span, keep coverage exact
+                    last = out[-1]
+                    out[-1] = Para(last.n, last.text, last.char_start, d)
+                elif pending is None:
+                    pending = c
     return out
 
 
