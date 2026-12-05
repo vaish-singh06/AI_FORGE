@@ -172,13 +172,13 @@ async def test_sse_stream_and_resume_without_duplicates(
     assert r.headers["content-type"].startswith("text/event-stream")
     assert r.headers["cache-control"] == "no-cache, no-transform"
     events = _parse_sse(r.text)
-    assert [e["type"] for e in events] == ["run_created", "cancelled"]
+    assert [e["type"] for e in events] == ["run_created", "input_added", "cancelled"]
     assert "event: end" in r.text
     resumed = await api.get(
-        f"/api/v1/runs/{run_id}/events/stream", headers={"Last-Event-ID": str(events[0]["id"])}
+        f"/api/v1/runs/{run_id}/events/stream", headers={"Last-Event-ID": str(events[1]["id"])}
     )
     assert [e["type"] for e in _parse_sse(resumed.text)] == ["cancelled"]
     polled = (
-        await api.get(f"/api/v1/runs/{run_id}/events", params={"after": events[0]["id"]})
+        await api.get(f"/api/v1/runs/{run_id}/events", params={"after": events[1]["id"]})
     ).json()
     assert [e["type"] for e in polled] == ["cancelled"]

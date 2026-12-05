@@ -59,6 +59,8 @@ services:
       LLM_MODE: ${LLM_MODE:-stub}
       CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
       CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama,mock-llm}
+      # Dev/test only (ignored in staging/production): lets link inputs reach the mock server.
+      FETCH_ALLOWED_HOSTS: ${FETCH_ALLOWED_HOSTS:-mock-llm}
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       db: { condition: service_healthy }

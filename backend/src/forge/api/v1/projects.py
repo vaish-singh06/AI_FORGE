@@ -19,6 +19,8 @@ from forge.api.v1.runs import RunOut, run_out
 from forge.auth.deps import CSRFProtected, CurrentUser, owned_project
 from forge.core.config import LLMMode, Settings
 from forge.gateway.providers.catalog import known_price
+from forge.intake import service as intake
+from forge.intake.text import InputRefusedError
 from forge.models import Project, Run, User
 from forge.pipeline import service
 
@@ -27,7 +29,7 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 
 class ProjectCreate(RequestModel):
     title: Annotated[str, Field(min_length=1, max_length=200)]
-    idea_text: Annotated[str, Field(min_length=20, max_length=4000)]
+    idea_text: Annotated[str, Field(min_length=20, max_length=20_000)]  # D4
 
 
 class LatestRun(ResponseModel):
@@ -56,6 +58,8 @@ class RunCreate(RequestModel):
     #: USD per million tokens; required when FORGE has no known price for the model.
     price_input_per_mtok: Price | None = None
     price_output_per_mtok: Price | None = None
+    #: False keeps the run in Draft so links and files can be added first (D14).
+    start: bool = True
 
 
 ModelChoice = tuple[uuid.UUID, str, str, Decimal, Decimal]
@@ -198,5 +202,10 @@ async def start_run(
         run.credential_id, run.provider, run.model, price_in, price_out = choice
         run.price_input_per_mtok, run.price_output_per_mtok = price_in, price_out
         await db.flush()
-    await service.start_run(db, run.id)
+    try:
+        await intake.add_text(db, run, project.idea_text)
+    except InputRefusedError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if body.start:
+        await service.start_run(db, run.id)
     return await run_out(db, run)

@@ -19,7 +19,7 @@ Legend: ✅ done (with evidence) · 🔜 planned in milestone · N/A not applica
 | V3 Web Frontend Security | CSP, `X-Content-Type-Options`, frame protection, referrer policy | ✅ M0 | AC-P2.x, AC-P3.4 |
 | V3 | Cookies `Secure`, `HttpOnly`, `SameSite`; HSTS | ✅ M1 cookies (`HttpOnly`, `SameSite=Lax`, `Secure` outside local) · 🔜 deploy HSTS | `test_auth.py` |
 | V4 API & Web Service | Correct content types; reject unexpected methods; body size limits | ✅ M0 | middleware tests |
-| V5 File Handling | Size, type (magic bytes) and count limits on uploads; files not executed or served from web root | 🔜 M2 | Baseline §2 |
+| V5 File Handling | Size, type (magic bytes) and count limits on uploads; files not executed or served from web root | ✅ M2: allow-listed extensions + magic bytes, 10 MB/file, 3 files, 32 MB body on the upload route only, sandboxed parser, raw files discarded (never stored or served), display names stripped of paths | AC-P1.2, AC-P1.5 |
 | V6 Authentication | Password length ≥ 12, breached-password check, no composition rules, rate-limited login | ⚠️ M1 partial: length 12–128, no composition rules, throttling per account and per IP, generic errors ✅ · breached-password check 🔜 with self-signup (M1 accounts are admin-created via CLI) | `test_auth_units.py`, `test_auth.py` |
 | V6 | Default credentials absent; secure password storage (Argon2id) | ✅ M0 no default creds · ✅ M1 Argon2id, constant-time dummy verify for unknown emails | `check-env.sh`, ADR-010 |
 | V7 Session Management | Session tokens random, rotated at login, invalidated at logout, timeouts | ✅ M1: 256-bit tokens, only SHA-256 stored, new token per login, server-side revoke on logout, 12 h idle / 7 d absolute; CSRF double-submit + Origin check | ADR-010, `test_auth.py` |
@@ -29,7 +29,7 @@ Legend: ✅ done (with evidence) · 🔜 planned in milestone · N/A not applica
 | V11 Cryptography | Approved algorithms only; no home-made crypto | ✅ M1: provider keys AES-256-GCM (`cryptography`), random 96-bit nonce, user+provider bound AAD, master key from env only; Argon2id passwords | `test_providers_units.py`, ADR-012 |
 | V12 Secure Communication | TLS 1.2+ for all external traffic, certificate validation on outbound calls | ✅ outbound (SDK defaults) · 🔜 deploy for inbound | Baseline §5 |
 | V13 Configuration | No secrets in code; production disables debug/docs; dependencies patched | ✅ M0 | gitleaks, `/docs` off outside local, security.yml |
-| V13 | Outbound requests restricted (SSRF) | ⚠️ M1 partial: provider base URLs fixed per preset; user URLs must be https to a public address or an allow-listed local host; no redirects; timeouts · 🔜 M3 page fetcher (DNS-rebinding-safe) | `test_unsafe_urls_refused`, AC-P10.5 |
+| V13 | Outbound requests restricted (SSRF) | ✅ M2 link inputs: pinned, public-only safe fetcher (T3) · ⚠️ provider base URLs still use the M1 check (no pinning) until M3 | AC-P1.4; `test_fetch.py` |
 | V14 Data Protection | Sensitive data not in logs, URLs or caches; minimal data sent to third parties | ✅ M0 (redaction) · 🔜 M11 privacy note | log redaction test |
 | V15 Secure Coding & Architecture | Dependencies inventoried (SBOM) and free of known high-risk vulnerabilities | ✅ M0 | Syft SBOM, Trivy, pip-audit, pnpm audit |
 | V16 Security Logging & Error Handling | Errors without internal detail; security events logged with request ID | ✅ M0 errors · ✅ M1 auth events (`login_ok`, `login_failed`, `login_throttled`) | problem-details tests |

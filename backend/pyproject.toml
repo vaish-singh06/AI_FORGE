@@ -21,6 +21,9 @@ dependencies = [
     "anthropic>=0.75",
     "pyyaml>=6.0.2",
     "cryptography>=51,<52",
+    "pypdf>=7.2,<8",
+    "trafilatura>=2.4,<3",
+    "python-multipart>=0.0.34",
 ]
 
 [dependency-groups]
@@ -88,6 +91,10 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 addopts = "-ra --strict-markers --cov=forge --cov-report=term-missing --cov-fail-under=80"
 markers = ["integration: needs a running Postgres test database"]
+filterwarnings = [
+    # trafilatura imports urllib3's optional SOCKS support; FORGE never uses a SOCKS proxy.
+    "ignore:SOCKS support in urllib3:urllib3.exceptions.DependencyWarning",
+]
 
 [tool.coverage.run]
 branch = true

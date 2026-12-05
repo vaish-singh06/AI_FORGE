@@ -4,6 +4,7 @@ Written as pure ASGI middleware (not BaseHTTPMiddleware) so it is cheap and
 works with streaming responses.
 """
 
+import re
 import time
 import uuid
 from typing import Any
@@ -100,19 +101,37 @@ class SecurityHeadersMiddleware:
 
 
 class BodySizeLimitMiddleware:
-    """Rejects request bodies larger than `max_bytes` with 413, without reading them fully."""
+    """Rejects request bodies larger than `max_bytes` with 413, without reading them fully.
 
-    def __init__(self, app: ASGIApp, *, max_bytes: int) -> None:
+    ``overrides`` raises the limit for specific paths only (pattern, max bytes), e.g. uploads.
+    """
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        max_bytes: int,
+        overrides: tuple[tuple[re.Pattern[str], int], ...] = (),
+    ) -> None:
         self.app = app
         self.max_bytes = max_bytes
+        self.overrides = overrides
+
+    def _limit_for(self, scope: Scope) -> int:
+        path = scope.get("path", "")
+        for pattern, limit in self.overrides:
+            if scope.get("method") == "POST" and pattern.fullmatch(path):
+                return limit
+        return self.max_bytes
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        max_bytes = self._limit_for(scope)
 
         declared = dict(scope["headers"]).get(b"content-length")
-        if declared is not None and declared.isdigit() and int(declared) > self.max_bytes:
+        if declared is not None and declared.isdigit() and int(declared) > max_bytes:
             await _send_413(scope, send)
             return
 
@@ -129,7 +148,7 @@ class BodySizeLimitMiddleware:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > max_bytes:
                     responded = True
                     await _send_413(scope, send)
                     return {"type": "http.disconnect"}

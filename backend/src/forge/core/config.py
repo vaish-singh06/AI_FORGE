@@ -101,12 +101,18 @@ class Settings(BaseSettings):
     ]
     run_cost_cap_usd: float = Field(default=15.0, gt=0)
 
+    # Link fetching for idea inputs (M2, ADR-013 §4). Hosts listed here skip the public-address
+    # rule: only for local mock servers in dev/test. Empty in production.
+    fetch_allowed_hosts: Annotated[list[str], NoDecode] = []
+    fetch_timeout_s: float = Field(default=10.0, gt=0, le=30)
+
     @field_validator(
         "cors_allowed_origins",
         "trusted_hosts",
         "stub_fail_stages",
         "retry_backoff_s",
         "custom_provider_hosts",
+        "fetch_allowed_hosts",
         mode="before",
     )
     @classmethod

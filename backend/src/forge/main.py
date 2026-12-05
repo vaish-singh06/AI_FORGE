@@ -4,6 +4,7 @@
 `app` is created lazily for `uvicorn forge.main:app`.
 """
 
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -11,7 +12,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from forge.api.v1 import auth, health, projects, providers, runs
+from forge.api.v1 import auth, health, inputs, projects, providers, runs
 from forge.core.config import Settings, get_settings
 from forge.core.errors import register_error_handlers
 from forge.core.logging import configure_logging, get_logger
@@ -23,8 +24,10 @@ from forge.core.middleware import (
 )
 from forge.db.session import create_engine, create_session_factory
 from forge.gateway.providers import make_adapters
+from forge.intake.inputs import UPLOAD_BODY_MAX_BYTES
 
 API_PREFIX = "/api/v1"
+UPLOAD_PATH = re.compile(rf"{API_PREFIX}/runs/[0-9a-fA-F-]{{36}}/inputs/files")
 DOCS_PATHS = frozenset({"/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"})
 
 
@@ -34,6 +37,7 @@ def build_router() -> APIRouter:
     router.include_router(auth.router)
     router.include_router(projects.router)
     router.include_router(runs.router)
+    router.include_router(inputs.router)
     router.include_router(providers.router)
     return router
 
@@ -71,7 +75,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Middleware runs outermost-last-added: request context wraps everything,
     # the catch-all error handler sits innermost so its responses get all headers.
     app.add_middleware(CatchAllErrorsMiddleware)
-    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_body_bytes)
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=settings.max_request_body_bytes,
+        overrides=((UPLOAD_PATH, UPLOAD_BODY_MAX_BYTES),),
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_allowed_origins,
