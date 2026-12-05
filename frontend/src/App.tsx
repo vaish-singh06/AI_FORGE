@@ -11,6 +11,7 @@ import { LoginPage } from "@/pages/LoginPage";
 import { NewIdeaPage } from "@/pages/NewIdeaPage";
 import { ProvidersPage } from "@/pages/ProvidersPage";
 import { RunPage } from "@/pages/RunPage";
+import { SourcesPage } from "@/pages/SourcesPage";
 
 function Layout() {
   const me = useMe();
@@ -82,6 +83,7 @@ export function App() {
         <Route path="runs/:runId" element={guard(<RunPage />)} />
         <Route path="runs/:runId/clarify" element={guard(<ClarifyPage />)} />
         <Route path="runs/:runId/brief" element={guard(<BriefPage />)} />
+        <Route path="runs/:runId/sources" element={guard(<SourcesPage />)} />
         <Route path="settings/providers" element={guard(<ProvidersPage />)} />
         <Route path="*" element={<NotFound />} />
       </Route>

@@ -559,6 +559,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/retrieval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Retrieval Settings */
+        get: operations["getRetrievalSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Retrieval Settings
+         * @description Owner-only: the run's fetch budget (0-1000 pages) and the JavaScript renderer opt-in.
+         *     Turning the renderer on sends JavaScript-only pages to the third-party renderer with the
+         *     owner's own key (ADR-014 D13).
+         */
+        patch: operations["updateRetrievalSettings"];
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/retry": {
         parameters: {
             query?: never;
@@ -590,6 +613,80 @@ export interface paths {
          * @description Set the idea size; only the question step runs again (D10).
          */
         post: operations["overrideSize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/snapshots/{snapshot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Snapshot */
+        get: operations["getSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/snapshots/{snapshot_id}/paragraphs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Paragraphs */
+        get: operations["listParagraphs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/snapshots/{snapshot_id}/paragraphs/{n}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Paragraph */
+        get: operations["getParagraph"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["listRunSources"];
+        put?: never;
+        /**
+         * Fetch Sources
+         * @description Fetch up to five public pages into the run (debug screen; M4 agents use the same
+         *     retriever). Each new fetch uses one unit of the run's budget; pages already in the run or
+         *     fetched in the last 7 days do not.
+         */
+        post: operations["fetchRunSources"];
         delete?: never;
         options?: never;
         head?: never;
@@ -934,6 +1031,28 @@ export interface components {
              */
             priority: "must" | "should" | "could" | "wont";
         };
+        /** FetchIn */
+        FetchIn: {
+            /** Urls */
+            urls: string[];
+        };
+        /** FetchResultOut */
+        FetchResultOut: {
+            /** Cached */
+            cached: boolean;
+            /** Message */
+            message: string;
+            /** Reason */
+            reason: string | null;
+            /** Snapshot Id */
+            snapshot_id: string | null;
+            /** Source Id */
+            source_id: string | null;
+            /** Status */
+            status: string;
+            /** Url */
+            url: string;
+        };
         /**
          * Gate
          * @enum {string}
@@ -1073,6 +1192,19 @@ export interface components {
             /** Price Output Per Mtok */
             price_output_per_mtok: string | null;
         };
+        /** ParagraphOut */
+        ParagraphOut: {
+            /** Char End */
+            char_end: number;
+            /** Char Start */
+            char_start: number;
+            /** N */
+            n: number;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Text */
+            text: string;
+        };
         /** ProjectCreate */
         ProjectCreate: {
             /** Idea Text */
@@ -1159,6 +1291,24 @@ export interface components {
         ResumeIn: {
             /** Cost Cap Usd */
             cost_cap_usd?: number | string | null;
+        };
+        /** RetrievalSettingsIn */
+        RetrievalSettingsIn: {
+            /** Fetch Budget */
+            fetch_budget?: number | null;
+            /** Js Renderer Opt In */
+            js_renderer_opt_in?: boolean | null;
+        };
+        /** RetrievalSettingsOut */
+        RetrievalSettingsOut: {
+            /** Fetch Budget */
+            fetch_budget: number;
+            /** Fetches Used */
+            fetches_used: number;
+            /** Js Renderer Opt In */
+            js_renderer_opt_in: boolean;
+            /** Renderer Key Saved */
+            renderer_key_saved: boolean;
         };
         /** RunCreate */
         RunCreate: {
@@ -1311,6 +1461,60 @@ export interface components {
              * @enum {string}
              */
             size: "S" | "M" | "L";
+        };
+        /** SnapshotOut */
+        SnapshotOut: {
+            /** Id */
+            id: string;
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+            /** Text */
+            text: string;
+            /** Word Count */
+            word_count: number;
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Author */
+            author: string | null;
+            /** Cached */
+            cached: boolean;
+            /** Date Source */
+            date_source: string;
+            /** Evidence */
+            evidence: boolean;
+            /** Extractor */
+            extractor: string | null;
+            /**
+             * Fetched At
+             * Format: date-time
+             */
+            fetched_at: string;
+            /** Final Url */
+            final_url: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Published At */
+            published_at: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Snapshot Id */
+            snapshot_id: string | null;
+            /** Status */
+            status: string;
+            /** Tier */
+            tier: string;
+            /** Tier Rule */
+            tier_rule: string;
+            /** Title */
+            title: string | null;
+            /** Url */
+            url: string;
+            /** Word Count */
+            word_count: number | null;
         };
         /** SubmitIn */
         SubmitIn: {
@@ -2731,6 +2935,84 @@ export interface operations {
             };
         };
     };
+    getRetrievalSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalSettingsOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateRetrievalSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetrievalSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalSettingsOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     retryRun: {
         parameters: {
             query?: never;
@@ -2809,6 +3091,202 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listParagraphs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParagraphOut"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getParagraph: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                snapshot_id: string;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParagraphOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listRunSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceOut"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fetchRunSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FetchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FetchResultOut"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

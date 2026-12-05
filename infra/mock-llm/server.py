@@ -11,6 +11,10 @@ mock answer 503, so the fallback to the Brave mock can be shown; key ``bad-key``
 
 It also serves a sample idea page at ``/pages/idea.html`` and a redirect to the cloud metadata
 address at ``/pages/redirect-metadata``, for the M2 link-input tests (FETCH_ALLOWED_HOSTS).
+
+For the M3 sources page: research articles at ``/pages/research/<n>.html`` (n = 1..3, with a
+JSON-LD date; n = 3 has none), a JavaScript-only app at ``/pages/spa.html``, and a
+``/robots.txt`` that disallows ``/pages/private/``.
 """
 
 import json
@@ -24,6 +28,38 @@ IDEA_PAGE = (
     "Most groups track it on paper or in chats and argue about who still owes money.</p>" * 4
     + "</article></body></html>"
 ).encode()
+
+
+ROBOTS = b"User-agent: *\nDisallow: /pages/private/\n"
+SPA_PAGE = (
+    b'<html><head><title>App</title><script src="a.js"></script><script src="b.js"></script>'
+    b'<script>window.x=1</script></head><body><div id="root"></div>'
+    b"<noscript>You need to enable JavaScript to run this app.</noscript></body></html>"
+)
+TOPICS = {
+    1: ("Invoice tools for small shops", "2026-10-14"),
+    2: ("Self-hosted billing compared", "2026-09-02"),
+    3: ("Why freelancers switch invoicing apps", None),
+}
+
+
+def _research_page(n: int) -> bytes:
+    title, published = TOPICS[n]
+    ld = (
+        f'<script type="application/ld+json">{{"@type": "Article", "datePublished": '
+        f'"{published}"}}</script>'
+        if published
+        else ""
+    )
+    paras = "".join(
+        f"<p>Point {i} of {title.lower()}: small businesses compare price, export formats, "
+        f"tax support and how long setup takes before choosing tool number {i}.</p>"
+        for i in range(1, 6)
+    )
+    return (
+        f"<html><head><title>{title}</title>{ld}</head><body><article><h1>{title}</h1>"
+        f"{paras}<ul><li>Invoice Ninja</li><li>Crater</li></ul></article></body></html>"
+    ).encode()
 
 
 def _search_items(query: str) -> list[dict[str, str]]:
@@ -51,6 +87,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _raw(self, status: int, content_type: str, body: bytes) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def _authorised(self) -> bool:
         if self.headers.get("Authorization") == "Bearer bad-key":
             self._send(401, {"error": {"message": "invalid api key"}})
@@ -66,6 +109,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(IDEA_PAGE)))
             self.end_headers()
             self.wfile.write(IDEA_PAGE)
+        elif self.path == "/robots.txt":
+            self._raw(200, "text/plain", ROBOTS)
+        elif self.path == "/pages/spa.html":
+            self._raw(200, "text/html; charset=utf-8", SPA_PAGE)
+        elif self.path.split("?")[0].startswith("/pages/research/") and self.path.split("?")[
+            0
+        ].endswith(".html"):
+            n = self.path.split("?")[0].removeprefix("/pages/research/").removesuffix(".html")
+            if n.isdigit() and int(n) in TOPICS:
+                self._raw(200, "text/html; charset=utf-8", _research_page(int(n)))
+            else:
+                self._send(404, {"error": {"message": "not found"}})
         elif self.path == "/pages/redirect-metadata":
             self.send_response(302)
             self.send_header("Location", "http://169.254.169.254/latest/meta-data/")

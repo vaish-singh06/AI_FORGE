@@ -75,6 +75,11 @@ export function RunPage() {
           </Link>
         </p>
       )}
+      <p>
+        <Link to={`/runs/${r.id}/sources`} className="underline">
+          Sources and search console
+        </Link>
+      </p>
       {gate && <GatePanel runId={r.id} gate={gate} />}
       <RunActions run={r} />
       <section aria-labelledby="artifacts-heading">

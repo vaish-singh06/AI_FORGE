@@ -257,7 +257,7 @@ class RunRetriever:
 
     async def _get(self, url: str, key: str) -> SourceOutcome:
         async with self._db_lock:
-            linked = await self._linked(key)
+            linked = await self._linked(url, key)
             if linked is not None:
                 return linked
             cached = await self._recent(key)
@@ -276,7 +276,7 @@ class RunRetriever:
             return await self._link(url, key, source, cached=False)
 
     # -- database steps (called with _db_lock held) --
-    async def _linked(self, key: str) -> SourceOutcome | None:
+    async def _linked(self, url: str, key: str) -> SourceOutcome | None:
         row = (
             await self.db.execute(
                 select(RunSource, Source)
@@ -287,7 +287,7 @@ class RunRetriever:
         if row is None:
             return None
         _link, source = row
-        return self._outcome(source.url, source, cached=True)
+        return self._outcome(url, source, cached=True)
 
     async def _recent(self, key: str) -> Source | None:
         since = self.now() - REUSE_WINDOW
