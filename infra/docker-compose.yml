@@ -79,8 +79,15 @@ services:
       LLM_MODE: ${LLM_MODE:-stub}
       CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
       CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama,mock-llm}
-    # The image's HTTP healthcheck is for the API; the worker serves no HTTP.
-    healthcheck: { disable: true }
+    # The image's HTTP healthcheck is for the API; the worker serves no HTTP. It touches a
+    # heartbeat file every 10 s instead (healthy while it is < 60 s old). A real check also
+    # matters for `docker compose up --wait`: Compose v2 refuses services with none.
+    healthcheck:
+      test: ["CMD", "python", "-m", "forge.worker.health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
     stop_grace_period: 30s  # SIGTERM: finish the current call, then exit
     depends_on:
       db: { condition: service_healthy }

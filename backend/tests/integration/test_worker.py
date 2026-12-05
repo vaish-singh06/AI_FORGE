@@ -163,10 +163,19 @@ async def test_paused_run_job_is_not_executed(session_factory: F, fast: Any) -> 
     assert await state_of(session_factory, run) == "Researching"
 
 
-async def test_run_forever_stops_on_signal(session_factory: F, fast: Any) -> None:
-    worker = Worker(session_factory, fast())
+async def test_run_forever_stops_on_signal(session_factory: F, fast: Any, tmp_path: Any) -> None:
+    from forge.worker.health import is_healthy
+
+    beat = tmp_path / "alive"
+    worker = Worker(session_factory, fast(worker_heartbeat_file=str(beat)))
+    assert not is_healthy(beat)
     task = asyncio.create_task(worker.run_forever())
-    await asyncio.sleep(0.1)
+    for _ in range(40):  # the first touch runs in a thread; allow for a loaded machine
+        if is_healthy(beat):
+            break
+        await asyncio.sleep(0.05)
+    assert is_healthy(beat)  # the liveness task touched the file
+    assert not is_healthy(beat, now=beat.stat().st_mtime + 61)  # stale after 60 s
     worker.stop()
     await asyncio.wait_for(task, timeout=2)
 

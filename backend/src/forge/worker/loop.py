@@ -8,6 +8,7 @@ import os
 import random
 import socket
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select, update
@@ -26,6 +27,7 @@ from forge.pipeline.states import RunState
 from forge.worker import jobs
 from forge.worker.jobs import ClaimedJob
 
+HEARTBEAT_EVERY_S = 10.0
 log = get_logger("forge.worker")
 
 NOT_RETRYABLE = (BudgetExceededError, ReplayMissingError)
@@ -61,17 +63,34 @@ class Worker:
     # ---- main loop -------------------------------------------------------------------------
     async def run_forever(self) -> None:
         log.info("worker_started", worker_id=self.worker_id)
+        alive = asyncio.create_task(self._liveness())
         last_sweep = 0.0
         loop = asyncio.get_running_loop()
-        while not self._stop.is_set():
-            if loop.time() - last_sweep > 30:
-                await self.release_stale()
-                last_sweep = loop.time()
-            worked = await self.run_once()
-            if not worked:
-                with contextlib.suppress(TimeoutError):
-                    await asyncio.wait_for(self._stop.wait(), self.settings.worker_poll_interval_s)
+        try:
+            while not self._stop.is_set():
+                if loop.time() - last_sweep > 30:
+                    await self.release_stale()
+                    last_sweep = loop.time()
+                worked = await self.run_once()
+                if not worked:
+                    with contextlib.suppress(TimeoutError):
+                        await asyncio.wait_for(
+                            self._stop.wait(), self.settings.worker_poll_interval_s
+                        )
+        finally:
+            alive.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await alive
         log.info("worker_stopped", worker_id=self.worker_id)
+
+    async def _liveness(self) -> None:
+        """Touch the heartbeat file while the event loop is responsive (container healthcheck:
+        ``python -m forge.worker.health``). A stuck loop stops touching it and turns unhealthy."""
+        path = Path(self.settings.worker_heartbeat_file)
+        while True:
+            with contextlib.suppress(OSError):
+                await asyncio.to_thread(path.touch)
+            await asyncio.sleep(HEARTBEAT_EVERY_S)
 
     async def release_stale(self) -> list[Any]:
         async with self.sf() as db, db.begin():
