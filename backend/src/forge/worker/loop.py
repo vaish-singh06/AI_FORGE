@@ -25,10 +25,12 @@ from forge.models import Artifact, ArtifactVersion, Job, Project, Run, RunInput
 from forge.pipeline import clarify, service
 from forge.pipeline.events import emit
 from forge.pipeline.states import RunState
+from forge.retrieval.store import purge_unlinked
 from forge.worker import jobs
 from forge.worker.jobs import ClaimedJob
 
 HEARTBEAT_EVERY_S = 10.0
+PURGE_EVERY_S = 3600.0
 log = get_logger("forge.worker")
 
 NOT_RETRYABLE = (BudgetExceededError, ReplayMissingError)
@@ -66,6 +68,7 @@ class Worker:
         log.info("worker_started", worker_id=self.worker_id)
         alive = asyncio.create_task(self._liveness())
         last_sweep = 0.0
+        last_purge = -PURGE_EVERY_S
         loop = asyncio.get_running_loop()
         try:
             while not self._stop.is_set():
@@ -73,6 +76,9 @@ class Worker:
                     await self.release_stale()
                     await self.pause_idle()
                     last_sweep = loop.time()
+                if loop.time() - last_purge > PURGE_EVERY_S:
+                    await self.purge_sources()
+                    last_purge = loop.time()
                 worked = await self.run_once()
                 if not worked:
                     with contextlib.suppress(TimeoutError):
@@ -110,6 +116,11 @@ class Worker:
         if runs:
             log.info("idle_runs_paused", count=len(runs))
         return runs
+
+    async def purge_sources(self, now: Any = None) -> tuple[int, int]:
+        """ADR-014 D10: public fetches no run uses are kept 7 days, then deleted."""
+        async with self.sf() as db, db.begin():
+            return await purge_unlinked(db, now)
 
     async def run_once(self) -> bool:
         """Process at most one job. Returns False when the queue was empty."""

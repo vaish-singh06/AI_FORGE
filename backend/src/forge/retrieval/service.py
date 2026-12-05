@@ -23,6 +23,9 @@ from forge.core.logging import get_logger
 from forge.models import ProviderCredential, Run, SearchCall
 from forge.models.providers import secret_context
 from forge.pipeline.events import emit
+from forge.retrieval.fetch import Resolver, system_resolver
+from forge.retrieval.pages import PageFetcher
+from forge.retrieval.renderer import Renderer, jina_renderer
 from forge.retrieval.search.base import SearchConnection
 from forge.retrieval.search.catalog import ADAPTERS, SEARCH_PRESETS
 from forge.retrieval.search.chain import (
@@ -202,3 +205,55 @@ async def _record(
                 message=f"search: US${cost}",
                 data={"call_cost_usd": str(cost), "run_cost_usd": str(total), "agent": "search"},
             )
+
+
+# ---- pages for a run (M3 P3) ----------------------------------------------------------------
+async def renderer_for_run(
+    db: AsyncSession,
+    settings: Settings,
+    run: Run,
+    owner_id: uuid.UUID,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> Renderer | None:
+    """The owner's JavaScript renderer, only if the run opted in **and** the owner saved a
+    renderer key (ADR-014 D13). Otherwise ``None``: JS-only pages stay ``js_required``."""
+    if not run.js_renderer_opt_in:
+        return None
+    cred = await db.scalar(
+        select(ProviderCredential)
+        .where(
+            ProviderCredential.user_id == owner_id,
+            ProviderCredential.kind == "extract",
+            ProviderCredential.status == "valid",
+        )
+        .order_by(ProviderCredential.created_at)
+        .limit(1)
+    )
+    if cred is None or not cred.key_ciphertext:
+        return None
+    try:
+        key = secrets.decrypt(
+            settings, cred.key_ciphertext, secret_context(owner_id, cred.provider)
+        )
+    except secrets.SecretsError:
+        log.warning("renderer_key_unreadable", provider=cred.provider)
+        return None
+    base = preset_base_url(settings, cred.provider).rstrip("/") + "/"
+    return jina_renderer(key, transport or search_transport(settings), base=base)
+
+
+async def page_fetcher_for_run(
+    db: AsyncSession,
+    settings: Settings,
+    run: Run,
+    owner_id: uuid.UUID,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+    resolver: Resolver = system_resolver,
+) -> PageFetcher:
+    from forge.intake.service import fetch_policy  # local: intake imports retrieval
+
+    renderer = await renderer_for_run(db, settings, run, owner_id, transport)
+    return PageFetcher(
+        fetch_policy(settings), resolver=resolver, transport=transport, renderer=renderer
+    )
