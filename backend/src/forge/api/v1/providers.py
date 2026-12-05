@@ -101,7 +101,8 @@ async def owned_credential(
     db: AsyncSession, credential_id: uuid.UUID, user: User
 ) -> ProviderCredential:
     cred = await db.get(ProviderCredential, credential_id)
-    if cred is None or cred.user_id != user.id:
+    # Search and renderer keys (M3) live under /search/credentials; never treat them as models.
+    if cred is None or cred.user_id != user.id or cred.kind != "model":
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND)
     return cred
 
@@ -148,7 +149,7 @@ async def list_providers(user: CurrentUser) -> list[ProviderOut]:
 async def list_credentials(db: DB, user: CurrentUser) -> list[CredentialOut]:
     rows = await db.scalars(
         select(ProviderCredential)
-        .where(ProviderCredential.user_id == user.id)
+        .where(ProviderCredential.user_id == user.id, ProviderCredential.kind == "model")
         .order_by(ProviderCredential.created_at)
     )
     return [_out(c) for c in rows]

@@ -61,6 +61,7 @@ services:
       CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama,mock-llm}
       # Dev/test only (ignored in staging/production): lets link inputs reach the mock server.
       FETCH_ALLOWED_HOSTS: ${FETCH_ALLOWED_HOSTS:-mock-llm}
+      SEARCH_MOCK_URL: ${SEARCH_MOCK_URL:-http://mock-llm:8080}
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       db: { condition: service_healthy }
@@ -81,6 +82,9 @@ services:
       LLM_MODE: ${LLM_MODE:-stub}
       CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:-}
       CUSTOM_PROVIDER_HOSTS: ${CUSTOM_PROVIDER_HOSTS:-localhost,127.0.0.1,host.docker.internal,ollama,mock-llm}
+      # Dev/test only (ignored in staging/production): retrieval reaches the mock server.
+      FETCH_ALLOWED_HOSTS: ${FETCH_ALLOWED_HOSTS:-mock-llm}
+      SEARCH_MOCK_URL: ${SEARCH_MOCK_URL:-http://mock-llm:8080}
     # The image's HTTP healthcheck is for the API; the worker serves no HTTP. It touches a
     # heartbeat file every 10 s instead (healthy while it is < 60 s old). A real check also
     # matters for `docker compose up --wait`: Compose v2 refuses services with none.

@@ -196,3 +196,81 @@ describe("NewIdeaPage model choice", () => {
     );
   });
 });
+
+describe("Search providers (M3)", () => {
+  const SEARCH = [
+    { id: "tavily", name: "Tavily", kind: "search", needs_key: true, price_per_call_usd: "0.008" },
+    {
+      id: "mock",
+      name: "Mock search A",
+      kind: "search",
+      needs_key: false,
+      price_per_call_usd: "0",
+    },
+  ];
+  const key = (id: string, label: string, position: number) => ({
+    id,
+    provider: "tavily",
+    provider_name: "Tavily",
+    kind: "search",
+    label,
+    key_hint: "cdef",
+    status: "valid",
+    validated_at: "2026-12-05T10:00:00Z",
+    position,
+  });
+
+  it("adds a search key, clears the field and shows the fallback order", async () => {
+    let keys: ReturnType<typeof key>[] = [key("s1", "First", 1)];
+    const { calls } = fakeApi({
+      ...signedIn,
+      "GET /api/v1/providers": () => ({ json: PROVIDERS }),
+      "GET /api/v1/credentials": () => ({ json: [] }),
+      "GET /api/v1/search/providers": () => ({ json: SEARCH }),
+      "GET /api/v1/search/credentials": () => ({ json: keys }),
+      "POST /api/v1/search/credentials": () => {
+        keys = [...keys, key("s2", "Second", 2)];
+        return { status: 201, json: keys[1] };
+      },
+    });
+    renderApp("/settings/providers");
+    expect(await screen.findByText("Primary")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Search provider"), { target: { value: "tavily" } });
+    const field = screen.getByLabelText("API key", { selector: "#search-key" });
+    expect(field).toBeRequired();
+    fireEvent.change(field, { target: { value: "tvly-secret" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check and save search key" }));
+    expect(await screen.findByText("Search key saved.")).toBeInTheDocument();
+    expect(await screen.findByText("Fallback 1")).toBeInTheDocument();
+    expect(field).toHaveValue("");
+    const post = calls.find((c) => c.method === "POST" && c.path.endsWith("/search/credentials"));
+    expect(post?.body).toEqual({ provider: "tavily", label: "Tavily", api_key: "tvly-secret" });
+    expect(document.body.textContent).not.toContain("tvly-secret");
+  });
+
+  it("makes the key optional for a keyless dev provider and shows errors", async () => {
+    fakeApi({
+      ...signedIn,
+      "GET /api/v1/providers": () => ({ json: PROVIDERS }),
+      "GET /api/v1/credentials": () => ({ json: [] }),
+      "GET /api/v1/search/providers": () => ({ json: SEARCH }),
+      "GET /api/v1/search/credentials": () => ({ json: [] }),
+      "POST /api/v1/search/credentials": () => ({
+        status: 422,
+        json: { detail: "The search provider rejected this API key." },
+      }),
+    });
+    renderApp("/settings/providers");
+    expect(await screen.findByText("No search keys yet.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Search provider"), { target: { value: "mock" } });
+    expect(
+      screen.getByLabelText("API key (optional)", { selector: "#search-key" }),
+    ).not.toBeRequired();
+    fireEvent.click(screen.getByRole("button", { name: "Check and save search key" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("rejected this API key");
+    await waitFor(() => {
+      expect(screen.queryByText("Search key saved.")).not.toBeInTheDocument();
+    });
+    expect(within(document.body).queryByTestId("search-key")).toBeNull();
+  });
+});

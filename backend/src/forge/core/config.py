@@ -106,6 +106,13 @@ class Settings(BaseSettings):
     fetch_allowed_hosts: Annotated[list[str], NoDecode] = []
     fetch_timeout_s: float = Field(default=10.0, gt=0, le=30)
 
+    # Retrieval (M3, ADR-014). The mock search provider is offered only outside staging and
+    # production, and only when this address is set (the e2e mock server).
+    search_mock_url: str | None = None
+    search_timeout_s: float = Field(default=10.0, gt=0, le=30)
+    #: Pages a new run may fetch from the web (cache hits do not count).
+    fetch_budget_default: int = Field(default=150, ge=0, le=1000)
+
     @field_validator(
         "cors_allowed_origins",
         "trusted_hosts",

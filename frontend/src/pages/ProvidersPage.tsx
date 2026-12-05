@@ -8,6 +8,7 @@ import {
   useProviders,
   useRefreshCredential,
 } from "@/api/providers";
+import { SearchKeys } from "@/components/SearchKeys";
 import { usePageTitle } from "@/lib/usePageTitle";
 
 function AddKeyForm() {
@@ -233,6 +234,7 @@ export function ProvidersPage() {
         </ul>
       </section>
       <AddKeyForm />
+      <SearchKeys />
     </>
   );
 }
