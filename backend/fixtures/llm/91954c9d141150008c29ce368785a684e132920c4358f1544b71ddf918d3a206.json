@@ -1,0 +1,16 @@
+{
+  "request_hash": "91954c9d141150008c29ce368785a684e132920c4358f1544b71ddf918d3a206",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:21:16+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Mess Bill Split App\",\n  \"one_liner\": \"An app to help hostel students split mess bills and track debts among roommates.\",\n  \"problem\": \"Hostel students need an easy way to manage and split their mess (dining hall) bills, ensuring everyone tracks who owes whom.\",\n  \"target_users\": [\n    \"College students\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Bill Splitting\",\n      \"description\": \"Students can create and split bills for shared services like food.\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Debt Tracking\",\n      \"description\": \"Track debits and credits between roommates to ensure everyone pays their share.\",\n      \"priority\": \"should\"\n    }\n  ],\n  \"constraints\": {},\n  \"success_metrics\": [],\n  \"assumptions\": [\n    \"Students frequently dine together in a shared mess堂。\"\n  ],\n  \"open_questions\": [\n    \"How often do students typically use the app to split bills?\",\n    \"What features are essential for integrating with hostel management systems?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"The idea involves a single feature and one kind of user without any complex integrations.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Hostel students need an easy way to manage and split their mess bills, ensuring everyone tracks who owes whom.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"College students\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1726,
+      "output_tokens": 365,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

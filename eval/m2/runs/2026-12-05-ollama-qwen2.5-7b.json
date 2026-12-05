@@ -1,0 +1,65 @@
+{
+ "model": "ollama-qwen2.5:7b",
+ "results": [
+  {
+   "idea": "idea-01",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: one_liner: Input should be a valid string; assumptions.0: Input should be a valid string; assumptions.1: Input should be a valid string; assumptions.2: Input should be a valid string; assumptions.3: Input should be a valid string"
+  },
+  {
+   "idea": "idea-02",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: problem: Input should be a valid string; core_features.0.provenance: Extra inputs are not permitted; core_features.1.provenance: Extra inputs are not permitted; core_features.2.provenance: Extra inputs are not permitted"
+  },
+  {
+   "idea": "idea-03",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: core_features.0.provenance: Extra inputs are not permitted; core_features.1.provenance: Extra inputs are not permitted"
+  },
+  {
+   "idea": "idea-04",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: core_features.0.provenance: Extra inputs are not permitted; core_features.1.provenance: Extra inputs are not permitted"
+  },
+  {
+   "idea": "idea-05",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: core_features[1].name is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; The quote for core_features[2].name is not in the user's material: \"Secure payment processing with commission fees\". Copy a phrase word for word, or mark it assumed.; core_features[3].name is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove"
+  },
+  {
+   "idea": "idea-06",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: problem: Input should be a valid string; target_users.0: Input should be a valid string; target_users.1: Input should be a valid string; success_metrics.0: Input should be a valid string; open_questions.0: Input should be a valid string"
+  },
+  {
+   "idea": "idea-07",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: size_reason: String should have at least 1 character"
+  },
+  {
+   "idea": "idea-08",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: target_users[0] is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; target_users[1] is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; core_features[0].name is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; target_users needs provenance that is stated ("
+  },
+  {
+   "idea": "idea-09",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: problem is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; The quote for target_users[0] is not in the user's material: \"Students\". Copy a phrase word for word, or mark it assumed.; The quote for core_features[0].name is not in the user's material: \"Post item detail and photo\". Copy a phrase word for word, or mark it assumed.; size_reason is assumed. Assumed "
+  },
+  {
+   "idea": "idea-10",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: assumptions.0: Input should be a valid string; assumptions.1: Input should be a valid string; assumptions.2: Input should be a valid string; assumptions.3: Input should be a valid string; assumptions.4: Input should be a valid string"
+  },
+  {
+   "idea": "idea-11",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: target_users[0] is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; target_users[1] is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; core_features[0].name is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; core_features[0].priority is assumed. Assumed "
+  },
+  {
+   "idea": "idea-12",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: problem: Input should be a valid string; target_users.0: Input should be a valid string; core_features.0.provenance: Extra inputs are not permitted; core_features.1.provenance: Extra inputs are not permitted; core_features.2.provenance: Extra inputs are not permitted"
+  },
+  {
+   "idea": "idea-13",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: core_features.0.provenance: Extra inputs are not permitted; core_features.1.provenance: Extra inputs are not permitted; core_features.2.provenance: Extra inputs are not permitted; core_features.3.provenance: Extra inputs are not permitted"
+  },
+  {
+   "idea": "idea-14",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: The quote for problem is not in the user's material: \"Parents find verified home tutors by subject and area; tutors get paid out weekl\". Copy a phrase word for word, or mark it assumed.; core_features[0].name is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; core_features[1].name is assumed. Assumed facts may appear only in assumptions or open_questions; mov"
+  },
+  {
+   "idea": "idea-15",
+   "error": "AgentOutputError: intake: the model's answer still broke the rules after one repair: target_users[0] is assumed. Assumed facts may appear only in assumptions or open_questions; move it there or remove it.; target_users needs provenance that is stated (with a quote), answered or default.; core_features needs provenance that is stated (with a quote), answered or default."
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "request_hash": "2507672091316b2c93ea3f93d9cd5b5fd3256d4c7709b1aad741840f2da8662b",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:51:18+00:00",
+  "response": {
+    "text": "{\n    \"schema_version\": \"1.0\",\n    \"title\": \"Lab Booking System\",\n    \"one_liner\": \"A system to book and manage shared lab equipment with role-based approvals.\",\n    \"problem\": {\n        \"stated\": [\"The current system for booking college departmental lab equipment (oscilloscopes, 3D printers) is inefficient: students cannot see available time slots or free devices; lab assistants miss bookings; users do not receive timely reminders.\"],\n        \"quote\": \"The current system for booking college departmental lab equipment (oscilloscopes\",\n        \"provenance\": {\n            \"field\": \"problem\",\n            \"kind\": \"stated\",\n            \"quote\": \"The current system for booking college departmental lab equipment (oscilloscopes\"\n        }\n    },\n    \"target_users\": [\n        \"Students\",\n        \"Lab Assistants\"\n    ],\n    \"core_features\": [\n        {\n            \"name\": \"Allow students to view available equipment and book time slots.\",\n            \"description\": \"\",\n            \"priority\": \"must\",\n            \"provenance\": {\n                \"field\": \"core_features[0].name\",\n                \"kind\": \"assumed\",\n                \"quote\": null\n            }\n        },\n        {\n            \"name\": \"Bookings automatically send emails to approved users as reminders of their booked slots.\",\n            \"description\": \"\",\n            \"priority\": \"must\",\n            \"provenance\": {\n                \"field\": \"core_features[1].name\",\n                \"kind\": \"assumed\",\n                \"quote\": null\n            }\n        },\n        {\n            \"name\": \"Lab assistants must approve bookings before they are finalized and available for booking slots.\",\n            \"description\": \"\",\n            \"priority\": \"should\",\n            \"provenance\": {\n                \"field\": \"core_features[2].name\",\n                \"kind\": \"assumed\",\n                \"quote\": null\n            }\n        }\n    ],\n    \"constraints\": {},\n    \"success_metrics\": [],\n    \"assumptions\": [\n        \"The system will rely on existing email infrastructure for reminders.\"\n    ],\n    \"open_questions\": [\n        \"What is the best way to interface with lab assistants for approving bookings?\"\n    ],\n    \"size\": \"S\",\n    \"size_reason\": \"A simple app with one main user role (student) and a secondary approving role (lab assistant).\",\n    \"source_material\": [],\n    \"provenance\": [\n        {\n            \"field\": \"title\",\n            \"kind\": \"stated\",\n            \"quote\": \"Our college department has shared lab equipment like oscilloscopes and 3D printers. Students should be able to see what is free and book a time slot, and lab assistants should approve bookings. Everyone gets an email reminder before their slot.\"\n        }\n    ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2548,
+      "output_tokens": 583,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

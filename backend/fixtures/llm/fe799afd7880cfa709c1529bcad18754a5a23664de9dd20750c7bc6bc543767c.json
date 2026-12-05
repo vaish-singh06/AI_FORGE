@@ -1,0 +1,16 @@
+{
+  "request_hash": "fe799afd7880cfa709c1529bcad18754a5a23664de9dd20750c7bc6bc543767c",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T08:02:58+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Logistics Fleet Management Tool\",\n  \"one_liner\": \"A tool to manage logistics fleet services, alerting before maintenance and tracking inventory.\",\n  \"problem\": \"The company needs a way to log vehicle services, get alerts before maintenance is due based on distance or date, track parts inventory, and see cost per vehicle.\",\n  \"target_users\": [\"Drivers\"],\n  \"core_features\": [\n    {\n      \"name\": \"Service logging\",\n      \"description\": \"\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Proximity-based maintenance alerts\",\n      \"description\": \"\",\n      \"priority\": \"should\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\"Reduced maintenance costs\", \"Improved parts inventory accuracy\", \"Increased driver reporting\"],\n  \"assumptions\": [\n    \"Vehicle maintenance staff will use the tool for alerts\",\n    \"Parts inventory supervisors will track inventory\"\n  ],\n  \"open_questions\": [\n    \"How often should proximity-based alerts be triggered?\",\n    \"What metrics will drive cost analysis per vehicle?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"It involves a single core feature (service logging) with related features but no complex integrations or payment systems.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"log services, get alerts before maintenance is due by distance or date, track parts inventory, and see cost per vehicle.\"\n    },\n    {\n      \"field\": \"assumptions[0]\",\n      \"kind\": \"assumed\",\n      \"quote\": null,\n      \"question_id\": \"Q-01\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"assumed\",\n      \"quote\": null,\n      \"question_id\": \"Q-02\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2483,
+      "output_tokens": 421,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

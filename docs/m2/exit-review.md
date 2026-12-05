@@ -28,7 +28,7 @@ AC-P5.2/P5.3 external. Details in `evidence.md`; manual runs in `test-log.md`.
 | AC-M2.4 / AC-P5.2 usefulness ≥ 80% | `eval/m2/questions.py` on that model, then two raters (`eval/m2/rate.md`) | Two team members | Before tag |
 | AC-M2.5 / AC-P5.3 0 duplicates | Same run, `score.py` flags reviewed | Raters | Before tag |
 | TC-M2.5 wording (v1 vs v2) | Team agrees to ADR-013 §10 | Team | Review meeting |
-| qwen2.5:7b question-set eval | Finish and record (`eval/m2/runs/`). Lead: the 7B model nests `provenance` inside features; a tolerant model-facing shape may let it pass | Claude | Follow-up commit |
+| qwen2.5:7b question-set eval | Done: 0 of 15 (see evidence). A capable model is needed | Team (model choice) | Before tag |
 
 ## Security
 Threat model rows T1 (injection), T3 (SSRF), T13, T14 (uploads) and accepted risks updated; ASVS

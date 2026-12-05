@@ -1,0 +1,16 @@
+{
+  "request_hash": "29e9149f0bce3e808432950cb07d102e2d518351a1e32a937fc3797db754dd30",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:07:42+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Recipe Rescaler App\",\n  \"one_liner\": \"Rescales recipes for different serving sizes and unit conversions.\",\n  \"problem\": \"Users need a tool to rescale recipes automatically when changing the number of servings, avoiding manual recalculations that can be complex and error-prone.\",\n  \"target_users\": [\"Home cooks\", \"Bakers\"],\n  \"jobs_to_be_done\": [\"Rescale recipes quickly\", \"Convert units between metric and cups\"],\n  \"core_features\": [\n    {\n      \"name\": \"Recipe Input\",\n      \"description\": \"\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Quantity Adjustment\",\n      \"description\": \"\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [\"Implement complex ingredient interaction\", \"Support advanced cooking techniques\"],\n  \"constraints\": {},\n  \"success_metrics\": [\"User satisfaction ratings\", \"Recipe saves per day\"],\n  \"assumptions\": [\n    \"Users value time-saving features in recipe management\",\n    \"A diverse set of recipes will serve most needs\",\n    \"Size: S - Simple user task and straightforward functionality without integrations or complex features.\"\n  ],\n  \"open_questions\": [],\n  \"size\": \"S\",\n  \"size_reason\": \"\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Paste a recipe and say how many people you are cooking for, and it rescales all the ingredient amounts and converts units between metric and cups.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-01\"\n    },\n    {\n      \"field\": \"target_users[1]\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-02\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-03\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-04\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2526,
+      "output_tokens": 478,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

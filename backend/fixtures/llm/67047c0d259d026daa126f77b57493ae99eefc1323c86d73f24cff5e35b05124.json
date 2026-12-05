@@ -1,0 +1,16 @@
+{
+  "request_hash": "67047c0d259d026daa126f77b57493ae99eefc1323c86d73f24cff5e35b05124",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:52:20+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Mess Bill Splitter\",\n  \"one_liner\": \"An app to help hostel students split and manage shared bills.\",\n  \"problem\": \"Hostel students need an efficient way to track, settle and split mess and shared bills among themselves.\",\n  \"target_users\": [\n    \"Hostel students\"\n  ],\n  \"jobs_to_be_done\": [\n    \"Splitting shared bills\",\n    \"Tracking who owes whom\",\n    \"Settling up using UPI\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Bill splitting\",\n      \"description\": \"\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Debt tracking\",\n      \"description\": \"\",\n      \"priority\": \"should\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\n    \"High user adoption\",\n    \"Low incidence of debt disputes\"\n  ],\n  \"assumptions\": [],\n  \"open_questions\": [\n    \"How will the app ensure data privacy and security?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"It is a simple single feature app for one kind of user without external integrations.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Hostel students need an efficient way to track, settle and split mess and shared bills among themselves.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Hostel students\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1726,
+      "output_tokens": 352,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

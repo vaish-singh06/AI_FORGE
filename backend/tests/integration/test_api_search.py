@@ -25,6 +25,7 @@ F = async_sessionmaker[AsyncSession]
 # Fake test-only keys, built at runtime so secret scanners do not mistake them for real ones.
 TAVILY_KEY = "-".join(("tvly", "dev", "0" * 12 + "cdef"))
 BRAVE_KEY = "-".join(("BSA", "1" * 12 + "cdef"))
+JINA_KEY = "_".join(("jina", "2" * 12 + "cdef"))
 
 
 class FakeProviders(httpx.AsyncBaseTransport):
@@ -53,6 +54,10 @@ class FakeProviders(httpx.AsyncBaseTransport):
             items = [{"url": f"https://b{i}.example/", "title": f"B {i}", "description": "d"}
                      for i in range(5)]  # fmt: skip
             return httpx.Response(200, json={"web": {"results": items}})
+        if request.url.host == "r.jina.ai":
+            if request.headers.get("Authorization") != f"Bearer {JINA_KEY}":
+                return httpx.Response(401)
+            return httpx.Response(200, text="# Example Domain\n\nThis domain is for examples.")
         return httpx.Response(404)
 
 
@@ -92,16 +97,27 @@ async def test_keys_validated_encrypted_and_ordered(
     api = search_api
     await _signed_in(api, make_user)
     providers = (await api.get("/api/v1/search/providers")).json()
-    assert {p["id"] for p in providers} == {"tavily", "brave"}  # mock hidden: no mock URL set
+    # mock hidden: no mock URL set; Jina is the optional page renderer (kind extract, M3 P2)
+    assert {p["id"]: p["kind"] for p in providers} == {
+        "tavily": "search",
+        "brave": "search",
+        "jina": "extract",
+    }
     bad = await _add(api, "tavily", "tvly-wrong", "T")
     assert bad.status_code == 422 and "rejected" in bad.json()["detail"]
     assert (await _add(api, "nope", "x", "N")).status_code == 422
-    assert (await _add(api, "jina", "x", "J")).status_code == 422  # a renderer, not search
+    assert (await _add(api, "jina", "jina_wrong", "J")).status_code == 422  # checked by a render
     assert (await _add(api, "brave", "", "B")).status_code == 422  # key needed
     t = await _add(api, "tavily", TAVILY_KEY, "Tavily")
     b = await _add(api, "brave", BRAVE_KEY, "Brave")
     assert t.status_code == b.status_code == 201
     assert (await _add(api, "brave", BRAVE_KEY, "Brave")).status_code == 409
+    j = await _add(api, "jina", JINA_KEY, "Jina")
+    assert j.status_code == 201, j.text
+    assert j.json()["kind"] == "extract" and j.json()["position"] is None
+    assert JINA_KEY not in j.text
+    assert (await api.delete(f"/api/v1/search/credentials/{j.json()['id']}",
+                             headers=csrf_headers(api))).status_code == 204  # fmt: skip
     listed = (await api.get("/api/v1/search/credentials")).json()
     assert [(c["provider"], c["position"], c["key_hint"]) for c in listed] == [
         ("tavily", 1, "cdef"),

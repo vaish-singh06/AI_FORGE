@@ -1,0 +1,16 @@
+{
+  "request_hash": "e5055f992a70bac663e8f152659af7c6a62d3252c7fc6388efe8fa60c21fddfa",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:47:51+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Small Business Helpdesk System\",\n  \"one_liner\": \"A helpdesk solution for small businesses providing workspaces, email addresses, ticket queues, and SLA tracking.\",\n  \"problem\": \"Smaller companies need a simple, affordable helpdesk system to manage support tickets, allocate resources, and ensure service level agreements (SLAs) are met without incurring the cost or complexity of larger solutions.\",\n  \"target_users\": [\n    \"Small businesses\",\n    \"Tech-savvy entrepreneurs\",\n    \"Company IT managers\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Personalized workspaces\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Customizable support email addresses\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Ticket management system with queues\",\n      \"priority\": \"should\"\n    },\n    {\n      \"name\": \"Agent roles and permissions\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"SLA tracking and notifications\",\n      \"priority\": \"should\"\n    }\n  ],\n  \"constraints\": {},\n  \"success_metrics\": [\n    \"Monthly active users per business\",\n    \"Average ticket resolution time\",\n    \"Customer satisfaction scores\"\n  ],\n  \"assumptions\": [],\n  \"open_questions\": [\n    \"What specific SLA requirements do small businesses typically have?\",\n    \"How many agents per company is a typical setup?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"One simple app (helpdesk system) for a single type of user (small business), with standard features.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Smaller companies need a simple, affordable helpdesk system to manage support tickets, allocate resources, and ensure service level agreements (SLAs) are met without incurring the cost or complexity of larger solutions.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Small businesses\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Personalized workspaces\"\n    },\n    {\n      \"field\": \"core_features[0].priority\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-1\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Customizable support email addresses\"\n    },\n    {\n      \"field\": \"core_features[3].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Agent roles and permissions\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1742,
+      "output_tokens": 598,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "request_hash": "d6e623c10270fdf062eeab41defbdba427e2500c45b9dc84c7c07f4fcfc9c07a",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:55:55+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Agricultural Assistant\",\n  \"one_liner\": \"An app supporting farmers with AI.\",\n  \"problem\": \"Farmers need tools to manage their operations more efficiently and effectively.\",\n  \"target_users\": [\n    \"stated: Farmers\"\n  ],\n  \"jobs_to_be_done\": [],\n  \"core_features\": [\n    {\n      \"name\": \"Weather Prediction\",\n      \"priority\": \"must\",\n      \"provenance\": [\n        {\n          \"field\": \"core_features[0].name\",\n          \"kind\": \"stated\",\n          \"quote\": \"Weather Prediction\"\n        }\n      ]\n    },\n    {\n      \"name\": \"Crop Management Advice\",\n      \"priority\": \"should\",\n      \"provenance\": [\n        {\n          \"field\": \"core_features[1].name\",\n          \"kind\": \"assumed\",\n          \"quote\": null\n        }\n      ]\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\"Active user base\", \"Positive farmer feedback\"],\n  \"assumptions\": [\n    \"AI can provide relevant and actionable advice for farmers.\"\n  ],\n  \"open_questions\": [\n    \"How granular should the weather predictions be for the different farm types?\",\n    \"Which specific crops are most in need of advisory support?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"A simple app focused on key features is sufficient to address the core needs without complex integrations.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Farmers need tools to manage their operations more efficiently and effectively.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Farmers\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2127,
+      "output_tokens": 403,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

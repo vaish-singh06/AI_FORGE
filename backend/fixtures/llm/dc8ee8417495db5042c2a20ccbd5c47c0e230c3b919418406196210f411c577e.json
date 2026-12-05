@@ -1,0 +1,16 @@
+{
+  "request_hash": "dc8ee8417495db5042c2a20ccbd5c47c0e230c3b919418406196210f411c577e",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:58:14+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Home Tutor Matching Platform\",\n  \"one_liner\": \"Match parents seeking verified home tutors with them, handle payments and reviews.\",\n  \"problem\": \"Parents find verified home tutors by subject and area; tutors get paid out weekly after the platform fee. Both sides leave reviews.\",\n  \"target_users\": [\"Parents\", \"Local Tutors\"],\n  \"core_features\": [\n    {\n      \"name\": \"Tutor Search & Selection\",\n      \"description\": \"Allow parents to search and select tutors based on subjects, areas, and reviews (assumed).\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Trial Class Booking\",\n      \"description\": \"Enable booking of trial classes with verified tutors (assumed).\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Payment Processing\",\n      \"description\": \"Handle payment from parents to tutors after deducting a platform fee, and pay out weekly to tutors (assumed).\",\n      \"priority\": \"should\"\n    },\n    {\n      \"name\": \"Review System\",\n      \"description\": \"Implement a review system for both parents and tutors.\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\"Positive tutor feedback\", \"Decrease in parent search effort\"],\n  \"assumptions\": [\n    \"Parents value verified information about home tutors\",\n    \"Tutors are willing to use the platform for payment and reviews\"\n  ],\n  \"open_questions\": [\n    \"How much fee should be deducted from payments?\",\n    \"What is the best way to verify tutors?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"Simple app with single user role (parents) and basic features.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Parents find verified home tutors by subject and area; tutors get paid out weekly after the platform fee. Both sides leave reviews.\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"assumed\",\n      \"quote\": null\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"assumed\",\n      \"quote\": null\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2403,
+      "output_tokens": 505,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

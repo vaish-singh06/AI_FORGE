@@ -1,0 +1,16 @@
+{
+  "request_hash": "f41af5da8bb666cfbd69f18d960ba436cb0fe138bba14956569066884878241c",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:47:31+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"URL Shortener and Click Counter\",\n  \"one_liner\": null,\n  \"problem\": \"Create short links from long URLs and show how many times each link was clicked.\",\n  \"target_users\": [\n    \"People who frequently share links via social media or messaging.\"\n  ],\n  \"jobs_to_be_done\": [],\n  \"core_features\": [\n    {\n      \"name\": \"URL shortening\",\n      \"description\": \"\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Track link clicks\",\n      \"description\": \"\",\n      \"priority\": \"should\"\n    },\n    {\n      \"name\": \"User login required\",\n      \"description\": \"Only the logged-in user should see click statistics.\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\n    \"High usage of created short links.\",\n    \"Positive feedback from users.\"\n  ],\n  \"assumptions\": [\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": null\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": null\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"stated\",\n      \"quote\": null\n    },\n    {\n      \"field\": \"core_features[2].name\",\n      \"kind\": \"stated\",\n      \"quote\": null\n    }\n  ],\n  \"open_questions\": [],\n  \"size\": \"S\",\n  \"size_reason\": \"A simple single-feature app for a specific user need without integrations.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"I want a small web app where I can paste a long URL and get a short link I can share. It should show how many times each link was clicked.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"assumed\",\n      \"quote\": \"People who frequently share links via social media or messaging.\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": null\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"stated\",\n      \"quote\": null\n    },\n    {\n      \"field\": \"core_features[2].name\",\n      \"kind\": \"stated\",\n      \"quote\": null\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2500,
+      "output_tokens": 571,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

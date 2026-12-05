@@ -1,0 +1,16 @@
+{
+  "request_hash": "73d2d52128260533d43e3f6aa9a6281d09a0d45d7de1f68cd1f4906d4027c49b",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:40:20+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Event Ticket Vending System\",\n  \"one_liner\": \"A system for organisers to create events, sell tickets and manage gate entry using QR codes.\",\n  \"problem\": \"Organisers need a tool to manage ticket sales and attendee entry smoothly, especially in environments with poor internet connectivity.\",\n  \"target_users\": [\n    \"Event Organisers\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Event Creation\",\n      \"description\": \"Allow organisers to create events with tickets and pricing details.\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Ticket Sales Management\",\n      \"description\": \"Provide tools for managing ticket sales, including tracking sold and available tickets.\",\n      \"priority\": \"should\"\n    },\n    {\n      \"name\": \"QR Code Generation\",\n      \"description\": \"Generate QR codes that can be emailed to buyers as tickets.\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Offline Scanning\",\n      \"description\": \"Allow volunteers to scan QR codes offline even if internet connection is poor.\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [\n    \"Real-time financial transaction capabilities\",\n    \"Compliance with non-technical regulatory requirements\"\n  ],\n  \"constraints\": {\n    \"budget\": null,\n    \"deadline\": null,\n    \"team_skills\": [],\n    \"preferred_stack\": [],\n    \"platforms\": [\"web\", \"mobile\"],\n    \"other\": []\n  },\n  \"success_metrics\": [\n    \"Smooth QR code scanning at event gates\",\n    \"Ability to manage events without constant internet connectivity\"\n  ],\n  \"assumptions\": [\n    \"Offline functionality is critical for event entry.\",\n    \"Users will primarily use mobile devices.\"\n  ],\n  \"open_questions\": [\n    \"What integration, if any, with existing ticketing systems is required?\",\n    \"How should the system handle large numbers of tickets and simultaneous scans?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"The idea involves a single type of user and basic offline functionality.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Organisers need a tool to manage ticket sales and attendee entry smoothly, especially in environments with poor internet connectivity.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Event Organisers\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1736,
+      "output_tokens": 536,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

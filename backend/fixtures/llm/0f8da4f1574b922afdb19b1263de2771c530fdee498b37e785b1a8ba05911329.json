@@ -1,0 +1,16 @@
+{
+  "request_hash": "0f8da4f1574b922afdb19b1263de2771c530fdee498b37e785b1a8ba05911329",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:59:59+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Book Marketplace for College Students\",\n  \"one_liner\": \"A secure platform for trading used textbooks among college students.\",\n  \"problem\": \"A marketplace where college students can list used textbooks, chat with buyers, and pay securely online.\",\n  \"target_users\": [\"College students\"],\n  \"jobs_to_be_done\": [],\n  \"core_features\": [\n    {\n      \"name\": \"A marketplace where college students can list used textbooks\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"In-platform chat for buyer-seller communication\",\n      \"priority\": \"should\"\n    },\n    {\n      \"name\": \"Secure payment processing with commission fees\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Email verification of sellers\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\"Active user count\", \"Number of transactions per month\"],\n  \"assumptions\": [\n    \"A marketplace where college students can list used textbooks\",\n    \"In-platform chat for buyer-seller communication\",\n    \"Secure payment processing with commission fees\",\n    \"Email verification of sellers\"\n  ],\n  \"open_questions\": [],\n  \"size\": \"S\",\n  \"size_reason\": \"Single simple app with one kind of user and a few core features.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"A marketplace where college students can list used textbooks, chat with buyers, and pay securely online.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"College students\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"A marketplace where college students can list used textbooks\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"assumed\",\n      \"quote\": null,\n      \"question_id\": \"Q-1\"\n    },\n    {\n      \"field\": \"core_features[2].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Secure payment processing with commission fees\"\n    },\n    {\n      \"field\": \"core_features[3].name\",\n      \"kind\": \"assumed\",\n      \"quote\": null,\n      \"question_id\": \"Q-2\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2583,
+      "output_tokens": 538,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

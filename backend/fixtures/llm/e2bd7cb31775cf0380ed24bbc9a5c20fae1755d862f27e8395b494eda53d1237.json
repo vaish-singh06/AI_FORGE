@@ -1,0 +1,16 @@
+{
+  "request_hash": "e2bd7cb31775cf0380ed24bbc9a5c20fae1755d862f27e8395b494eda53d1237",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:24:04+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Campus Lost-And-Found Board\",\n  \"one_liner\": \"Simple app where campus members post lost items, and owners claim them by answering a unique question.\",\n  \"problem\": \"People lose items on campus that need to be returned efficiently.\",\n  \"target_users\": [\n    \"Students\",\n    \"Faculty\",\n    \"Campus Staff\"\n  ],\n  \"jobs_to_be_done\": [\n    \"Posting lost items with details and photos to help recovery.\",\n    \"Claiming lost items by proving ownership.\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Post item detail and photo\",\n      \"description\": \"Users can post information about found or missing items, including photos.\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Answer a unique question to claim an item\",\n      \"description\": \"The item owner claims the lost item by answering a unique question only they would know.\",\n      \"priority\": \"should\"\n    }\n  ],\n  \"non_goals\": [\n    \"Real-time tracking or location services for items.\"\n  ],\n  \"constraints\": {},\n  \"success_metrics\": [\n    \"Number of reported lost and found items per month\",\n    \"Percentage of items claimed correctly within a week of posting\"\n  ],\n  \"assumptions\": [\n    \"Campus users will use mobile apps frequently.\",\n    \"Items can be described simply, often without detailed information.\"\n  ],\n  \"open_questions\": [\n    \"What kind of questions would be suitable for proving ownership?\",\n    \"How to verify the uniqueness and security of claimed items?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"The idea involves a simple app with two core features: posting an item and claiming it by answering a unique question.\",\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-1\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Students\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Post item detail and photo\"\n    },\n    {\n      \"field\": \"size_reason\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-1\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2398,
+      "output_tokens": 512,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

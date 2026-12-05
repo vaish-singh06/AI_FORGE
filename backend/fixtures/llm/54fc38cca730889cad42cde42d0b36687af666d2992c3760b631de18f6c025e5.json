@@ -1,0 +1,16 @@
+{
+  "request_hash": "54fc38cca730889cad42cde42d0b36687af666d2992c3760b631de18f6c025e5",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:27:23+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Mess Bill Split App\",\n  \"one_liner\": \"An app to help hostel students split mess bills and track debts among roommates.\",\n  \"problem\": \"Club leads post an event with a seat limit.\",\n  \"target_users\": [\n    \"Students\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Bill Splitting\",\n      \"description\": \"Users can easily separate shared expenses for meals.\",\n      \"priority\": \"must\",\n      \"provenance\": {\n        \"field\": \"name\",\n        \"kind\": \"assumed\",\n        \"quote\": null\n      }\n    },\n    {\n      \"name\": \"Debt Tracking\",\n      \"description\": \"Tracks the credits and debits among users to ensure equal payment distribution.\",\n      \"priority\": \"should\",\n      \"provenance\": {\n        \"field\": \"name\",\n        \"kind\": \"assumed\",\n        \"quote\": null\n      }\n    }\n  ],\n  \"constraints\": {},\n  \"success_metrics\": [],\n  \"assumptions\": [\n    \"The target users are students living in hostels and using the app to manage financial transactions.\",\n    \"Bill splitting is a key feature to ensure easy management of hostel expenses.\"\n  ],\n  \"open_questions\": [\n    \"How often do students typically use the app to split bills?\",\n    \"What features are essential for integrating with hostel management systems?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"The idea involves two core features in a single, straightforward application focused on one kind of user.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"An app for hostel students to split mess bills and track who owes whom.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"assumed\",\n      \"quote\": null\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2212,
+      "output_tokens": 419,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

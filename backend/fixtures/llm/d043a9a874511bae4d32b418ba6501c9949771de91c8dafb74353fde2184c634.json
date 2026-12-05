@@ -1,0 +1,16 @@
+{
+  "request_hash": "d043a9a874511bae4d32b418ba6501c9949771de91c8dafb74353fde2184c634",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:43:39+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"URL Shortener and Click Counter\",\n  \"one_liner\": \"A web app where users shorten long URLs, track clicks, and share.\",\n  \"problem\": \"The user needs a tool to create short links from long URLs and view click statistics.\",\n  \"target_users\": [\n    \"People who frequently share links via social media or messaging.\"\n  ],\n  \"jobs_to_be_done\": [],\n  \"core_features\": [\n    {\n      \"name\": \"URL shortening\",\n      \"description\": \"\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Track link clicks\",\n      \"description\": \"\",\n      \"priority\": \"should\"\n    },\n    {\n      \"name\": \"User login required\",\n      \"description\": \"Only the logged-in user should see click statistics.\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\n    \"High usage of created short links.\",\n    \"Positive feedback from users.\"\n  ],\n  \"assumptions\": [\n    \"Most users will create and share one or two links per session.\",\n    \"Clicks are evenly distributed over a typical day\"\n  ],\n  \"open_questions\": [],\n  \"size\": \"S\",\n  \"size_reason\": \"A simple single-feature app for a specific user need without integrations.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"The user needs a tool to create short links from long URLs and view click statistics.\"\n    },\n    {\n      \"field\": \"one_liner\",\n      \"kind\": \"assumed\",\n      \"quote\": null\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"People who frequently share links via social media or messaging.\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"URL shortening\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Track link clicks\"\n    },\n    {\n      \"field\": \"core_features[2].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"User login required\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1742,
+      "output_tokens": 515,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

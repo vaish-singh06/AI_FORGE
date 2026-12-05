@@ -26,6 +26,7 @@ from forge.core.logging import get_logger
 from forge.models import ProviderCredential, SearchCall, User
 from forge.models.providers import secret_context
 from forge.retrieval import service as retrieval
+from forge.retrieval.renderer import RenderError, jina_renderer
 from forge.retrieval.search.base import SearchAuthError, SearchConnection, SearchError
 from forge.retrieval.search.catalog import ADAPTERS, SEARCH_PRESETS
 from forge.retrieval.search.chain import NoSearchProviderError, SearchUnavailableError
@@ -33,6 +34,7 @@ from forge.retrieval.search.chain import NoSearchProviderError, SearchUnavailabl
 router = APIRouter(prefix="/search", tags=["search"])
 log = get_logger("forge.search.api")
 CONSOLE_LIMIT_PER_MINUTE = 10
+RENDER_CHECK_URL = "https://example.com/"
 RETRIEVAL_KINDS = ("search", "extract")
 
 
@@ -104,7 +106,7 @@ def _sf(request: Request) -> async_sessionmaker[AsyncSession]:
 
 
 def _transport(request: Request) -> httpx.AsyncBaseTransport | None:
-    """Tests may install a fake transport on the app; production uses the real network."""
+    """Tests may install a fake transport on the app; otherwise the service's pinned one."""
     return getattr(request.app.state, "search_transport", None)
 
 
@@ -148,7 +150,9 @@ async def _validate_search_key(
     """One real 1-result query. A rejected key → 422; an empty answer is fine."""
     conn = SearchConnection(provider, retrieval.preset_base_url(settings, provider), key or None)
     async with httpx.AsyncClient(
-        transport=transport, trust_env=False, timeout=settings.search_timeout_s
+        transport=transport or retrieval.search_transport(settings),
+        trust_env=False,
+        timeout=settings.search_timeout_s,
     ) as client:
         try:
             await ADAPTERS[provider].search(conn, "FORGE key check", 1, None, client)
@@ -158,6 +162,25 @@ async def _validate_search_key(
             raise HTTPException(
                 422, "Could not reach the search provider to check the key."
             ) from exc
+
+
+async def _validate_renderer_key(
+    settings: Settings, provider: str, key: str, transport: httpx.AsyncBaseTransport | None
+) -> None:
+    """Render one public page with the key. A rejected key → 422."""
+    render = jina_renderer(
+        key,
+        transport or retrieval.search_transport(settings),
+        base=SEARCH_PRESETS[provider].base_url.rstrip("/") + "/",
+    )
+    try:
+        await render(RENDER_CHECK_URL)
+    except RenderError as exc:
+        if exc.reason == "renderer_auth":
+            raise HTTPException(422, "The renderer rejected this API key.") from exc
+        if exc.reason != "too_short":  # a short page still proves the key works
+            message = "Could not reach the renderer to check the key."
+            raise HTTPException(422, message) from exc
 
 
 async def _console_rate_limited(db: AsyncSession, user: User) -> bool:
@@ -190,7 +213,7 @@ async def list_search_providers(
             price_per_call_usd=p.price_per_call,
         )
         for p in SEARCH_PRESETS.values()
-        if p.kind == "search" and retrieval.preset_available(settings, p.id)
+        if retrieval.preset_available(settings, p.id)
     ]
 
 
@@ -219,7 +242,7 @@ async def create_search_credential(
     preset = SEARCH_PRESETS.get(body.provider)
     if (
         preset is None
-        or preset.kind != "search"
+        or preset.kind not in RETRIEVAL_KINDS
         or not retrieval.preset_available(settings, body.provider)
     ):
         raise HTTPException(422, f"Unknown search provider {body.provider!r}.")
@@ -233,7 +256,10 @@ async def create_search_credential(
     )
     if exists:
         raise HTTPException(409, "You already have a key with this label.")
-    await _validate_search_key(settings, preset.id, key, _transport(request))
+    if preset.kind == "search":
+        await _validate_search_key(settings, preset.id, key, _transport(request))
+    else:
+        await _validate_renderer_key(settings, preset.id, key, _transport(request))
     ciphertext: bytes | None = None
     if key:
         try:
@@ -244,7 +270,7 @@ async def create_search_credential(
     cred = ProviderCredential(
         user_id=user.id,
         provider=preset.id,
-        kind="search",
+        kind=preset.kind,
         label=body.label,
         key_ciphertext=ciphertext,
         key_hint=secrets.key_hint(key),

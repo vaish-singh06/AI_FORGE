@@ -1,0 +1,16 @@
+{
+  "request_hash": "c29c4497de83f3beeef5e09b0e594bde0ef8968e44933599996df18e66ec9a9c",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:58:01+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Book Marketplace for College Students\",\n  \"one_liner\": \"A secure platform for trading used textbooks among college students.\",\n  \"problem\": \"The high cost of textbooks and lack of easy ways to trade used books make it difficult for college students to manage their educational materials.\",\n  \"target_users\": [\"College students\", \"Students' parents\"],\n  \"jobs_to_be_done\": [\"Buy or sell used textbooks\", \"Securely engage in transactions directly with other students\", \"Minimize the financial burden of acquiring course materials\"],\n  \"core_features\": [\n    {\n      \"name\": \"Book listing\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"In-platform chat for buyer-seller communication\",\n      \"priority\": \"should\"\n    },\n    {\n      \"name\": \"Secure payment processing with commission fees\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Email verification of sellers\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\"Active user count\", \"Number of transactions per month\"],\n  \"assumptions\": [\n    \"Colleges have email systems that can be verified\"\n  ],\n  \"open_questions\": [\n    \"What percentage commission should the platform take?\",\n    \"How will the verification process work for sellers?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"Single simple app with one kind of user and a few core features.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"The high cost of textbooks and lack of easy ways to trade used books make it difficult for college students to manage their educational materials.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"College students\"\n    },\n    {\n      \"field\": \"target_users[1]\",\n      \"kind\": \"assumed\",\n      \"quote\": null,\n      \"question_id\": \"Q-1\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Book listing\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"assumed\",\n      \"quote\": null,\n      \"question_id\": \"Q-2\"\n    },\n    {\n      \"field\": \"core_features[2].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Secure payment processing with commission fees\"\n    },\n    {\n      \"field\": \"core_features[3].name\",\n      \"kind\": \"assumed\",\n      \"quote\": null,\n      \"question_id\": \"Q-3\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1748,
+      "output_tokens": 606,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

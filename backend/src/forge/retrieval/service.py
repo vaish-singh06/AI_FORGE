@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import uuid
 from decimal import Decimal
+from urllib.parse import urlsplit
 
 import httpx
 from sqlalchemy import select, update
@@ -31,6 +32,7 @@ from forge.retrieval.search.chain import (
     SearchUnavailableError,
     search_with_fallback,
 )
+from forge.retrieval.transport import PinnedTransport
 
 log = get_logger("forge.retrieval")
 MAX_QUERY = 400
@@ -51,6 +53,17 @@ def preset_available(settings: Settings, preset_id: str) -> bool:
     if preset.dev_only:
         return not settings.is_production_like and bool(settings.search_mock_url)
     return True
+
+
+def search_transport(settings: Settings) -> httpx.AsyncBaseTransport:
+    """Pinned, public-only transport for search APIs (D18). Outside staging/production the mock
+    server's host is allowed by name."""
+    allowed: set[str] = set()
+    if not settings.is_production_like:
+        allowed |= set(settings.fetch_allowed_hosts)
+        if settings.search_mock_url:
+            allowed.add(urlsplit(settings.search_mock_url).hostname or "")
+    return PinnedTransport(allowed - {""})
 
 
 def preset_base_url(settings: Settings, preset_id: str) -> str:
@@ -142,7 +155,7 @@ async def run_search(
             n,
             recency_days,
             before_call=before_call,
-            transport=transport,
+            transport=transport or search_transport(settings),
             timeout_s=settings.search_timeout_s,
         )
     except SearchUnavailableError as exc:

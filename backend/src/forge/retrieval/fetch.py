@@ -44,7 +44,20 @@ _NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
 
 class FetchError(Exception):
-    """A link that cannot be fetched. ``str()`` is a short message safe to show the user."""
+    """A link that cannot be fetched. ``str()`` is a short message safe to show the user.
+
+    ``reason`` is a short code for logs and stored sources; ``status`` the HTTP status if the
+    server answered. Reasons in ``REFUSALS`` mean FORGE refused before sending anything.
+    """
+
+    def __init__(self, message: str, reason: str = "error", status: int | None = None) -> None:
+        super().__init__(message)
+        self.reason = reason
+        self.status = status
+
+
+#: FORGE refused the URL itself (nothing was requested from that address).
+REFUSALS = frozenset({"invalid_url", "scheme", "credentials", "port", "private_address", "dns"})
 
 
 @dataclass(frozen=True)
@@ -106,24 +119,13 @@ class _Target:
         return name if self.port == DEFAULT_PORTS[self.scheme] else f"{name}:{self.port}"
 
 
-async def check_url(url: str, policy: FetchPolicy, resolver: Resolver) -> _Target:
-    """Validate ``url`` and resolve it to one checked address (raises FetchError)."""
-    try:
-        parts = urlsplit(url.strip())
-        port = parts.port
-    except ValueError as exc:
-        raise FetchError("That link is not a valid web address.") from exc
-    scheme = parts.scheme.lower()
-    host = (parts.hostname or "").lower().rstrip(".")
-    if scheme not in DEFAULT_PORTS or not host:
-        raise FetchError("Only http:// and https:// links can be added.")
-    if parts.username is not None or parts.password is not None:
-        raise FetchError("Links with a user name or password in them are not allowed.")
-    port = port or DEFAULT_PORTS[scheme]
-    if port not in (80, 443) and host not in policy.allowed_hosts:
-        raise FetchError("Only links on the standard web ports (80 and 443) can be added.")
-    normalised = urlunsplit((scheme, parts.netloc.lower(), parts.path or "/", parts.query, ""))
+async def resolve_checked(
+    host: str, port: int, allowed_hosts: frozenset[str], resolver: Resolver
+) -> IP:
+    """Resolve ``host`` once; every answer must be public unless the host is allowed by name.
 
+    Returns the address to connect to. Raises FetchError (``dns`` or ``private_address``).
+    """
     try:
         literal: IP | None = ipaddress.ip_address(host)
     except ValueError:
@@ -134,7 +136,7 @@ async def check_url(url: str, policy: FetchPolicy, resolver: Resolver) -> _Targe
         try:
             answers = await resolver(host, port)
         except (OSError, UnicodeError) as exc:
-            raise FetchError(f"Could not find the website {host}.") from exc
+            raise FetchError(f"Could not find the website {host}.", "dns") from exc
         candidates = []
         for answer in answers:
             try:
@@ -142,12 +144,37 @@ async def check_url(url: str, policy: FetchPolicy, resolver: Resolver) -> _Targe
             except ValueError:
                 continue
         if not candidates:
-            raise FetchError(f"Could not find the website {host}.")
-
-    if host not in policy.allowed_hosts and not all(is_public(ip) for ip in candidates):
+            raise FetchError(f"Could not find the website {host}.", "dns")
+    if host not in allowed_hosts and not all(is_public(ip) for ip in candidates):
         # All answers must be public: a mixed answer is a classic rebinding trick.
-        raise FetchError("That link points to a private or local network address.")
-    return _Target(scheme, host, port, candidates[0], normalised)
+        raise FetchError(
+            "That link points to a private or local network address.", "private_address"
+        )
+    return candidates[0]
+
+
+async def check_url(url: str, policy: FetchPolicy, resolver: Resolver) -> _Target:
+    """Validate ``url`` and resolve it to one checked address (raises FetchError)."""
+    try:
+        parts = urlsplit(url.strip())
+        port = parts.port
+    except ValueError as exc:
+        raise FetchError("That link is not a valid web address.", "invalid_url") from exc
+    scheme = parts.scheme.lower()
+    host = (parts.hostname or "").lower().rstrip(".")
+    if scheme not in DEFAULT_PORTS or not host:
+        raise FetchError("Only http:// and https:// links can be added.", "scheme")
+    if parts.username is not None or parts.password is not None:
+        raise FetchError(
+            "Links with a user name or password in them are not allowed.", "credentials"
+        )
+    port = port or DEFAULT_PORTS[scheme]
+    if port not in (80, 443) and host not in policy.allowed_hosts:
+        raise FetchError("Only links on the standard web ports (80 and 443) can be added.", "port")
+    normalised = urlunsplit((scheme, parts.netloc.lower(), parts.path or "/", parts.query, ""))
+
+    ip = await resolve_checked(host, port, policy.allowed_hosts, resolver)
+    return _Target(scheme, host, port, ip, normalised)
 
 
 async def fetch(
@@ -156,14 +183,15 @@ async def fetch(
     *,
     resolver: Resolver = system_resolver,
     transport: httpx.AsyncBaseTransport | None = None,
+    user_agent: str = USER_AGENT,
 ) -> FetchResult:
     """Fetch ``url`` safely. Raises FetchError with a user-facing message on any refusal."""
     policy = policy or FetchPolicy()
     try:
         async with asyncio.timeout(policy.timeout_s):
-            return await _fetch(url, policy, resolver, transport)
+            return await _fetch(url, policy, resolver, transport, user_agent)
     except TimeoutError as exc:
-        raise FetchError("The website took too long to respond.") from exc
+        raise FetchError("The website took too long to respond.", "timeout") from exc
 
 
 async def _fetch(
@@ -171,6 +199,7 @@ async def _fetch(
     policy: FetchPolicy,
     resolver: Resolver,
     transport: httpx.AsyncBaseTransport | None,
+    user_agent: str,
 ) -> FetchResult:
     redirects: list[str] = []
     current = url
@@ -188,7 +217,7 @@ async def _fetch(
                 target.pinned_url(),
                 headers={
                     "Host": target.host_header(),
-                    "User-Agent": USER_AGENT,
+                    "User-Agent": user_agent,
                     "Accept": "text/html, text/plain;q=0.9, application/pdf;q=0.8",
                     "Accept-Encoding": "identity",  # no decompression bombs
                 },
@@ -197,38 +226,44 @@ async def _fetch(
             try:
                 response = await client.send(request, stream=True)
             except httpx.HTTPError as exc:
-                raise FetchError("Could not connect to the website.") from exc
+                raise FetchError("Could not connect to the website.", "connect") from exc
             try:
                 if response.status_code in REDIRECT_CODES:
                     location = response.headers.get("location")
                     if not location:
-                        raise FetchError("The website sent a broken redirect.")
+                        raise FetchError("The website sent a broken redirect.", "redirect")
                     current = urljoin(target.url, location)
                     redirects.append(current)
                     continue
                 if response.status_code != 200:
                     raise FetchError(
-                        f"The website answered with an error ({response.status_code})."
+                        f"The website answered with an error ({response.status_code}).",
+                        "http_error",
+                        response.status_code,
                     )
                 media_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
                 if media_type not in ALLOWED_TYPES:
                     raise FetchError(
                         "Only web pages, plain text and PDF links can be added"
-                        f" (this link is {media_type or 'an unknown type'})."
+                        f" (this link is {media_type or 'an unknown type'}).",
+                        "media_type",
+                        200,
                     )
                 encoding = response.headers.get("content-encoding", "identity").strip().lower()
                 if encoding not in {"", "identity"}:
                     # We asked for identity; a compressed body could be a decompression bomb.
-                    raise FetchError("The website sent a compressed page FORGE cannot accept.")
+                    raise FetchError(
+                        "The website sent a compressed page FORGE cannot accept.", "compressed", 200
+                    )
                 declared = response.headers.get("content-length", "")
                 if declared.isdigit() and int(declared) > policy.max_bytes:
-                    raise FetchError("That page is too large (over 2 MB).")
+                    raise FetchError("That page is too large (over 2 MB).", "too_large", 200)
                 body = bytearray()
                 async for chunk in response.aiter_bytes():  # no decoding: identity only
                     body.extend(chunk)
                     if len(body) > policy.max_bytes:
-                        raise FetchError("That page is too large (over 2 MB).")
+                        raise FetchError("That page is too large (over 2 MB).", "too_large", 200)
                 return FetchResult(target.url, media_type, bytes(body), tuple(redirects))
             finally:
                 await response.aclose()
-    raise FetchError("The link redirects too many times.")
+    raise FetchError("The link redirects too many times.", "redirects")

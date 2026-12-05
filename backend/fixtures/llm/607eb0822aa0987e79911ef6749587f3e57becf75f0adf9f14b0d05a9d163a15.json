@@ -1,0 +1,16 @@
+{
+  "request_hash": "607eb0822aa0987e79911ef6749587f3e57becf75f0adf9f14b0d05a9d163a15",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:05:41+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Recipe Rescaler App\",\n  \"one_liner\": \"Rescales recipes for different serving sizes and unit conversions.\",\n  \"problem\": \"Users need a tool to easily adjust recipe quantities for any number of servings without manual recalculations, which can be error-prone and time-consuming.\",\n  \"target_users\": [\"Home cooks\", \"Bakers\", \"Restaurant chefs\"],\n  \"jobs_to_be_done\": [\"Rescale recipes quickly\", \"Convert units between metric and cups\"],\n  \"core_features\": [\n    {\n      \"name\": \"Recipe Input\",\n      \"description\": \"Allow users to input recipe details including ingredients, quantities, and serving size.\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Quantity Adjustment\",\n      \"description\": \"Automatically adjust ingredient amounts based on the desired number of servings entered by the user.\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Unit Conversion\",\n      \"description\": \"Convert recipe units from metric to cups and vice versa, providing a seamless experience for users.\",\n      \"priority\": \"should\"\n    }\n  ],\n  \"non_goals\": [\"Implement complex ingredient interaction\", \"Support advanced cooking techniques\"],\n  \"constraints\": {},\n  \"success_metrics\": [\"User satisfaction ratings\", \"Recipe saves per day\"],\n  \"assumptions\": [\n    \"Users value time-saving features in recipe management\",\n    \"A diverse set of recipes will serve most needs\"\n  ],\n  \"open_questions\": [],\n  \"size\": \"S\",\n  \"size_reason\": \"Simple user task and straightforward functionality without integrations or complex features.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Users need a tool to easily adjust recipe quantities for any number of servings without manual recalculations, which can be error-prone and time-consuming.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Home cooks\"\n    },\n    {\n      \"field\": \"target_users[1]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Bakers\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Recipe Input\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Quantity Adjustment\"\n    },\n    {\n      \"field\": \"size\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-01\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1731,
+      "output_tokens": 569,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

@@ -197,6 +197,10 @@ def upgrade() -> None:
     op.add_column(
         "runs", sa.Column("fetches_used", sa.Integer(), server_default="0", nullable=False)
     )
+    op.add_column(
+        "runs",
+        sa.Column("js_renderer_opt_in", sa.Boolean(), server_default=sa.false(), nullable=False),
+    )
     op.create_check_constraint(
         op.f("ck_runs_fetch_budget_range"), "runs", "fetch_budget BETWEEN 0 AND 1000"
     )
@@ -227,6 +231,7 @@ def downgrade() -> None:
     op.drop_column("provider_credentials", "kind")
     op.drop_constraint(op.f("ck_runs_fetches_used_nonnegative"), "runs", type_="check")
     op.drop_constraint(op.f("ck_runs_fetch_budget_range"), "runs", type_="check")
+    op.drop_column("runs", "js_renderer_opt_in")
     op.drop_column("runs", "fetches_used")
     op.drop_column("runs", "fetch_budget")
     op.drop_table("search_calls")

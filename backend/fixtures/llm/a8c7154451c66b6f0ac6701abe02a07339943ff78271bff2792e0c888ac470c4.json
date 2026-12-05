@@ -1,0 +1,16 @@
+{
+  "request_hash": "a8c7154451c66b6f0ac6701abe02a07339943ff78271bff2792e0c888ac470c4",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T06:54:40+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Agricultural Assistant\",\n  \"one_liner\": \"An app supporting farmers with AI.\",\n  \"problem\": \"Farmers need tools to manage their operations more efficiently and effectively, especially given varying environmental conditions and market demands.\",\n  \"target_users\": [\n    \"Farmers\"\n  ],\n  \"jobs_to_be_done\": [],\n  \"core_features\": [\n    {\n      \"name\": \"Weather Prediction\",\n      \"priority\": \"must\"\n    },\n    {\n      \"name\": \"Crop Management Advice\",\n      \"priority\": \"should\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\"Active user base\", \"Positive farmer feedback\"],\n  \"assumptions\": [\n    \"AI can provide relevant and actionable advice for farmers.\"\n  ],\n  \"open_questions\": [\n    \"How granular should the weather predictions be for the different farm types?\",\n    \"Which specific crops are most in need of advisory support?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"A simple app focused on key features is sufficient to address the core needs without complex integrations.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Farmers need tools to manage their operations more efficiently and effectively, especially given varying environmental conditions and market demands.\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1715,
+      "output_tokens": 309,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

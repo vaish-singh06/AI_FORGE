@@ -1,0 +1,16 @@
+{
+  "request_hash": "0d58cf884ed5e66c7801176a18046f42451fffbda1c035ba6b23e11e42262082",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:03:44+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Habit Tracker App\",\n  \"one_liner\": \"A simple habit tracking app to monitor daily streaks and activities.\",\n  \"problem\": {\n    \"provenance\": [\n      {\n        \"field\": \"problem\",\n        \"kind\": \"stated\",\n        \"quote\": \"A simple habit tracker where I add habits like \\\"read 20 pages\\\" and tick them off each day. It shows my streaks and a calendar heat map.\"\n      }\n    ]\n  },\n  \"target_users\": [\n    {\n      \"provenance\": [\n        {\n          \"field\": \"target_users[0]\",\n          \"kind\": \"assumed\",\n          \"quote\": null,\n          \"question_id\": \"Q-1\"\n        }\n      ]\n    },\n    {\n      \"provenance\": [\n        {\n          \"field\": \"target_users[1]\",\n          \"kind\": \"assumed\",\n          \"quote\": null,\n          \"question_id\": \"Q-2\"\n        }\n      ]\n    }\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Habit logging\",\n      \"priority\": \"must\",\n      \"description\": \"\"\n    },\n    {\n      \"name\": \"Streak tracking\",\n      \"priority\": \"should\",\n      \"description\": \"\"\n    },\n    {\n      \"name\": \"Calendar heat map\",\n      \"priority\": \"could\",\n      \"description\": \"\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\n    {\n      \"provenance\": [\n        {\n          \"field\": \"success_metrics[0]\",\n          \"kind\": \"assumed\",\n          \"quote\": null,\n          \"question_id\": \"Q-3\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [],\n  \"open_questions\": [\n    {\n      \"provenance\": [\n        {\n          \"field\": \"open_questions[0]\",\n          \"kind\": \"assumed\",\n          \"quote\": null,\n          \"question_id\": \"Q-4\"\n        }\n      ]\n    },\n    {\n      \"provenance\": [\n        {\n          \"field\": \"open_questions[1]\",\n          \"kind\": \"assumed\",\n          \"quote\": null,\n          \"question_id\": \"Q-5\"\n        }\n      ]\n    }\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"The idea involves a single simple app with one kind of user and no integrations.\",\n  \"source_material\": []\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2452,
+      "output_tokens": 533,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

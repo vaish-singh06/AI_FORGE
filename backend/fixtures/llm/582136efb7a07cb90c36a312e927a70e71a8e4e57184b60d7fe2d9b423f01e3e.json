@@ -1,0 +1,16 @@
+{
+  "request_hash": "582136efb7a07cb90c36a312e927a70e71a8e4e57184b60d7fe2d9b423f01e3e",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:51:05+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Small Business Helpdesk System\",\n  \"one_liner\": \"A helpdesk solution for small businesses providing workspaces, email addresses, ticket queues, and SLA tracking.\",\n  \"problem\": \"Smaller companies sign up for a helpdesk product that provides personalized workspaces, support email addresses, ticket management with queues, agent roles, and SLA timers to ensure service level agreements are met.\",\n  \"target_users\": [\n    \"Copy of stated text: Small businesses\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Personalized workspaces\",\n      \"priority\": \"must\",\n      \"provenance\": {}\n    },\n    {\n      \"name\": \"Customizable support email addresses\",\n      \"priority\": \"should\",\n      \"provenance\": {}\n    },\n    {\n      \"name\": \"Ticket management system with queues\",\n      \"priority\": \"could\",\n      \"provenance\": {}\n    },\n    {\n      \"name\": \"Agent roles and permissions\",\n      \"priority\": \"must\",\n      \"provenance\": {}\n    }\n  ],\n  \"constraints\": {},\n  \"success_metrics\": [\n    \"Monthly active users per business\",\n    \"Average ticket resolution time\",\n    \"Customer satisfaction scores\"\n  ],\n  \"assumptions\": [\n    \"Core_features[0].priority: must - Suggested by the problem description.\",\n    \"Core_features[1].name: Customizable support email addresses - Inferred from typical requirements of a helpdesk system for small businesses.\"\n  ],\n  \"open_questions\": [],\n  \"size\": \"S\",\n  \"size_reason\": \"One simple app (helpdesk system) for a single type of user (small business), with standard features.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"A helpdesk product that small companies sign up for. Each company gets its own workspace, support email address, ticket queue, agents with roles, and SLA timers.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"stated\",\n      \"quote\": \"Small companies\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-1\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-2\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2580,
+      "output_tokens": 540,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "request_hash": "208eaea1ebe60f5f67cfd534bfec813bc738646709252770ed609f5d505c1c01",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:01:49+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"Habit Tracker App\",\n  \"one_liner\": \"A simple habit tracking app to monitor daily streaks and activities.\",\n  \"problem\": \"Need a tool to track daily habits like reading or exercising, visually represent progress with streaks and calendar heat maps.\",\n  \"target_users\": [\n    \"People who want to improve discipline through daily habits\",\n    \"Fitness enthusiasts\"\n  ],\n  \"core_features\": [\n    {\n      \"name\": \"Habit logging\",\n      \"priority\": \"must\",\n      \"description\": \"Users can log a habit activity with specific details (e.g., read 20 pages, exercise for 30 minutes).\"\n    },\n    {\n      \"name\": \"Streak tracking\",\n      \"priority\": \"should\",\n      \"description\": \"Display the user's current streak and longest streak.\"\n    },\n    {\n      \"name\": \"Calendar heat map\",\n      \"priority\": \"could\",\n      \"description\": \"Visual representation of habit trends over time using a calendar view. Colors indicate the status of different days (completed, not completed).\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\n    \"Increased user engagement with their habits\"\n  ],\n  \"assumptions\": [\n    \"Users want to track simple daily activities\",\n    \"Calendars are commonly used for habit tracking among the target users.\"\n  ],\n  \"open_questions\": [\n    \"Are there specific habits that are most common and therefore should be prioritized?\",\n    \"What is the optimal interface for logging habits (e.g., text fields, dropdowns)?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"The idea involves a single simple app with one kind of user and no integrations.\",\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Need a tool to track daily habits like reading or exercising, visually represent progress with streaks and calendar heat maps.\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"stated\",\n      \"quote\": \"Habit logging\"\n    },\n    {\n      \"field\": \"core_features[1].name\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-1\"\n    },\n    {\n      \"field\": \"core_features[2].name\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-2\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 1736,
+      "output_tokens": 537,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}

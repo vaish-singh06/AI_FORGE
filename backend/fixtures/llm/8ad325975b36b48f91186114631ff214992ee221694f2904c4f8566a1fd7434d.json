@@ -1,0 +1,16 @@
+{
+  "request_hash": "8ad325975b36b48f91186114631ff214992ee221694f2904c4f8566a1fd7434d",
+  "prompt_version": "1.1.0",
+  "recorded_at": "2026-12-05T07:12:57+00:00",
+  "response": {
+    "text": "{\n  \"schema_version\": \"1.0\",\n  \"title\": \"College Club Event Management Tool\",\n  \"one_liner\": \"A platform for college club event management with RSVPs, attendeelists, and analytics.\",\n  \"problem\": \"Our college club needs a page for each event where members can RSVP, see who else is coming, and the organiser can download the attendee list as a spreadsheet.\",\n  \"target_users\": [\"Club leads\", \"Event organizers\", \"Members\"],\n  \"core_features\": [\n    {\n      \"name\": \"Event Pages\",\n      \"description\": \"Create a dedicated page for each club event where members can RSVP, view attendee list, and organizers can manage event details and export attendee data.\",\n      \"priority\": \"must\"\n    }\n  ],\n  \"non_goals\": [],\n  \"constraints\": {},\n  \"success_metrics\": [\"Positive feedback from club leads\", \"Increased engagement in events\"],\n  \"assumptions\": [\n    \"The tool will integrate with popular calendar services.\"\n  ],\n  \"open_questions\": [\n    \"What is the preferred calendar integration for club leads?\"\n  ],\n  \"size\": \"S\",\n  \"size_reason\": \"One core feature and simple user roles.\",\n  \"source_material\": [],\n  \"provenance\": [\n    {\n      \"field\": \"problem\",\n      \"kind\": \"stated\",\n      \"quote\": \"Our college club needs a page for each event where members can RSVP, see who else is coming, and the organiser can download the attendee list as a spreadsheet.\"\n    },\n    {\n      \"field\": \"target_users[0]\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-1\"\n    },\n    {\n      \"field\": \"target_users[1]\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-2\"\n    },\n    {\n      \"field\": \"core_features[0].name\",\n      \"kind\": \"assumed\",\n      \"question_id\": \"Q-3\"\n    }\n  ]\n}",
+    "stop_reason": "end",
+    "model": "qwen2.5:7b",
+    "usage": {
+      "input_tokens": 2374,
+      "output_tokens": 423,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  }
+}
