@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     # Worker (ADR-011). Backoff seconds are per retry: 1st, 2nd, ... (last value repeats).
     worker_poll_interval_s: float = Field(default=1.0, gt=0, le=30)
     #: Touched every 10 s by a live worker; the container healthcheck reads its age.
-    worker_heartbeat_file: str = "/tmp/forge-worker.alive"  # noqa: S108 - tmpfs in the container
+    worker_heartbeat_file: str = "/tmp/forge-worker.alive"  # noqa: S108  # nosec B108 - liveness marker, private tmpfs
     worker_heartbeat_s: float = Field(default=30.0, gt=0)
     worker_stale_after_s: int = Field(default=600, ge=10)
     worker_cancel_check_s: float = Field(default=1.0, gt=0, le=10)

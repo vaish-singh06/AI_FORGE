@@ -53,7 +53,11 @@ test.describe("bring your own key (TC-M1.9)", () => {
     // Clean up: delete the key.
     page.on("dialog", (d) => void d.accept());
     await page.getByRole("link", { name: "Model providers" }).click();
+    const deleted = page.waitForResponse(
+      (r) => r.request().method() === "DELETE" && r.url().includes("/api/v1/credentials/"),
+    );
     await page.getByRole("button", { name: `Delete ${label}` }).click();
+    expect((await deleted).status(), "DELETE /credentials/{id} status").toBe(204);
     await expect(page.getByRole("listitem").filter({ hasText: label })).toHaveCount(0);
   });
 });

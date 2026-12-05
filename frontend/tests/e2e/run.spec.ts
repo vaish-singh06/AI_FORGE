@@ -28,7 +28,11 @@ test.describe("stub run through the UI", () => {
     await page
       .getByLabel(/Describe your idea/)
       .fill("test idea: split mess bills between roommates");
+    // Stub run: pick "no model" if the user has provider keys (the form defaults to the first).
+    const providerKey = page.getByLabel("Provider key");
+    if (await providerKey.isVisible()) await providerKey.selectOption({ value: "" });
     await page.getByRole("button", { name: "Start run" }).click();
+    await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);
 
     const state = page.getByTestId("run-state");
     for (const gate of ["A", "B", "C"]) {
