@@ -63,7 +63,9 @@ PRESETS: dict[str, Preset] = {
             "http://localhost:11434/v1",
             needs_key=False,
             custom_url=True,
-            json_schema=True,
+            # Ollama's grammar engine cannot compile FORGE's contracts (regex patterns):
+            # "failed to parse grammar". The schema goes in the prompt; outputs still validated.
+            json_schema=False,
             local=True,
         ),
         Preset(

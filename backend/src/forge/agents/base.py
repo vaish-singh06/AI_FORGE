@@ -11,6 +11,16 @@ from forge.pipeline.states import RunState
 
 
 @dataclass(frozen=True)
+class InputDoc:
+    """One of the user's inputs, already cut to its share of the token budget (M2)."""
+
+    id: str
+    kind: str  # text | link | file
+    name: str
+    text: str
+
+
+@dataclass(frozen=True)
 class AgentContext:
     run_id: uuid.UUID
     stage: RunState
@@ -21,6 +31,8 @@ class AgentContext:
     previous: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: The LLM gateway (P5); None for agents that make no model calls.
     gateway: Any = None
+    #: The user's idea inputs in budget order (M2). Never empty: falls back to the idea text.
+    inputs: tuple[InputDoc, ...] = ()
 
 
 class Agent(Protocol):
@@ -33,3 +45,7 @@ class Agent(Protocol):
 
 class AgentError(RuntimeError):
     """An agent failed in a way worth retrying."""
+
+
+class AgentOutputError(AgentError):
+    """The model's output still broke the rules after one repair call (M2, D8)."""

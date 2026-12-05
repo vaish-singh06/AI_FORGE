@@ -285,8 +285,14 @@ class Gateway:
         try:
             return schema.model_validate_json(_strip_fences(text))
         except ValidationError as exc:
+            details = tuple(
+                f"{'.'.join(str(p) for p in err['loc']) or '(root)'}: {err['msg']}"
+                for err in exc.errors(include_url=False, include_input=False)[:8]
+            )
             raise LLMSchemaError(
-                f"output does not match {schema.__name__}: {exc.error_count()} errors"
+                f"output does not match {schema.__name__}: {exc.error_count()} errors",
+                text=text[:20_000],
+                details=details,
             ) from exc
 
     # ---- logging ---------------------------------------------------------------------------

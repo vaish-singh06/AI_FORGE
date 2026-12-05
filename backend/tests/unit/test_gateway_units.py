@@ -38,11 +38,16 @@ def test_worst_case_is_an_upper_bound() -> None:
 
 
 def test_every_stage_prompt_loads() -> None:
-    for agent in ("clarifier", "researcher", "synthesiser", "designer", "documenter",
+    for agent in ("researcher", "synthesiser", "designer", "documenter",
                   "planner", "provisioner", "exporter", "smoke"):  # fmt: skip
         prompt = load_prompt(REAL_PROMPTS, agent)
         assert prompt.meta.version == "0.1.0"
         assert "untrusted" in prompt.system or agent == "smoke"
+    for agent in ("intake", "interviewer", "merge"):  # M2
+        prompt = load_prompt(REAL_PROMPTS, agent)
+        assert prompt.meta.version == "1.0.0"
+        assert "untrusted data" in prompt.system
+        assert "FORGE-PROMPT-CANARY" in prompt.system
 
 
 def _write(tmp: Path, name: str, body: str) -> Path:

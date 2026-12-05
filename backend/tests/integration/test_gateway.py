@@ -458,7 +458,7 @@ async def test_worker_pauses_run_on_budget(
             await ctx.gateway.call("smoke", MSG, run_id=ctx.run_id)
             return {}
 
-    monkeypatch.setattr(loop, "get_agent", lambda stage: SpendingAgent())
+    monkeypatch.setattr(loop, "get_agent", lambda stage, settings: SpendingAgent())
     settings = gw_settings(llm_mode="live", retry_backoff_s=[0.0], worker_cancel_check_s=0.05)
     run = await _run_with_credential(session_factory, settings, provider="xai", model="grok-test")
     async with session_factory() as s, s.begin():

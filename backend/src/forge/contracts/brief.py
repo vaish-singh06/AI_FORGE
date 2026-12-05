@@ -39,7 +39,11 @@ class Constraints(_Part):
 class Provenance(_Part):
     """Where a brief value came from (D9). ``stated`` values carry a quote from the input."""
 
-    field: Annotated[str, Field(pattern=r"^[a-z_]+(\[\d{1,3}\])?(\.[a-z_]+)?$", max_length=80)]
+    #: e.g. ``problem``, ``target_users[0]``, ``core_features[1].name``, ``constraints.other[2]``
+    field: Annotated[
+        str,
+        Field(pattern=r"^[a-z_]+(\[\d{1,3}\])?(\.[a-z_]+(\[\d{1,3}\])?)?$", max_length=80),
+    ]
     kind: Literal["stated", "answered", "default", "assumed"]
     quote: Annotated[str, Field(max_length=500)] | None = None
     question_id: Annotated[str, Field(pattern=r"^Q-\d{1,2}$")] | None = None

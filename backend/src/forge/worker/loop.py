@@ -14,13 +14,14 @@ from typing import Any
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from forge.agents.base import AgentContext
-from forge.agents.stubs import get_agent
+from forge.agents.base import AgentContext, InputDoc
+from forge.agents.registry import get_agent
 from forge.contracts.registry import STAGE_CONTRACTS
 from forge.core.config import Settings
 from forge.core.logging import get_logger
 from forge.gateway.errors import BudgetExceededError, ReplayMissingError
-from forge.models import Artifact, ArtifactVersion, Job, Project, Run
+from forge.intake.inputs import apportion
+from forge.models import Artifact, ArtifactVersion, Job, Project, Run, RunInput
 from forge.pipeline import service
 from forge.pipeline.events import emit
 from forge.pipeline.states import RunState
@@ -148,7 +149,7 @@ class Worker:
 
     async def _run_with_watch(self, claimed: ClaimedJob, ctx: AgentContext) -> dict[str, Any]:
         """Run the agent while heartbeating and watching for cancel/pause."""
-        agent = get_agent(ctx.stage)
+        agent = get_agent(ctx.stage, self.settings)
         task = asyncio.create_task(agent.run(ctx))
         last_beat = asyncio.get_running_loop().time()
         try:
@@ -184,6 +185,7 @@ class Worker:
                 )
             )
             previous = {kind: content for kind, content in rows.all()}
+            inputs = await _input_docs(db, run_id, project.idea_text if project else "")
         if project is None:
             raise service.StaleStageError("project disappeared")
         previous.pop(STAGE_CONTRACTS[stage].KIND, None)
@@ -195,6 +197,7 @@ class Worker:
             settings=self.settings,
             previous=previous,
             gateway=self.gateway,
+            inputs=inputs,
         )
 
     def _backoff(self, attempt: int) -> float:
@@ -241,3 +244,24 @@ class Worker:
         if only_if_running:
             stmt = stmt.where(Job.status == "running")
         await db.execute(stmt.values(status=status, locked_at=None, locked_by=None))
+
+
+async def _input_docs(db: AsyncSession, run_id: Any, idea_text: str) -> tuple[InputDoc, ...]:
+    """The run's ready inputs, each cut to its share of the token cap (same rule as the API)."""
+    rows = list(
+        await db.scalars(
+            select(RunInput)
+            .where(RunInput.run_id == run_id, RunInput.status == "ready")
+            .order_by(RunInput.created_at, RunInput.id)
+        )
+    )
+    if not rows:  # runs created before M2 inputs existed
+        return (InputDoc(id="idea", kind="text", name="Idea description", text=idea_text),)
+    shares = apportion(rows)
+    docs = [
+        InputDoc(id=str(r.id), kind=r.kind, name=r.name, text=r.text[: share.included_chars])
+        for r, share in zip(rows, shares, strict=True)
+        if share.included_chars > 0
+    ]
+    order = {"text": 0, "file": 1, "link": 2}
+    return tuple(sorted(docs, key=lambda d: order[d.kind]))

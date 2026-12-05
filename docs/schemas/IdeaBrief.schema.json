@@ -116,7 +116,7 @@
       "properties": {
         "field": {
           "maxLength": 80,
-          "pattern": "^[a-z_]+(\\[\\d{1,3}\\])?(\\.[a-z_]+)?$",
+          "pattern": "^[a-z_]+(\\[\\d{1,3}\\])?(\\.[a-z_]+(\\[\\d{1,3}\\])?)?$",
           "title": "Field",
           "type": "string"
         },
