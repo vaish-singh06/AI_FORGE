@@ -33,6 +33,8 @@ class AgentContext:
     gateway: Any = None
     #: The user's idea inputs in budget order (M2). Never empty: falls back to the idea text.
     inputs: tuple[InputDoc, ...] = ()
+    #: The size the user chose (D10). With it, Clarifying keeps the draft and re-asks only.
+    size_override: str | None = None
 
 
 class Agent(Protocol):

@@ -163,3 +163,32 @@ def test_0004_downgrade_with_m2_rows(migrated: str) -> None:  # AC-P0.3 (M2)
     finally:
         command.upgrade(cfg, "head")
         asyncio.run(_exec(migrated, "DELETE FROM users WHERE email = 'mig@example.com'"))
+
+
+def test_0005_downgrade_with_size_override(migrated: str) -> None:  # M2 P3
+    """0005 down: the size_changed events go, the column goes, and upgrading again works."""
+    cfg = alembic_config(migrated)
+    asyncio.run(
+        _exec(
+            migrated,
+            "INSERT INTO users (email, display_name, password_hash)"
+            " VALUES ('size@example.com', 'S', 'x')",
+            "INSERT INTO projects (owner_id, title, idea_text)"
+            " SELECT id, 'SZ', 'idea' FROM users WHERE email = 'size@example.com'",
+            "INSERT INTO runs (project_id, state, cost_cap_usd, size_override)"
+            " SELECT id, 'Clarifying', 1, 'M' FROM projects WHERE title = 'SZ'",
+            "INSERT INTO run_events (run_id, type, message) SELECT r.id, 'size_changed', 'x'"
+            " FROM runs r JOIN projects p ON p.id = r.project_id WHERE p.title = 'SZ'",
+        )
+    )
+    try:
+        command.downgrade(cfg, "0004_intake")
+        (events,) = asyncio.run(
+            _exec(migrated, "SELECT count(*) AS n FROM run_events WHERE type = 'size_changed'")
+        )
+        assert events[0]["n"] == 0
+        command.upgrade(cfg, "head")
+        assert asyncio.run(_current_revision(migrated)) == _head()
+    finally:
+        command.upgrade(cfg, "head")
+        asyncio.run(_exec(migrated, "DELETE FROM users WHERE email = 'size@example.com'"))

@@ -248,6 +248,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Answers
+         * @description Autosave: any number of times while the run waits for answers.
+         */
+        put: operations["saveAnswers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/answers/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Answers
+         * @description Finish answering. With ``skip_rest`` unanswered questions use their defaults.
+         */
+        post: operations["submitAnswers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/artifacts": {
         parameters: {
             query?: never;
@@ -282,6 +322,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Brief */
+        get: operations["getBrief"];
+        /**
+         * Edit Brief
+         * @description Save an edited brief as a new version (also after confirmation; AC-M2.7).
+         */
+        put: operations["editBrief"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/brief/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Brief
+         * @description Accept the latest brief version; research starts from it.
+         */
+        post: operations["confirmBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/cancel": {
         parameters: {
             query?: never;
@@ -293,6 +374,23 @@ export interface paths {
         put?: never;
         /** Cancel Run */
         post: operations["cancelRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/clarification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Clarification */
+        get: operations["getClarification"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -477,6 +575,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/size": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Override Size
+         * @description Set the idea size; only the question step runs again (D10).
+         */
+        post: operations["overrideSize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/start": {
         parameters: {
             query?: never;
@@ -518,6 +636,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerIn */
+        AnswerIn: {
+            /** Question Id */
+            question_id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "choice" | "text" | "default";
+            /** Value */
+            value?: string | null;
+        };
+        /** AnswerRecord */
+        AnswerRecord: {
+            /** Question Id */
+            question_id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "choice" | "text" | "default";
+            /** Value */
+            value: string;
+        };
+        /** AnswersIn */
+        AnswersIn: {
+            /** Answers */
+            answers: components["schemas"]["AnswerIn"][];
+        };
         /** ArtifactOut */
         ArtifactOut: {
             /** Content */
@@ -545,6 +692,31 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** BriefIn */
+        BriefIn: {
+            /** Brief */
+            brief: {
+                [key: string]: unknown;
+            };
+        };
+        /** BriefOut */
+        BriefOut: {
+            brief: components["schemas"]["IdeaBrief"];
+            /** Version */
+            version: number;
+            /** Versions */
+            versions: components["schemas"]["BriefVersionOut"][];
+        };
+        /** BriefVersionOut */
+        BriefVersionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
         /** BudgetOut */
         BudgetOut: {
             /** Cut */
@@ -553,6 +725,41 @@ export interface components {
             limit_tokens: number;
             /** Used Tokens */
             used_tokens: number;
+        };
+        /** ClarificationOut */
+        ClarificationOut: {
+            /** Answered */
+            answered: number;
+            /** Answers */
+            answers: components["schemas"]["AnswerRecord"][];
+            draft: components["schemas"]["IdeaBrief"];
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            /** Size */
+            size: string;
+            /** Size Overridden */
+            size_overridden: boolean;
+            /** Size Reason */
+            size_reason: string;
+            /** Total */
+            total: number;
+            /** Version */
+            version: number;
+        };
+        /** Constraints */
+        Constraints: {
+            /** Budget */
+            budget?: string | null;
+            /** Deadline */
+            deadline?: string | null;
+            /** Other */
+            other?: string[];
+            /** Platforms */
+            platforms?: string[];
+            /** Preferred Stack */
+            preferred_stack?: string[];
+            /** Team Skills */
+            team_skills?: string[];
         };
         /** CredentialCreate */
         CredentialCreate: {
@@ -626,6 +833,21 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** Feature */
+        Feature: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Name */
+            name: string;
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "must" | "should" | "could" | "wont";
+        };
         /**
          * Gate
          * @enum {string}
@@ -653,6 +875,47 @@ export interface components {
         HealthStatus: {
             /** Status */
             status: string;
+        };
+        /** IdeaBrief */
+        IdeaBrief: {
+            /** Assumptions */
+            assumptions?: string[];
+            constraints?: components["schemas"]["Constraints"];
+            /** Core Features */
+            core_features?: components["schemas"]["Feature"][];
+            /** Jobs To Be Done */
+            jobs_to_be_done?: string[];
+            /** Non Goals */
+            non_goals?: string[];
+            /** One Liner */
+            one_liner: string;
+            /** Open Questions */
+            open_questions?: string[];
+            /** Problem */
+            problem: string;
+            /** Provenance */
+            provenance?: components["schemas"]["Provenance"][];
+            /**
+             * Schema Version
+             * @default 1.0
+             * @constant
+             */
+            schema_version: "1.0";
+            /**
+             * Size
+             * @enum {string}
+             */
+            size: "S" | "M" | "L";
+            /** Size Reason */
+            size_reason: string;
+            /** Source Material */
+            source_material?: string[];
+            /** Success Metrics */
+            success_metrics?: string[];
+            /** Target Users */
+            target_users?: string[];
+            /** Title */
+            title: string;
         };
         /** InputOut */
         InputOut: {
@@ -749,6 +1012,23 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * Provenance
+         * @description Where a brief value came from (D9). ``stated`` values carry a quote from the input.
+         */
+        Provenance: {
+            /** Field */
+            field: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stated" | "answered" | "default" | "assumed";
+            /** Question Id */
+            question_id?: string | null;
+            /** Quote */
+            quote?: string | null;
+        };
         /** ProviderOut */
         ProviderOut: {
             /** Custom Url */
@@ -763,6 +1043,24 @@ export interface components {
             name: string;
             /** Needs Key */
             needs_key: boolean;
+        };
+        /** Question */
+        Question: {
+            /**
+             * Allow Free Text
+             * @default true
+             */
+            allow_free_text: boolean;
+            /** Decision */
+            decision: string;
+            /** Default */
+            default: string;
+            /** Id */
+            id: string;
+            /** Suggestions */
+            suggestions: string[];
+            /** Text */
+            text: string;
         };
         /** ReadyStatus */
         ReadyStatus: {
@@ -833,6 +1131,24 @@ export interface components {
             started_at: string | null;
             /** State */
             state: string;
+        };
+        /** SizeIn */
+        SizeIn: {
+            /**
+             * Size
+             * @enum {string}
+             */
+            size: "S" | "M" | "L";
+        };
+        /** SubmitIn */
+        SubmitIn: {
+            /** Answers */
+            answers?: components["schemas"]["AnswerIn"][];
+            /**
+             * Skip Rest
+             * @default false
+             */
+            skip_rest: boolean;
         };
         /** UserOut */
         UserOut: {
@@ -1416,6 +1732,100 @@ export interface operations {
             };
         };
     };
+    saveAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClarificationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listArtifacts: {
         parameters: {
             query?: never;
@@ -1495,6 +1905,139 @@ export interface operations {
             };
         };
     };
+    getBrief: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    editBrief: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BriefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmBrief: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     cancelRun: {
         parameters: {
             query?: never;
@@ -1537,6 +2080,49 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    getClarification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClarificationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2010,6 +2596,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    overrideSize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SizeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

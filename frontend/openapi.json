@@ -1,6 +1,93 @@
 {
   "components": {
     "schemas": {
+      "AnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "pattern": "^Q-\\d{1,2}$",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "choice",
+              "text",
+              "default"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "question_id",
+          "source"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
+      "AnswerRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "pattern": "^Q-\\d{1,2}$",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "choice",
+              "text",
+              "default"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "source",
+          "value"
+        ],
+        "title": "AnswerRecord",
+        "type": "object"
+      },
+      "AnswersIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerIn"
+            },
+            "maxItems": 15,
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "AnswersIn",
+        "type": "object"
+      },
       "ArtifactOut": {
         "properties": {
           "content": {
@@ -59,6 +146,65 @@
         "title": "ArtifactRef",
         "type": "object"
       },
+      "BriefIn": {
+        "additionalProperties": false,
+        "properties": {
+          "brief": {
+            "additionalProperties": true,
+            "title": "Brief",
+            "type": "object"
+          }
+        },
+        "required": [
+          "brief"
+        ],
+        "title": "BriefIn",
+        "type": "object"
+      },
+      "BriefOut": {
+        "properties": {
+          "brief": {
+            "$ref": "#/components/schemas/IdeaBrief"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/BriefVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "version",
+          "brief",
+          "versions"
+        ],
+        "title": "BriefOut",
+        "type": "object"
+      },
+      "BriefVersionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "created_at"
+        ],
+        "title": "BriefVersionOut",
+        "type": "object"
+      },
       "BudgetOut": {
         "properties": {
           "cut": {
@@ -83,6 +229,139 @@
           "cut"
         ],
         "title": "BudgetOut",
+        "type": "object"
+      },
+      "ClarificationOut": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerRecord"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/IdeaBrief"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "size": {
+            "title": "Size",
+            "type": "string"
+          },
+          "size_overridden": {
+            "title": "Size Overridden",
+            "type": "boolean"
+          },
+          "size_reason": {
+            "title": "Size Reason",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "size",
+          "size_reason",
+          "size_overridden",
+          "draft",
+          "questions",
+          "answers",
+          "answered",
+          "total"
+        ],
+        "title": "ClarificationOut",
+        "type": "object"
+      },
+      "Constraints": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "other": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "title": "Other",
+            "type": "array"
+          },
+          "platforms": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 0,
+            "title": "Platforms",
+            "type": "array"
+          },
+          "preferred_stack": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "title": "Preferred Stack",
+            "type": "array"
+          },
+          "team_skills": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "title": "Team Skills",
+            "type": "array"
+          }
+        },
+        "title": "Constraints",
         "type": "object"
       },
       "CredentialCreate": {
@@ -290,6 +569,39 @@
         "title": "EventOut",
         "type": "object"
       },
+      "Feature": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "must",
+              "should",
+              "could",
+              "wont"
+            ],
+            "title": "Priority",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "priority"
+        ],
+        "title": "Feature",
+        "type": "object"
+      },
       "Gate": {
         "enum": [
           "A",
@@ -347,6 +659,156 @@
           "status"
         ],
         "title": "HealthStatus",
+        "type": "object"
+      },
+      "IdeaBrief": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "minItems": 0,
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "constraints": {
+            "$ref": "#/components/schemas/Constraints"
+          },
+          "core_features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Core Features",
+            "type": "array"
+          },
+          "jobs_to_be_done": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 0,
+            "title": "Jobs To Be Done",
+            "type": "array"
+          },
+          "non_goals": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 0,
+            "title": "Non Goals",
+            "type": "array"
+          },
+          "one_liner": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "One Liner",
+            "type": "string"
+          },
+          "open_questions": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "minItems": 0,
+            "title": "Open Questions",
+            "type": "array"
+          },
+          "problem": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Problem",
+            "type": "string"
+          },
+          "provenance": {
+            "items": {
+              "$ref": "#/components/schemas/Provenance"
+            },
+            "maxItems": 200,
+            "minItems": 0,
+            "title": "Provenance",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "size": {
+            "enum": [
+              "S",
+              "M",
+              "L"
+            ],
+            "title": "Size",
+            "type": "string"
+          },
+          "size_reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Size Reason",
+            "type": "string"
+          },
+          "source_material": {
+            "items": {
+              "maxLength": 64,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 0,
+            "title": "Source Material",
+            "type": "array"
+          },
+          "success_metrics": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "title": "Success Metrics",
+            "type": "array"
+          },
+          "target_users": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Target Users",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "one_liner",
+          "problem",
+          "size",
+          "size_reason"
+        ],
+        "title": "IdeaBrief",
         "type": "object"
       },
       "InputOut": {
@@ -610,6 +1072,58 @@
         "title": "ProjectOut",
         "type": "object"
       },
+      "Provenance": {
+        "additionalProperties": false,
+        "description": "Where a brief value came from (D9). ``stated`` values carry a quote from the input.",
+        "properties": {
+          "field": {
+            "maxLength": 80,
+            "pattern": "^[a-z_]+(\\[\\d{1,3}\\])?(\\.[a-z_]+(\\[\\d{1,3}\\])?)?$",
+            "title": "Field",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "stated",
+              "answered",
+              "default",
+              "assumed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "pattern": "^Q-\\d{1,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          }
+        },
+        "required": [
+          "field",
+          "kind"
+        ],
+        "title": "Provenance",
+        "type": "object"
+      },
       "ProviderOut": {
         "properties": {
           "custom_url": {
@@ -653,6 +1167,59 @@
           "local"
         ],
         "title": "ProviderOut",
+        "type": "object"
+      },
+      "Question": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_free_text": {
+            "default": true,
+            "title": "Allow Free Text",
+            "type": "boolean"
+          },
+          "decision": {
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Decision",
+            "type": "string"
+          },
+          "default": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Default",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^Q-\\d{1,2}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "suggestions": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 2,
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "decision",
+          "suggestions",
+          "default"
+        ],
+        "title": "Question",
         "type": "object"
       },
       "ReadyStatus": {
@@ -914,6 +1481,45 @@
           "artifacts"
         ],
         "title": "RunOut",
+        "type": "object"
+      },
+      "SizeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "size": {
+            "enum": [
+              "S",
+              "M",
+              "L"
+            ],
+            "title": "Size",
+            "type": "string"
+          }
+        },
+        "required": [
+          "size"
+        ],
+        "title": "SizeIn",
+        "type": "object"
+      },
+      "SubmitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerIn"
+            },
+            "maxItems": 15,
+            "title": "Answers",
+            "type": "array"
+          },
+          "skip_rest": {
+            "default": false,
+            "title": "Skip Rest",
+            "type": "boolean"
+          }
+        },
+        "title": "SubmitIn",
         "type": "object"
       },
       "UserOut": {
@@ -1602,6 +2208,112 @@
         ]
       }
     },
+    "/api/v1/runs/{run_id}/answers": {
+      "put": {
+        "description": "Autosave: any number of times while the run waits for answers.",
+        "operationId": "saveAnswers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClarificationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Save Answers",
+        "tags": [
+          "clarify"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/answers/submit": {
+      "post": {
+        "description": "Finish answering. With ``skip_rest`` unanswered questions use their defaults.",
+        "operationId": "submitAnswers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Submit Answers",
+        "tags": [
+          "clarify"
+        ]
+      }
+    },
     "/api/v1/runs/{run_id}/artifacts": {
       "get": {
         "operationId": "listArtifacts",
@@ -1724,6 +2436,142 @@
         ]
       }
     },
+    "/api/v1/runs/{run_id}/brief": {
+      "get": {
+        "operationId": "getBrief",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Brief",
+        "tags": [
+          "clarify"
+        ]
+      },
+      "put": {
+        "description": "Save an edited brief as a new version (also after confirmation; AC-M2.7).",
+        "operationId": "editBrief",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BriefIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Edit Brief",
+        "tags": [
+          "clarify"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/brief/confirm": {
+      "post": {
+        "description": "Accept the latest brief version; research starts from it.",
+        "operationId": "confirmBrief",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Confirm Brief",
+        "tags": [
+          "clarify"
+        ]
+      }
+    },
     "/api/v1/runs/{run_id}/cancel": {
       "post": {
         "operationId": "cancelRun",
@@ -1770,6 +2618,48 @@
         "summary": "Cancel Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/clarification": {
+      "get": {
+        "operationId": "getClarification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClarificationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Clarification",
+        "tags": [
+          "clarify"
         ]
       }
     },
@@ -2368,6 +3258,59 @@
         "summary": "Retry Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/size": {
+      "post": {
+        "description": "Set the idea size; only the question step runs again (D10).",
+        "operationId": "overrideSize",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SizeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Override Size",
+        "tags": [
+          "clarify"
         ]
       }
     },

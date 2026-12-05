@@ -59,6 +59,7 @@ EVENT_TYPES = [
     "brief_ready",
     "brief_edited",
     "brief_confirmed",
+    "size_changed",
 ]
 
 
@@ -76,6 +77,7 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         one_of("state", RUN_STATES),
         one_of("resume_state", RUN_STATES, name="resume_state_valid"),
         one_of("paused_reason", ["budget", "user", "error", "idle"], name="paused_reason_valid"),
+        one_of("size_override", ["S", "M", "L"], name="size_override_valid"),
         Index("ix_runs_project_created", "project_id", "created_at"),
     )
 
@@ -99,6 +101,8 @@ class Run(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     price_output_per_mtok: Mapped[Decimal | None] = mapped_column(Money)
     #: Last time the user acted on this run (answers, brief edits); drives the idle pause (M2).
     last_user_activity_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: The size the user chose over the model's (D10); the question step re-runs with it.
+    size_override: Mapped[str | None] = mapped_column(String(1))
     #: Optimistic-lock counter, incremented on every state change.
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
 

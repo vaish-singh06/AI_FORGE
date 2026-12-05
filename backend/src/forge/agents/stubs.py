@@ -8,7 +8,7 @@ from typing import Any
 
 from forge.agents.base import AgentContext, AgentError, InputDoc
 from forge.contracts.brief import IdeaBrief
-from forge.contracts.clarification import ClarificationSet
+from forge.contracts.clarification import QUESTION_LIMITS, ClarificationSet
 from forge.intake.validate import provenance_errors, question_errors
 from forge.pipeline.states import RunState
 
@@ -98,7 +98,12 @@ def _quote(inputs: tuple[InputDoc, ...], fallback: str) -> str:
     return (first_line or "an idea")[:80].strip()
 
 
-def stub_clarification(title: str, inputs: tuple[InputDoc, ...]) -> dict[str, Any]:
+USER_SIZE_REASON = "Set by you"
+
+
+def stub_clarification(
+    title: str, inputs: tuple[InputDoc, ...], size: str | None = None
+) -> dict[str, Any]:
     quote = _quote(inputs, title)
     draft = {
         "title": (title or "Untitled")[:200],
@@ -121,7 +126,16 @@ def stub_clarification(title: str, inputs: tuple[InputDoc, ...]) -> dict[str, An
         ("Who will use it first?", "who the first users and roles are", ["Students", "Staff"]),
         ("Does it need to work offline?", "whether data must sync offline", ["No", "Yes"]),
         ("Which platform comes first?", "the first client platform", ["Web", "Android"]),
+        ("Do users need accounts?", "whether sign-in is needed", ["Yes", "No"]),
+        ("Will it take payments?", "whether a payment integration is needed", ["No", "Yes"]),
+        ("Should admins approve content?", "whether there is a moderation role", ["No", "Yes"]),
+        ("Does it send notifications?", "which notification channels exist", ["Email", "None"]),
+        ("How many users at launch?", "the expected scale", ["Under 100", "Over 1000"]),
     ]
+    if size:
+        draft["size"], draft["size_reason"] = size, USER_SIZE_REASON
+    chosen = size or "S"
+    topics = topics[: QUESTION_LIMITS[chosen][0]]
     questions = [
         {
             "id": f"Q-{i}",
@@ -134,7 +148,7 @@ def stub_clarification(title: str, inputs: tuple[InputDoc, ...]) -> dict[str, An
     ]
     return {
         "draft": draft,
-        "size": "S",
+        "size": draft["size"],
         "size_reason": draft["size_reason"],
         "questions": questions,
     }
@@ -194,7 +208,7 @@ class StubAgent:
             raise AgentError(f"{self.name}: forced failure (STUB_FAIL_STAGES)")
         asked: ClarificationSet | None = None
         if self.stage is RunState.CLARIFYING:
-            content = stub_clarification(ctx.project_title, ctx.inputs)
+            content = stub_clarification(ctx.project_title, ctx.inputs, ctx.size_override)
         elif self.stage is RunState.BRIEFING:
             raw = ctx.previous.get(ClarificationSet.KIND)
             if raw is None:

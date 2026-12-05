@@ -22,7 +22,7 @@ from forge.core.logging import get_logger
 from forge.gateway.errors import BudgetExceededError, ReplayMissingError
 from forge.intake.inputs import apportion
 from forge.models import Artifact, ArtifactVersion, Job, Project, Run, RunInput
-from forge.pipeline import service
+from forge.pipeline import clarify, service
 from forge.pipeline.events import emit
 from forge.pipeline.states import RunState
 from forge.worker import jobs
@@ -71,6 +71,7 @@ class Worker:
             while not self._stop.is_set():
                 if loop.time() - last_sweep > 30:
                     await self.release_stale()
+                    await self.pause_idle()
                     last_sweep = loop.time()
                 worked = await self.run_once()
                 if not worked:
@@ -100,6 +101,14 @@ class Worker:
             )
         if runs:
             log.warning("stale_jobs_released", count=len(runs))
+        return runs
+
+    async def pause_idle(self, now: Any = None) -> list[Any]:
+        """D11: runs waiting for the user for 30 minutes are paused (reason ``idle``)."""
+        async with self.sf() as db, db.begin():
+            runs = await clarify.sweep_idle(db, now=now)
+        if runs:
+            log.info("idle_runs_paused", count=len(runs))
         return runs
 
     async def run_once(self) -> bool:
@@ -188,7 +197,10 @@ class Worker:
             inputs = await _input_docs(db, run_id, project.idea_text if project else "")
         if project is None:
             raise service.StaleStageError("project disappeared")
-        previous.pop(STAGE_CONTRACTS[stage].KIND, None)
+        if not (stage is RunState.CLARIFYING and run.size_override):
+            # An agent never sees its own earlier output, except Clarifying after a size
+            # override, which keeps the draft and only re-asks (D10).
+            previous.pop(STAGE_CONTRACTS[stage].KIND, None)
         return AgentContext(
             run_id=run_id,
             stage=stage,
@@ -198,6 +210,7 @@ class Worker:
             previous=previous,
             gateway=self.gateway,
             inputs=inputs,
+            size_override=run.size_override,
         )
 
     def _backoff(self, attempt: int) -> float:
