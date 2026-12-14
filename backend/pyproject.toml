@@ -37,12 +37,12 @@ dev = [
     "mypy>=1.13",
     "pip-audit>=2.7",
     "bandit>=1.8",
-    "types-pyyaml>=6.0",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 eval = [
     "anthropic>=0.40",
     "pyyaml>=6.0",
-    "types-pyyaml>=6.0",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [build-system]
